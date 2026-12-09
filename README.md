@@ -90,7 +90,7 @@ quello va risolto prima di comprare qualunque macchina.
 tutte `attendibilita: I`: sono una **lettura della grafia**, non un ascolto. Il
 viaggio di andata e ritorno quindi misura se le regole di scrittura si
 invertono, non se il ferrarese **parlato** si lascia scrivere. Su 28 parole su
-19073, e senza un solo suono di una persona, il 96% dice che la mappa e'
+19075, e senza un solo suono di una persona, il 96% dice che la mappa e'
 coerente con se stessa; quanto sia vicina alla lingua detta lo dira' il primo
 brano registrato.
 
@@ -138,9 +138,9 @@ Il passo (2) sceglie **una parola** per un suono ipotizzato, quindi il numero
 che conta non è quante voci ha il glossario ma quante sono **parole singole**:
 
 ```
-parole singole nel glossario   17150   il materiale del passo (2)
+parole singole nel glossario   17152   il materiale del passo (2)
 locuzioni nel glossario         1923   utili al modello, non al vincolo
-coppie (frasi intere)             52
+coppie (frasi intere)             58
 proverbi                          28   27 chiavi italiane distinte
 chiavi con piu' di una resa        1   casi in cui non si puo' scegliere senza dirlo
 ```
@@ -148,8 +148,8 @@ chiavi con piu' di una resa        1   casi in cui non si puo' scegliere senza d
 Le **1923 locuzioni** sono contate separate per una ragione precisa: sono
 sequenze, non scelte. Se il vincolo ne risponde una a un suono, non sceglie una
 parola — **si inventa una frase**, che è la cosa che questo repository esiste
-per non fare. Contate insieme alle altre, il vincolo sembrerebbe avere 19073
-scelte quando ne ha 17150.
+per non fare. Contate insieme alle altre, il vincolo sembrerebbe avere 19075
+scelte quando ne ha 17152.
 
 **Quello che questa misura non vede ancora.** L'ambiguita' e' contata solo fra le
 frasi intere. Nel glossario c'e' un'ambiguita' molto piu' grande, e per il passo
@@ -161,7 +161,17 @@ dovra' passare dalla stessa conversione). Anche dopo la conversione **1638
 lemmi italiani** hanno piu' di una forma ferrarese secondo la fonte
 (*ragione* → `ragion` e `rason`): per lo piu' varianti vere, e proprio il caso
 in cui il vincolo deve astenersi o dichiarare la scelta. Misurato il
-2026-11-20 sul fratello alla 0.56.
+2026-11-20 sul fratello alla 0.56 (non rimisurato alla 0.60: le due voci nuove
+sono del centrale, vedi sotto).
+
+**Le varieta', dalla 0.59 del fratello.** Il glossario ha voci di varieta'
+diverse (`cittadino`, `centrale`, ...; campo `varieta`), e il traduttore
+dall'italiano usa solo il cittadino (`glossario.VARIETA_DEL_TRADUTTORE`). Il
+vincolo di lessico dovra' fare la stessa scelta, o dichiarare la varieta' di
+chi parla: un suono di Villanova di Denore non si confronta con le parole di
+Ferrara dentro le mura come se fossero la stessa lingua. Le due voci arrivate
+fra la 0.56 e la 0.60 (`zena`, `dman`) sono del centrale. Il patto e' allineato
+al fratello alla 0.60 il 2026-12-09.
 
 **Il caso ambiguo, dichiarato per intero.** `P0002` e `P0003` hanno lo stesso
 italiano e due ferraresi diversi: sono due rese della stessa voce del Ferri, e
