@@ -5,6 +5,11 @@ data: 2026-11-20
 autore: progetto «I cinque duchi»
 ---
 
+> **Per riprendere il lavoro da una chat nuova o da un'altra IA**: `RIPARTIRE.md`
+> nel repository fratello `pietrofabbri/traduttore-ferrarese` (stato dei due
+> progetti, cose in attesa, come si lavora). Qui il patto e' alla 0.60 del
+> fratello (file `FRATELLO`).
+
 # Ascolto ferrarese
 
 Un sistema che **capisce** il ferrarese parlato. Non esiste ancora, e questo
