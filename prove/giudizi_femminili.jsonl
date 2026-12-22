@@ -1,0 +1,43 @@
+// I giudizi di un parlante sui femminili ricavati dalla regola. Una riga per
+// parola: `femminile` e' quello ricavato, `esito` si o no, `dice` le forme che
+// il parlante usa al suo posto o piu' spesso (anche il maschile, se cambia).
+{"femminile": "bruta", "italiano": "brutta", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "lunga", "italiano": "lunga", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "vèca", "italiano": "vecchia", "esito": "no", "dice": ["vècia"], "nota": "vèc e il femminile hanno la c dolce", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "nóva", "italiano": "nuova", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "brava", "italiano": "brava", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "pina", "italiano": "piena", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "giùsta", "italiano": "giusta", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "istésa", "italiano": "stessa", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "prónta", "italiano": "pronta", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "bóna", "italiano": "buona", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "tuta", "italiano": "tutta", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "nisùna", "italiano": "nessuna", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "fióla", "italiano": "figlia", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "ragàza", "italiano": "ragazza", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "putìna", "italiano": "bambina", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "pìcula", "italiano": "piccola", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "àlta", "italiano": "alta", "esito": "no", "dice": ["èlt", "èlta"], "nota": "maschile e femminile; l'accento scritto e' aggiunto qui, lui scrive elt, elta", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "biànca", "italiano": "bianca", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "rósa", "italiano": "rossa", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "gròsa", "italiano": "grossa", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "calda", "italiano": "calda", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "zèrta", "italiano": "certa", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "viva", "italiano": "viva", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "calma", "italiano": "calma", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "cunténta", "italiano": "contenta", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "catìva", "italiano": "cattiva", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "ciusa", "italiano": "chiusa", "esito": "no", "dice": ["sarà"], "nota": "chiuso e chiusa si dicono sarà, uguale nei due generi", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "vèrta", "italiano": "aperta", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "zita", "italiano": "zitta", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "tanta", "italiano": "tanta", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "divèrsa", "italiano": "diversa", "esito": "si", "dice": ["difarent", "difarenta"], "nota": "si capisce, ma di piu' si usa difarent, difarenta", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "stanca", "italiano": "stanca", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "spòsa", "italiano": "sposa", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "vsina", "italiano": "vicina", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "luntàna", "italiano": "lontana", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "tranquìla", "italiano": "tranquilla", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "santa", "italiano": "santa", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "pèrsa", "italiano": "persa", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "intiéra", "italiano": "intera", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}
+{"femminile": "ùnica", "italiano": "unica", "esito": "si", "dice": [], "nota": "", "fonte": "Pietro Fabbri, parlante nativo, 2026-12-22"}

@@ -103,6 +103,21 @@ class TestLeRegole(unittest.TestCase):
         for forma in ("màgar", "cà", ""):
             self.assertEqual(fratello_dati.femminile(forma), "")
 
+    def test_la_c_in_fondo_e_dolce(self):
+        legge, _ = fratello_dati.moduli(patto._fratello())
+        for forma, attesa in (("vèc", ("v", "e", "tʃ")),
+                              ("ranòcc", ("r", "a", "n", "o", "tʃ")),
+                              ("biànch", ("b", "i", "a", "n", "k"))):
+            self.assertEqual(suoni(fratello_dati.suona(legge, forma)), attesa)
+        self.assertEqual(fratello_dati.femminile("vèc"), "vècia")
+
+    def test_i_giudizi_del_parlante_valgono_piu_della_regola(self):
+        voci = {f: o for f, _, o in fratello_dati.voci(patto._fratello())}
+        for forma in ("vècia", "èlta", "difarenta", "sarà", "bruta"):
+            self.assertEqual(voci.get(forma), "attestata", forma)
+        for forma in ("vèca", "ciusa", "àlta"):
+            self.assertNotIn(forma, voci)
+
     def test_l_accento_sulla_radice_solo_con_la_a(self):
         fini = [("a", True), ("ò", False)]
         self.assertEqual(fratello_dati.coniugate("magnàr", fini),

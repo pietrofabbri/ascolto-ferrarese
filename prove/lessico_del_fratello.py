@@ -86,6 +86,13 @@ def suona(legge, forma: str) -> str:
     conversione da Bigoni del fratello (`grafia.ipa_da_bigoni`) si', e `qu` vi
     vale /kw/. Qui si usa la stessa regola.
     """
+    if forma.endswith("c"):
+        # In fondo alla parola la `c` e' dolce: `vèc` (vecchio) e' /vɛtʃ/. Lo
+        # dice un parlante (`giudizi_femminili.jsonl`) e lo scrive cosi' anche
+        # la conversione da Bigoni, che per la dura usa `ch` (`biànch`).
+        # `legge`, nel fratello, la legge ancora dura.
+        inizio = suona(legge, forma.rstrip("c") + "a").rstrip("/")
+        return inizio[:-1] + "tʃ/" if len(inizio) > 2 else "//"
     if "qu" not in forma:
         return legge.leggi(forma)["ipa"]
     pezzi = [legge.leggi(p)["ipa"].strip("/") if p else ""
@@ -138,6 +145,12 @@ def frequenze(fratello: str) -> dict:
     return fuori
 
 
+def giudizi() -> list:
+    """Che cosa ha detto un parlante dei femminili ricavati."""
+    return patto._righe(os.path.join(os.path.dirname(os.path.abspath(
+        __file__)), "giudizi_femminili.jsonl"))
+
+
 def femminile(forma: str) -> str:
     """Il maschile piu' `a`, o niente se finisce gia' in vocale.
 
@@ -148,6 +161,8 @@ def femminile(forma: str) -> str:
         return ""
     if forma.endswith(("gh", "ch")):
         forma = forma[:-1]      # `lungh`, `lunga`: davanti ad `a` l'h non serve
+    elif forma.endswith("c"):
+        forma += "i"            # `vèc`, `vècia`: la c resta dolce
     return forma + "a"
 
 
@@ -184,6 +199,9 @@ def voci(fratello: str, varieta: str = "cittadino", derivate=DI_NORMA) -> list:
         for forma in [voce.get("ferrarese", "")] + voce.get("varianti", []):
             if grafia.e_di_bigoni(voce.get("fonte", "")):
                 forma = grafia.da_bigoni(forma)
+            elif grafia.e_del_treb(voce.get("fonte", "")) and \
+                    forma.endswith("c"):
+                forma += "h"    # `póc`, `séc`: li' la c semplice e' dura
             grezze.append(forma)
             pulita = forma.strip().lower()
             if parole(pulita) == [pulita]:
@@ -202,6 +220,10 @@ def voci(fratello: str, varieta: str = "cittadino", derivate=DI_NORMA) -> list:
             # progetto, che la conversione lascia com'e'.
             grezze += [voce.get("forma", ""), grafia.da_bigoni(voce["lemma"])]
         grezze += _della_grammatica(fratello)
+        for giudizio in giudizi():
+            grezze += giudizio["dice"]
+            if giudizio["esito"] == "si":
+                grezze.append(giudizio["femminile"])
     forme = set()
     for forma in grezze:
         forma = (forma or "").strip().lower().replace("’", "'")
@@ -210,7 +232,8 @@ def voci(fratello: str, varieta: str = "cittadino", derivate=DI_NORMA) -> list:
             forme.add(forma)
     lette = [(f, suona(legge, f), "attestata") for f in sorted(forme)]
     lette += [(f, suona(legge, f), "derivata") for f in sorted(
-        _ricavate(fratello, forme, infiniti, nomi, derivate))]
+        _ricavate(fratello, forme, infiniti, nomi, derivate)
+        - {g["femminile"] for g in giudizi() if g["esito"] == "no"})]
     # `legge` non sa leggere qualche forma (per esempio `hrùl`) e risponde con
     # una trascrizione vuota: senza suono il vincolo non puo' cercarla.
     return [v for v in lette if suoni(v[1])]
