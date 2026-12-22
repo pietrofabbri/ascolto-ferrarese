@@ -78,6 +78,43 @@ class TestIlVincolo(unittest.TestCase):
             self.assertEqual(lessico.vicine(udita), attese)
 
 
+    def test_la_piu_comune_solo_se_richiesto_e_lo_dice(self):
+        pesi = {suoni("/pan/"): 900, suoni("/kan/"): 8}
+        self.assertEqual(self.lessico.ascolta("/tan/")["motivo"], "ambiguo")
+        esito = self.lessico.ascolta("/tan/", pesi=pesi, scarto=100)
+        self.assertEqual(esito["forma"], "pan")
+        self.assertIn("comune", " ".join(esito["dubbi"]))
+        self.assertEqual(self.lessico.ascolta(
+            "/tan/", pesi=pesi, scarto=200)["motivo"], "ambiguo")
+
+    def test_una_forma_derivata_lo_dichiara(self):
+        lessico = Lessico([("brut", "/brut/", "attestata"),
+                           ("bruta", "/bruta/", "derivata")])
+        self.assertIn("regola", " ".join(
+            lessico.ascolta("/bruta/")["dubbi"]))
+        self.assertEqual(lessico.ascolta("/brut/")["dubbi"], [])
+
+
+class TestLeRegole(unittest.TestCase):
+
+    def test_il_femminile(self):
+        self.assertEqual(fratello_dati.femminile("brut"), "bruta")
+        self.assertEqual(fratello_dati.femminile("lungh"), "lunga")
+        for forma in ("màgar", "cà", ""):
+            self.assertEqual(fratello_dati.femminile(forma), "")
+
+    def test_l_accento_sulla_radice_solo_con_la_a(self):
+        fini = [("a", True), ("ò", False)]
+        self.assertEqual(fratello_dati.coniugate("magnàr", fini),
+                         {"magna", "magnò"})
+        self.assertEqual(fratello_dati.coniugate("purtàr", fini), {"purtò"})
+
+    def test_la_qu(self):
+        legge, _ = fratello_dati.moduli(patto._fratello())
+        self.assertEqual(suoni(fratello_dati.suona(legge, "quel")),
+                         ("k", "w", "e", "l"))
+
+
 class TestLeMisure(unittest.TestCase):
 
     def test_la_simulazione_da_sempre_lo_stesso_numero(self):
@@ -94,7 +131,7 @@ class TestLeMisure(unittest.TestCase):
                  {"id": "A2", "testo": "brisa"}]
         ascolti = {"A1": "pan portare televisore", "A2": ""}
         e = misura_ascolto.confronta(brani, ascolti, Lessico(VOCI),
-                                     lambda p: {"ipa": leggi[p]})
+                                     leggi.get)
         self.assertEqual(e["dette"], 4)
         self.assertEqual(e["inventate"], 0)
         self.assertEqual(e["modello da solo"],
@@ -125,7 +162,8 @@ class TestIlLessicoVero(unittest.TestCase):
     def test_solo_parole_singole_e_leggibili(self):
         voci = fratello_dati.voci(patto._fratello())
         self.assertGreater(len(voci), 10000)
-        for forma, ipa in voci:
+        for forma, ipa, origine in voci:
+            self.assertIn(origine, ("attestata", "derivata"))
             self.assertNotIn(" ", forma)
             self.assertTrue(suoni(ipa), "%s non ha suono" % forma)
 

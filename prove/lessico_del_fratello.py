@@ -10,14 +10,32 @@ Tre scelte, tutte dichiarate:
   `dati/verbi.jsonl` e le parole della grammatica (articoli, pronomi,
   preposizioni) di `dati/grammatica.json`, che nel glossario non ci sono. Le
   locuzioni no: il vincolo sceglie una parola.
+
+A queste, che una fonte **scrive**, se ne possono aggiungere tre famiglie che
+una regola **ricava**, e che restano segnate come derivate (`DERIVATE`):
+
+- `femminili`: maschile piu' `a` (`brut`, `bruta`), solo quando il femminile
+  italiano e' fra le 10000 forme piu' frequenti di `dati/frequenze.tsv`.
+  Nessuna fonte letta qui **dichiara** questa regola: l'ha suggerita il
+  glossario stesso, e la confronta `prova_femminili` in `misura_vincolo.py`.
+  E' l'unica famiglia accesa di norma (`DI_NORMA`), perche' e' l'unica che
+  alla misura rende piu' di quanto costa;
+- `plurali`: con `grammatica.plurale_ferrarese` del fratello, cioe' con le
+  regole di S015 e S011;
+- `verbi`: la prima coniugazione, con le desinenze di `cantàr`, che la fonte
+  da' come modello. Il traduttore rifiuta di coniugare da solo, e fa bene:
+  scriverebbe forme che nessuno ha scritto. Qui servono solo a **riconoscere**,
+  mai a scrivere, e non tornano nei dati di nessuno.
 """
 from __future__ import annotations
 
+import collections
 import io
 import json
 import os
 import re
 import sys
+import unicodedata
 
 import controlla_accoppiamento as patto
 from ascolto.vincolo import suoni
@@ -38,6 +56,11 @@ def parole(testo: str) -> list:
     return [p for p in re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)*'?", testo) if p]
 
 
+def _italiano(voce: dict) -> str:
+    return (voce.get("principale_italiano") or voce.get("italiano")
+            or "").strip().lower()
+
+
 def _della_grammatica(fratello: str) -> list:
     """Articoli, parole grammaticali e pronomi atoni, come li scrive il file."""
     with io.open(os.path.join(fratello, "dati/grammatica.json"),
@@ -51,10 +74,110 @@ def _della_grammatica(fratello: str) -> list:
     return forme
 
 
-def voci(fratello: str, varieta: str = "cittadino") -> list:
-    """Le coppie (forma, IPA) del lessico, senza doppioni."""
+DERIVATE = ("femminili", "plurali", "verbi")
+DI_NORMA = ("femminili",)
+VOCALI_FINALI = "aàeéèiìíoòóuùú"
+
+
+def suona(legge, forma: str) -> str:
+    """L'IPA di una forma, `qu` compresa.
+
+    `legge` non legge la `q`, perche' la sua fonte non ne parla; la
+    conversione da Bigoni del fratello (`grafia.ipa_da_bigoni`) si', e `qu` vi
+    vale /kw/. Qui si usa la stessa regola.
+    """
+    if "qu" not in forma:
+        return legge.leggi(forma)["ipa"]
+    pezzi = [legge.leggi(p)["ipa"].strip("/") if p else ""
+             for p in forma.split("qu")]
+    if any(p and not ipa for p, ipa in zip(forma.split("qu"), pezzi)):
+        return "//"
+    return "/%s/" % "kw".join(pezzi)
+
+
+def senza_accenti(testo: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", testo)
+                   if not unicodedata.combining(c))
+
+
+def desinenze(fratello: str, modello: str = "cantàr") -> list:
+    """(desinenza, accento sulla radice?) del verbo modello in -àr."""
+    radice = senza_accenti(modello)[:-2]
+    fuori = set()
+    for voce in patto._righe(os.path.join(fratello, "dati/verbi.jsonl")):
+        forma = voce.get("forma", "")
+        if voce["lemma"] == modello and \
+                senza_accenti(forma).startswith(radice):
+            fine = forma[len(radice):]
+            fuori.add((fine, fine == senza_accenti(fine)))
+    return sorted(fuori)
+
+
+def coniugate(infinito: str, fini: list) -> set:
+    """Le forme di un verbo in -àr, con le desinenze del modello.
+
+    Quando l'accento cade sulla radice la vocale puo' cambiare (`purtàr`,
+    `pòrta`), e nessuna fonte letta qui dice come. Il modello ha una `a`:
+    quelle forme si ricavano solo per le radici che hanno una `a` anche loro.
+    """
+    radice = senza_accenti(infinito)[:-2]
+    vocali = [c for c in radice if c in "aeiou"]
+    return {radice + fine for fine, sulla_radice in fini
+            if vocali and (not sulla_radice or vocali[-1] == "a")}
+
+
+def frequenze(fratello: str) -> dict:
+    """Quante volte compare ogni forma italiana nel corpus del fratello."""
+    fuori = {}
+    with io.open(os.path.join(fratello, "dati/frequenze.tsv"),
+                 encoding="utf-8") as f:
+        for riga in f:
+            if riga.strip() and not riga.startswith("#"):
+                forma, quante = riga.rstrip("\n").split("\t")
+                fuori[forma] = int(quante)
+    return fuori
+
+
+def femminile(forma: str) -> str:
+    """Il maschile piu' `a`, o niente se finisce gia' in vocale.
+
+    Le uscite in `-ar` senza accento sono escluse: la vocale li' cade
+    (`màgar`, `màgra`) e la regola sbaglierebbe.
+    """
+    if forma[-1:] in VOCALI_FINALI or forma.endswith("ar"):
+        return ""
+    if forma.endswith(("gh", "ch")):
+        forma = forma[:-1]      # `lungh`, `lunga`: davanti ad `a` l'h non serve
+    return forma + "a"
+
+
+def _ricavate(fratello: str, attestate: set, infiniti: set, nomi: dict,
+              quali) -> set:
+    fuori = set()
+    if "femminili" in quali:
+        comuni = frequenze(fratello)
+        fuori |= {femminile(n) for n, italiani in nomi.items()
+                  if any(i.endswith("o") and i[:-1] + "a" in comuni
+                         for i in italiani)} - {""}
+    if "plurali" in quali:
+        from traduttore import grammatica
+        fuori |= {grammatica.plurale_ferrarese(n)[0] for n in nomi}
+    if "verbi" in quali:
+        fini = desinenze(fratello)
+        for infinito in infiniti:
+            fuori |= coniugate(infinito, fini)
+    return fuori - attestate
+
+
+def voci(fratello: str, varieta: str = "cittadino", derivate=DI_NORMA) -> list:
+    """Le terne (forma, IPA, origine) del lessico, senza doppioni.
+
+    `origine` e' `attestata` o `derivata`. `derivate` dice quali famiglie
+    aggiungere, fra `DERIVATE`.
+    """
     legge, grafia = moduli(fratello)
     grezze = []
+    infiniti, nomi = set(), collections.defaultdict(set)
     for voce in patto._righe(os.path.join(fratello, "dati/glossario.jsonl")):
         if voce.get("varieta") != varieta:
             continue
@@ -62,10 +185,22 @@ def voci(fratello: str, varieta: str = "cittadino") -> list:
             if grafia.e_di_bigoni(voce.get("fonte", "")):
                 forma = grafia.da_bigoni(forma)
             grezze.append(forma)
+            pulita = forma.strip().lower()
+            if parole(pulita) == [pulita]:
+                # L'infinito si riconosce dall'italiano, non solo da -àr:
+                # `altàr` non e' un verbo.
+                if senza_accenti(pulita).endswith("ar") and \
+                        _italiano(voce).endswith("are"):
+                    infiniti.add(pulita)
+                elif not _italiano(voce).endswith(("are", "ere", "ire", "rsi",
+                                                   "mente")):
+                    nomi[pulita].add(_italiano(voce))
     if varieta == "cittadino":
         # Verbi e grammatica il fratello li da' per il ferrarese di citta'.
-        grezze += [v.get("forma", "") for v in patto._righe(
-            os.path.join(fratello, "dati/verbi.jsonl"))]
+        for voce in patto._righe(os.path.join(fratello, "dati/verbi.jsonl")):
+            # Il lemma e' in grafia di Bigoni (`kaŋtàr`) o gia' in quella del
+            # progetto, che la conversione lascia com'e'.
+            grezze += [voce.get("forma", ""), grafia.da_bigoni(voce["lemma"])]
         grezze += _della_grammatica(fratello)
     forme = set()
     for forma in grezze:
@@ -73,7 +208,9 @@ def voci(fratello: str, varieta: str = "cittadino") -> list:
         # Le forme elise (`l'`, `d'`) da sole non sono una parola udibile.
         if parole(forma) == [forma] and not forma.endswith("'"):
             forme.add(forma)
-    lette = [(f, legge.leggi(f)["ipa"]) for f in sorted(forme)]
-    # `legge` non sa leggere qualche forma (per esempio `ha`) e risponde con
+    lette = [(f, suona(legge, f), "attestata") for f in sorted(forme)]
+    lette += [(f, suona(legge, f), "derivata") for f in sorted(
+        _ricavate(fratello, forme, infiniti, nomi, derivate))]
+    # `legge` non sa leggere qualche forma (per esempio `hrùl`) e risponde con
     # una trascrizione vuota: senza suono il vincolo non puo' cercarla.
-    return [(f, ipa) for f, ipa in lette if suoni(ipa)]
+    return [v for v in lette if suoni(v[1])]

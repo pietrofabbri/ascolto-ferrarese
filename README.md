@@ -1,6 +1,6 @@
 ---
 titolo: Ascolto ferrarese
-versione: 0.4
+versione: 0.4.1
 data: 2026-12-22
 autore: progetto «I cinque duchi»
 ---
@@ -196,42 +196,73 @@ lontano o perché è ambiguo.
 `prove/misura_vincolo.py` chiede quanto può reggere, prima di avere un audio:
 
 ```
-il lessico                    16180 forme scritte, 14287 suoni diversi
-copertura delle frasi vere    298 parole su 385 (77%)
+il lessico                    16685 forme scritte, 14722 suoni diversi
+copertura delle frasi vere    317 parole su 385 (82%)
 
-SIMULAZIONE, soglia 1                 giuste  astenute  sbagliate
-un suono sbagliato                       67%       29%         4%
+SIMULAZIONE su 2000 parole del lessico, soglia 1
+                                      giuste  astenute  sbagliate
+un suono sbagliato                       69%       28%         4%
   parole di 2-4 suoni                    23%       61%        16%
   parole di 7 o piu' suoni               85%       14%         1%
-due suoni sbagliati                       7%       84%         9%
-parola che il lessico non ha               -       77%        23%
+due suoni sbagliati                       8%       85%         7%
+parola che il lessico non ha               -       76%        24%
+
+SIMULAZIONE sulle 340 parole delle frasi vere, un suono sbagliato, soglia 1
+lessico                          suoni  copertura  giuste  astenute  sbagliate
+solo forme attestate             14464        78%     17%       63%        20%
++ femminili comuni (di norma)    14722        81%     18%       63%        19%
++ femminili e plurali            18360        81%     16%       63%        21%
++ femminili, plurali e verbi     52617        82%     14%       63%        22%
+di norma, la piu' comune 100x    14722        81%     26%       52%        23%
+di norma, la piu' comune 10x     14722        81%     30%       44%        26%
+di norma, la piu' comune 2x      14722        81%     36%       29%        35%
 ```
+
+(La prima copertura conta le parole intere, `n'agh` compresa; la seconda
+toglie i pezzi elisi e quello che non si legge.)
 
 **È una simulazione**: gli errori sono fabbricati a caso, e un modello vero
 sbaglierà in un altro modo. I numeri dicono quanto è fitto il lessico, non
-quanto il sistema capisce. Con altri tre semi i numeri a soglia 1 si
-spostano al massimo di tre punti.
+quanto il sistema capisce. Con altri due semi la seconda tabella si sposta al
+massimo di due punti.
 
-Tre cose però valgono già adesso:
+Che cosa se ne ricava:
 
-1. **Le parole corte sono il punto debole**, e nelle frasi vere quelle fino a
-   quattro suoni sono 260 su 385. Guardando una parola alla volta non si
-   distinguono: servirà il contesto.
-2. **Quasi una parola su quattro delle frasi vere non è nel lessico.** Fra
-   quelle che mancano ci sono femminili e forme coniugate (`bruta`, `tuta`,
-   `magna`): il glossario ha soprattutto i lemmi.
-3. **Quando la parola manca, una volta su quattro il vincolo fa finta**: ne
-   trova un'altra vicina e la dà per buona. È l'errore che questo repository
-   esiste per evitare, e si riduce allargando il lessico.
+1. **Una parola alla volta non basta.** Sulle parole delle frasi vere, un solo
+   suono sbagliato e il vincolo ne ritrova meno di una su cinque. Sono parole
+   corte (260 su 385 hanno al massimo quattro suoni), e di solito le
+   candidate vicine sono quattro o cinque. Il 69% della prima tabella è più alto perché
+   il lessico è fatto di parole più lunghe di quelle che si usano.
+2. **Allargare il lessico a tappeto non aiuta.** Ricavare plurali e verbi con
+   le regole lo porta a più del triplo, guadagna un punto di copertura e fa
+   sbagliare di più, perché ogni forma in più è una vicina in più. Restano
+   fuori. Conviene aggiungere solo parole comuni, una per una.
+3. **I femminili comuni sì** (`bruta`, `tuta`): 258 suoni in più, tre punti di
+   copertura e nessun costo misurabile. La regola (maschile più `a`) non è
+   dichiarata da nessuna fonte letta qui: torna in 124 confronti su 187 con il
+   glossario, e gli altri sono in parte parole diverse o errori di scansione.
+   Qualcuna è sbagliata di sicuro: da `òr` (oro) esce `òra`, che non è il suo
+   femminile. Le deve guardare un parlante.
+   Le forme sono segnate `derivata`, e il vincolo lo dice quando ne usa una.
+4. **Scegliere la parola più comune è una scommessa.** Raddoppia le giuste
+   (36%) ma porta le sbagliate al 35%. Resta spento. Anche nel caso prudente
+   (cento volte più comune) la frequenza è quella dell'italiano dei
+   sottotitoli, perché quella del ferrarese non l'ha contata nessuno.
+5. **Quando la parola manca, una volta su quattro il vincolo fa finta.** È
+   l'errore che questo repository esiste per evitare, e la soglia da sola non
+   lo toglie.
+
+Quindi il passo che manca fra il vincolo e la traduzione è il **contesto**: le
+parole vicine nella frase. Serve ferrarese scritto in quantità, e le 58 coppie
+e i 28 proverbi sono troppo pochi per impararlo e insieme misurarlo.
 
 La soglia è 1 per prudenza. Con 2 si recuperano molte più parole quando gli
-errori sono due (44% invece di 7%), ma si fa finta più spesso quando la parola
-manca (29% invece di 23%). Si decide con il primo audio.
+errori sono due (45% invece di 8%), ma si fa finta più spesso quando la parola
+manca (31% invece di 24%). Si decide con il primo audio.
 
-**Un buco trovato nel fratello.** `legge` non dà un suono a 109 forme, 95 delle
-quali con la `q` (`quel`, `quàdar`): dichiara che nessuna fonte dice come
-suona. Il vincolo non può cercarle, e contano fra le parole che mancano. La
-conversione da Bigoni, in `grafia.py`, quella regola ce l'ha già: `qu` è /kw/.
+**La `qu`.** `legge`, nel fratello, non dà un suono alle forme con la `q`
+(`quel`, `quàdar`), perché la sua fonte non ne parla. La conversione da Bigoni
+del fratello invece la legge /kw/, e il lessico usa quella regola.
 
 ## Cosa serve davvero, in ordine
 

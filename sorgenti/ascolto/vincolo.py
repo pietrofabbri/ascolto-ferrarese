@@ -84,13 +84,20 @@ class Lessico:
     """Le parole fra cui il vincolo puo' scegliere, indicizzate per suono."""
 
     def __init__(self, voci, soglia: int = SOGLIA):
-        """`voci` sono coppie (forma scritta, trascrizione IPA)."""
+        """`voci` sono (forma scritta, IPA) o (forma scritta, IPA, origine).
+
+        Una forma con origine `derivata` viene da una regola e non da una
+        fonte: si puo' riconoscere, ma la risposta lo dice.
+        """
         self.soglia = soglia
         self.forme = collections.defaultdict(set)
-        for forma, ipa in voci:
-            sequenza = suoni(ipa)
+        self.derivate = set()
+        for voce in voci:
+            forma, sequenza = voce[0], suoni(voce[1])
             if sequenza:
                 self.forme[sequenza].add(forma)
+                if len(voce) > 2 and voce[2] == "derivata":
+                    self.derivate.add(forma)
         # Due sequenze a distanza n hanno in comune una sequenza accorciata di
         # al massimo n suoni: basta confrontare quelle, non tutto il lessico.
         self._indice = collections.defaultdict(set)
@@ -111,11 +118,16 @@ class Lessico:
         trovate = [(distanza(sequenza, c), c) for c in candidate]
         return sorted(t for t in trovate if t[0] <= self.soglia)
 
-    def ascolta(self, ipa, senza=None) -> dict:
+    def ascolta(self, ipa, senza=None, pesi=None, scarto: int = 0) -> dict:
         """La parola ferrarese per questo suono, o l'astensione motivata.
 
         `attendibilita` e' sempre `I`: qui si confrontano scritture, nessuno
         ha ascoltato niente.
+
+        Con `pesi` (suono -> quanto e' comune) e `scarto`, un'ambiguita' si
+        scioglie se la candidata piu' comune lo e' almeno `scarto` volte piu'
+        della seconda. **Di norma e' spento**: e' scommettere sulla parola
+        comune, e la misura dice quanto costa. La risposta lo dichiara.
         """
         sequenza = ipa if isinstance(ipa, tuple) else suoni(ipa)
         esito = {"suoni": None, "forma": "", "candidate": [],
@@ -131,6 +143,13 @@ class Lessico:
         prime = [s for d, s in vicine if d == minima]
         esito["distanza"] = minima
         esito["candidate"] = sorted(f for s in prime for f in self.forme[s])
+        if len(prime) > 1 and pesi and scarto:
+            prime.sort(key=lambda s: -pesi.get(s, 0))
+            if pesi.get(prime[0], 0) >= scarto * max(1, pesi.get(prime[1], 0)):
+                prime = prime[:1]
+                esito["candidate"] = sorted(self.forme[prime[0]])
+                esito["dubbi"].append("scelta perche' piu' comune, non perche' "
+                                      "piu' vicina")
         if len(prime) > 1:
             esito["motivo"] = "ambiguo"
             esito["dubbi"].append("%d suoni diversi alla stessa distanza"
@@ -144,4 +163,7 @@ class Lessico:
         else:
             esito["dubbi"].append("stesso suono, %d scritture"
                                   % len(esito["candidate"]))
+        if all(f in self.derivate for f in esito["candidate"]):
+            esito["dubbi"].append("forma ricavata da una regola: nessuna "
+                                  "fonte la scrive")
         return esito

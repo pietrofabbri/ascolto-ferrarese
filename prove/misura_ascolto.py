@@ -76,10 +76,10 @@ def allinea(dette: list, udite: list) -> list:
     return coppie[::-1]
 
 
-def confronta(brani: list, ascolti: dict, lessico: Lessico, leggi) -> dict:
-    """I conti su tutti i brani. `leggi` va dalla parola scritta all'IPA."""
+def confronta(brani: list, ascolti: dict, lessico: Lessico, suona) -> dict:
+    """I conti su tutti i brani. `suona` va dalla parola scritta all'IPA."""
     def in_suoni(testo):
-        return [suoni(leggi(p)["ipa"]) for p in fratello_dati.parole(testo)]
+        return [suoni(suona(p)) for p in fratello_dati.parole(testo)]
 
     solo = {"giuste": 0, "fa finta": 0, "perse": 0}
     vincolo = {"giuste": 0, "astenute": 0, "sbagliate": 0, "perse": 0}
@@ -139,7 +139,7 @@ def main(argomenti: list) -> int:
 
     legge, _ = fratello_dati.moduli(fratello)
     e = confronta(brani, ascolti, Lessico(fratello_dati.voci(fratello)),
-                  legge.leggi)
+                  lambda p: fratello_dati.suona(legge, p))
     if not e["dette"]:
         print("MISURA NON FATTA: i brani non hanno una trascrizione.")
         return 1

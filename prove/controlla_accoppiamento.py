@@ -74,7 +74,8 @@ PATTO = {
 # percorrere. `grafia` converte le voci di Bigoni, e `grammatica.json` (che non
 # ha righe da contare) dà al vincolo articoli, pronomi e preposizioni.
 CODICE = ["sorgenti/traduttore/legge.py", "sorgenti/traduttore/grafia.py",
-          "dati/grammatica.json"]
+          "sorgenti/traduttore/grammatica.py", "dati/grammatica.json",
+          "dati/frequenze.tsv"]
 
 
 def _righe(percorso: str) -> list:
