@@ -62,6 +62,7 @@ jobs:
         run: |
           python3 prove/test_rinomina.py
           python3 prove/test_accoppiamento.py
+          python3 prove/test_vincolo.py
 
       - name: Il patto con il repository fratello
         # Qui il fallimento e' giusto, e per la stessa ragione del tetto del
@@ -98,6 +99,12 @@ jobs:
             echo "        riscritto con il motivo, o c'e' un difetto."
             exit 1
           fi
+
+      - name: La misura del vincolo di lessico
+        # Senza soglia: e' una simulazione, e il suo numero dice quanto e'
+        # fitto il lessico, non quanto il sistema capisce. Qui si controlla
+        # solo che giri sui dati veri.
+        run: PYTHONPATH=sorgenti python3 prove/misura_vincolo.py
 
       - name: Nessun carattere fuori dal latino
         # Una scrittura dialettale che porta dentro un ideogramma non e' una

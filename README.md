@@ -1,13 +1,13 @@
 ---
 titolo: Ascolto ferrarese
-versione: 0.3
-data: 2026-11-20
+versione: 0.4
+data: 2026-12-22
 autore: progetto «I cinque duchi»
 ---
 
 > **Per riprendere il lavoro da una chat nuova o da un'altra IA**: `RIPARTIRE.md`
 > nel repository fratello `pietrofabbri/traduttore-ferrarese` (stato dei due
-> progetti, cose in attesa, come si lavora). Qui il patto e' alla 0.60 del
+> progetti, cose in attesa, come si lavora). Qui il patto e' alla 0.65 del
 > fratello (file `FRATELLO`).
 
 # Ascolto ferrarese
@@ -133,8 +133,9 @@ e ha tre parti:
    devono contenere. Se il numero cambia è un errore, e il messaggio dice quale
    dichiarazione aggiornare: è la stessa regola del tetto del 96%, e vale per
    gli stessi motivi;
-2. **i file di codice** di cui il patto dipende (`legge`), perché senza la
-   regola di scrittura la misura del cammino inverso non ha niente da percorrere;
+2. **i file senza conteggio** di cui il patto dipende (`legge`, `grafia` e
+   `grammatica.json`), perché senza la regola di scrittura la misura del
+   cammino inverso non ha niente da percorrere;
 3. **il materiale** del passo (2), misurato e dichiarato.
 
 ## Il materiale del vincolo di lessico, misurato
@@ -161,22 +162,22 @@ frasi intere. Nel glossario c'e' un'ambiguita' molto piu' grande, e per il passo
 (2) e' quella che conta. Dalla 0.42 il fratello legge tutto in **una grafia
 sola**, all'italiana (le voci di Bigoni si convertono alla lettura con
 `sorgenti/traduttore/grafia.py`, e il file resta come la fonte lo scrive:
-questo repository legge il file, quindi la grafia di Bigoni, e il passo (2)
-dovra' passare dalla stessa conversione). Anche dopo la conversione **1638
+questo repository legge il file, quindi la grafia di Bigoni, e il vincolo
+passa dalla stessa conversione). Anche dopo la conversione **1638
 lemmi italiani** hanno piu' di una forma ferrarese secondo la fonte
 (*ragione* → `ragion` e `rason`): per lo piu' varianti vere, e proprio il caso
 in cui il vincolo deve astenersi o dichiarare la scelta. Misurato il
-2026-11-20 sul fratello alla 0.56 (non rimisurato alla 0.60: le due voci nuove
-sono del centrale, vedi sotto).
+2026-11-20 sul fratello alla 0.56 (non rimisurato: da allora il
+glossario ha solo due voci in piu', del centrale, vedi sotto).
 
 **Le varieta', dalla 0.59 del fratello.** Il glossario ha voci di varieta'
 diverse (`cittadino`, `centrale`, ...; campo `varieta`), e il traduttore
 dall'italiano usa solo il cittadino (`glossario.VARIETA_DEL_TRADUTTORE`). Il
-vincolo di lessico dovra' fare la stessa scelta, o dichiarare la varieta' di
-chi parla: un suono di Villanova di Denore non si confronta con le parole di
-Ferrara dentro le mura come se fossero la stessa lingua. Le due voci arrivate
-fra la 0.56 e la 0.60 (`zena`, `dman`) sono del centrale. Il patto e' allineato
-al fratello alla 0.60 il 2026-12-09.
+vincolo di lessico fa la stessa scelta: un suono di Villanova di Denore non si
+confronta con le parole di Ferrara dentro le mura come se fossero la stessa lingua. Le due voci arrivate
+fra la 0.56 e la 0.60 (`zena`, `dman`) sono del centrale. Dal 2026-12-22 il patto e'
+allineato al fratello alla 0.65: fra la 0.60 e la 0.65 i dati letti qui non
+sono cambiati, e infatti nessun numero di questa pagina si e' mosso.
 
 **Il caso ambiguo, dichiarato per intero.** `P0002` e `P0003` hanno lo stesso
 italiano e due ferraresi diversi: sono due rese della stessa voce del Ferri, e
@@ -185,12 +186,60 @@ questa è la prima volta che il progetto misura uno schieramento di questo
 genere. Il sistema che verrà costruito dovrà elencare le due e non scegliere:
 è il caso in cui l'astensione è l'esito giusto.
 
+## Il vincolo di lessico, in una prima forma misurabile
+
+I passi (2) e (3) esistono in forma minima: `sorgenti/ascolto/vincolo.py`
+riceve un suono, cerca le parole che ne distano al massimo **uno**, e risponde
+solo se la più vicina è una sola. Altrimenti si astiene, e dice se perché è
+lontano o perché è ambiguo.
+
+`prove/misura_vincolo.py` chiede quanto può reggere, prima di avere un audio:
+
+```
+il lessico                    16180 forme scritte, 14287 suoni diversi
+copertura delle frasi vere    298 parole su 385 (77%)
+
+SIMULAZIONE, soglia 1                 giuste  astenute  sbagliate
+un suono sbagliato                       67%       29%         4%
+  parole di 2-4 suoni                    23%       61%        16%
+  parole di 7 o piu' suoni               85%       14%         1%
+due suoni sbagliati                       7%       84%         9%
+parola che il lessico non ha               -       77%        23%
+```
+
+**È una simulazione**: gli errori sono fabbricati a caso, e un modello vero
+sbaglierà in un altro modo. I numeri dicono quanto è fitto il lessico, non
+quanto il sistema capisce. Con altri tre semi i numeri a soglia 1 si
+spostano al massimo di tre punti.
+
+Tre cose però valgono già adesso:
+
+1. **Le parole corte sono il punto debole**, e nelle frasi vere quelle fino a
+   quattro suoni sono 260 su 385. Guardando una parola alla volta non si
+   distinguono: servirà il contesto.
+2. **Quasi una parola su quattro delle frasi vere non è nel lessico.** Fra
+   quelle che mancano ci sono femminili e forme coniugate (`bruta`, `tuta`,
+   `magna`): il glossario ha soprattutto i lemmi.
+3. **Quando la parola manca, una volta su quattro il vincolo fa finta**: ne
+   trova un'altra vicina e la dà per buona. È l'errore che questo repository
+   esiste per evitare, e si riduce allargando il lessico.
+
+La soglia è 1 per prudenza. Con 2 si recuperano molte più parole quando gli
+errori sono due (44% invece di 7%), ma si fa finta più spesso quando la parola
+manca (29% invece di 23%). Si decide con il primo audio.
+
+**Un buco trovato nel fratello.** `legge` non dà un suono a 109 forme, 95 delle
+quali con la `q` (`quel`, `quàdar`): dichiara che nessuna fonte dice come
+suona. Il vincolo non può cercarle, e contano fra le parole che mancano. La
+conversione da Bigoni, in `grafia.py`, quella regola ce l'ha già: `qu` è /kw/.
+
 ## Cosa serve davvero, in ordine
 
 1. **Un protocollo di registrazione.** Poche decine di minuti di parlante
    ferrarese, con consenso scritto, e la trascrizione fatta da due persone.
    Niente di tutto questo lo fa un programma: è la parte lenta, ed è la parte
-   che rende vero il resto.
+   che rende vero il resto. Il materiale è pronto in
+   [`registrazioni/`](registrazioni/PROTOCOLLO.md); manca chi parla.
    Non serve un corpus: serve una **riga di base** e una misura di errore.
    Senza questo, tutto il resto è un paragone senza metro.
 2. **Il piccolo set di valutazione.** Frasi brevi, con la risposta che si
@@ -214,6 +263,13 @@ python3 prove/controlla_yaml.py
 
 # i test del patto fra i due repository
 python3 prove/test_accoppiamento.py
+
+# i test del vincolo di lessico, e la sua misura simulata
+python3 prove/test_vincolo.py
+PYTHONPATH=sorgenti python3 prove/misura_vincolo.py
+
+# la misura con audio vero: oggi dice che non ha niente da misurare
+PYTHONPATH=sorgenti python3 prove/misura_ascolto.py ASCOLTI.jsonl
 
 # il patto, e la misura del materiale del vincolo di lessico
 python3 prove/controlla_accoppiamento.py
@@ -257,5 +313,12 @@ modo di accorgersene.
   questo repository legge, quante righe devono avere, e quanto materiale ha il
   vincolo di lessico.
 - `prove/test_accoppiamento.py` — i test del patto.
+- `sorgenti/ascolto/vincolo.py` — il vincolo di lessico e l'astensione.
+- `prove/lessico_del_fratello.py` — il lessico, letto dai dati del fratello.
+- `prove/misura_vincolo.py` — la misura simulata del vincolo.
+- `prove/misura_ascolto.py` — la misura con audio vero, pronta per il primo
+  brano.
+- `prove/test_vincolo.py` — i test delle ultime quattro voci e della scheda.
+- `registrazioni/` — protocollo, scheda delle frasi e aggiunta al consenso.
 
 Nessuna dipendenza, nessuna rete, nessun modello: qui si ragiona sulla scrittura.

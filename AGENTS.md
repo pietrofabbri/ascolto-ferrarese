@@ -59,6 +59,11 @@ sono tenute allineate a mano, in due copie. Il fatto che siano due copie è un
 costo noto e dichiarato: `prove/roundtrip.py` confronta i risultati e il numero
 dice se vanno ancora d'accordo. Se il numero scende, è un difetto, e si cerca.
 
+La prima forma di quel passo e' `sorgenti/ascolto/vincolo.py`, e la soglia che
+usa e' motivata dai numeri di `prove/misura_vincolo.py`. Chi la cambia riporta
+i numeri nuovi nel README, nello stesso commit. Quella misura e' una
+**simulazione** e va chiamata cosi' ogni volta che se ne cita un numero.
+
 ## Prima di aggiungere una dipendenza
 
 Il progetto non ha dipendenze e può restare così finché possibile. Un modello

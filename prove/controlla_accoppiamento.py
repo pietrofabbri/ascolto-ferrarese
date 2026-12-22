@@ -62,11 +62,19 @@ PATTO = {
     "dati/proverbi.jsonl": {"righe": 28,
                             "serve_a": "il materiale del vincolo di lessico, "
                                        "le frasi intere"},
+    "dati/verbi.jsonl": {"righe": 1162,
+                         "serve_a": "il lessico del vincolo, le forme "
+                                    "coniugate"},
+    "dati/audio.jsonl": {"righe": 0,
+                         "serve_a": "la prima misura con audio vero; zero "
+                                    "finche' nessuno ha parlato"},
 }
 # Anche i file che non sono dati: il modulo `legge` è la regola di scrittura,
 # e senza quella regola la misura del cammino inverso non ha niente da
-# percorrere.
-CODICE = ["sorgenti/traduttore/legge.py"]
+# percorrere. `grafia` converte le voci di Bigoni, e `grammatica.json` (che non
+# ha righe da contare) dà al vincolo articoli, pronomi e preposizioni.
+CODICE = ["sorgenti/traduttore/legge.py", "sorgenti/traduttore/grafia.py",
+          "dati/grammatica.json"]
 
 
 def _righe(percorso: str) -> list:
@@ -115,8 +123,10 @@ def controlla(fratello: str) -> list:
                 "modifica, non dopo" % (relativo, len(righe), atteso["righe"]))
     for relativo in CODICE:
         if not os.path.exists(os.path.join(fratello, relativo)):
-            difetti.append("manca %s: è la regola di scrittura, e senza quella "
-                           "non c'è cammino inverso da misurare" % relativo)
+            difetti.append("manca %s: sono le regole di scrittura o le parole "
+                           "della grammatica, e senza quelle non c'è né "
+                           "cammino inverso né lessico da misurare"
+                           % relativo)
     return difetti
 
 
