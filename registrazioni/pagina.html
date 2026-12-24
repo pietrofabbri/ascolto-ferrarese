@@ -56,6 +56,7 @@
   .livello { height: 1.2rem; background: #e6ddcc; border-radius: 1rem; overflow: hidden; margin: 0 0 1rem; }
   .livello i { display: block; height: 100%; width: 0; background: #b3261e; }
   hr { border: 0; border-top: 2px solid #e6ddcc; margin: 1.4rem 0; }
+  [hidden] { display: none !important; }
   #app { display: none; }
   .js #app { display: block; }
   .js #foglio { display: none; }
@@ -122,7 +123,7 @@
 
   <section id="t-ripensarci">
     <h2>Puoi sempre cambiare idea</h2>
-    <p>Puoi dire «basta» quando vuoi, anche dopo, e non devi spiegare perché. Non ci sono conseguenze.</p>
+    <p>Puoi dire «basta» quando vuoi, anche dopo, e non devi spiegare perché. Basta dirlo a chi ti ha mandato questa pagina. Non ci sono conseguenze.</p>
     <p>Le tue registrazioni vengono cancellate, insieme a quello che il programma ne ha scritto. Il gioco smette di usarle.</p>
     <p>Una cosa sola non si può promettere: se qualcosa è già stato pubblicato, qualche copia può restare nella storia del progetto o da chi l'ha scaricata.</p>
   </section>
@@ -281,7 +282,10 @@
     return s;
   }
   function titoloDi(id) { return document.querySelector('#' + id + ' h2').textContent; }
-  function vaiA(passo) { stato.passo = passo; salva(); mostra(); }
+  function vaiA(passo) {
+    if (stato.passo === 'benvenuto') segna();
+    stato.passo = passo; salva(); mostra();
+  }
   function sposta(n) { vaiA(passi[Math.max(0, Math.min(passi.length - 1, passi.indexOf(stato.passo) + n))]); }
   function avanti() { sposta(1); }
   function fatta(id) { var f = stato.frasi[id]; return !!(f && (f.tipo || f.scritto)); }
@@ -356,7 +360,7 @@
       stato = nuovo();
       giro++;
       app.textContent = '';
-      app.appendChild(titolo(riuscito ? 'Va bene, grazie lo stesso' : 'Non ci sono riuscita'));
+      app.appendChild(titolo(riuscito ? 'Va bene, grazie lo stesso' : 'Non è andata'));
       app.appendChild(p(riuscito
         ? 'Ho cancellato tutto da questa pagina. Quello che hai già mandato su WhatsApp resta nella chat: se vuoi, chiedi di cancellare anche quello.'
         : 'Il telefono non mi ha lasciato cancellare. Chiudi la pagina, riaprila e riprova.'));
@@ -383,7 +387,7 @@
             : tasto('Cominciamo', 'avanti', avanti),
         gia ? tasto('Rileggi dall\'inizio', '', avanti) : null,
         microfono ? null : tasto('Preferisco i messaggi vocali', '', function () {
-          document.documentElement.className = ''; window.scrollTo(0, 0);
+          segna(); document.documentElement.className = ''; window.scrollTo(0, 0);
         }),
         gia ? rinuncia() : null
       ];
@@ -539,7 +543,8 @@
     return [
       scegli('Registra con l\'app del telefono', true, chiave),
       scegli('Scegli un audio già registrato', false, chiave),
-      p('Quando hai finito di registrare, l\'audio torna qui da solo.', 'aiuto')];
+      p('Quando hai finito di registrare, l\'audio torna qui da solo.', 'aiuto'),
+      microfono ? tasto('Riprova con il microfono', 'piano', function () { usaApp = false; mostra(); }) : null];
   }
   function datoDi(chiave) { return chiave === 'voce' ? stato.voce : (stato.frasi[chiave] = stato.frasi[chiave] || {}); }
   function rifai(chiave) {
@@ -601,8 +606,9 @@
     app.textContent = '';
     app.appendChild(titolo('Un momento…'));
     app.appendChild(p('Se il telefono chiede di usare il microfono, tocca «Consenti».'));
+    app.appendChild(tasto('‹ Torna indietro', 'piano', function () { occupato = null; mostra(); }));
     navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } }).then(function (flusso) {
-      if (qui !== giro) { spegni(flusso); occupato = null; return; }
+      if (qui !== giro) { spegni(flusso); return; }
       r.flusso = flusso;
       var pezzi = [], tipo = formato(), opzioni = { audioBitsPerSecond: 64000 };
       if (tipo) opzioni.mimeType = tipo;
@@ -625,8 +631,8 @@
       m.start();
     }).catch(function (e) {
       if (r.flusso) spegni(r.flusso);
-      occupato = null;
       if (qui !== giro) return;
+      occupato = null;
       var nome = e && e.name;
       usaApp = nome !== 'NotAllowedError' && nome !== 'SecurityError';
       negato(nome, chiave);
@@ -796,10 +802,11 @@
   /* ---------- Il tasto «indietro» del telefono ---------- */
   function segna() { try { history.pushState({ dentro: 1 }, ''); } catch (e) {} }
   window.addEventListener('popstate', function () {
-    if (document.documentElement.className !== 'js') { document.documentElement.className = 'js'; segna(); mostra(); return; }
+    if (document.documentElement.className !== 'js') { document.documentElement.className = 'js'; mostra(); return; }
     if (occupato) { if (occupato.ferma) occupato.ferma(); segna(); return; }
     if (stato.passo === 'benvenuto') { history.back(); return; }
-    segna(); sposta(-1);
+    sposta(-1);
+    if (stato.passo !== 'benvenuto') segna();
   });
 
   /* ---------- Si parte ---------- */
@@ -807,7 +814,7 @@
     if (s && s.consenso && s.persona && s.frasi) stato = s;
     stato.passo = 'benvenuto';        // chi riapre vede dov'era rimasto, e continua da lì
     if (salvaQui && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
-    segna(); mostra(); window.paginaPronta = true;
+    mostra(); window.paginaPronta = true;
   }).catch(function () { document.documentElement.className = ''; });
 })();
 </script>
