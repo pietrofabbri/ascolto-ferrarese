@@ -147,7 +147,6 @@ class Lessico:
             prime.sort(key=lambda s: -pesi.get(s, 0))
             if pesi.get(prime[0], 0) >= scarto * max(1, pesi.get(prime[1], 0)):
                 prime = prime[:1]
-                esito["candidate"] = sorted(self.forme[prime[0]])
                 esito["dubbi"].append("scelta perche' piu' comune, non perche' "
                                       "piu' vicina")
         if len(prime) > 1:
@@ -155,7 +154,12 @@ class Lessico:
             esito["dubbi"].append("%d suoni diversi alla stessa distanza"
                                   % len(prime))
             return esito
-        esito["suoni"] = prime[0]
+        return self.rispondi(esito, prime[0])
+
+    def rispondi(self, esito: dict, scelta: tuple) -> dict:
+        """Scrive nell'esito il suono scelto, le sue scritture e i dubbi."""
+        esito["suoni"], esito["motivo"] = scelta, ""
+        esito["candidate"] = sorted(self.forme[scelta])
         # Un suono solo, ma scritto in piu' modi: il suono e' capito, la
         # grafia no. Si dice, e non si sceglie.
         if len(esito["candidate"]) == 1:

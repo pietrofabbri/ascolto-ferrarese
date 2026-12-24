@@ -12,19 +12,27 @@ fila, compare in un elenco di frasi. Le frasi gliele passa chi lo usa. Una
 coppia mai vista non vale zero, vale quanto la parola da sola
 (`PESO_DA_SOLA`), perche' quasi tutte le coppie vere non le abbiamo mai viste.
 
-**Non e' acceso da nessuna parte.** `Lessico.ascolta` non lo usa. La misura
-che dice quanto rende, e perche' resta spento, e' `prove/misura_contesto.py`.
+**Di norma non e' acceso.** `Lessico.ascolta` non lo usa. La misura che dice
+quanto rende, e perche' resta spento, e' `prove/misura_contesto.py`: le coppie
+di parole aggiungono troppe risposte sbagliate, e quasi tutto il guadagno
+viene dalla sola frequenza (`coppie=False`). `prove/misura_ascolto.py` prova
+tutt'e due accanto al vincolo, e dira' la sua il primo audio vero.
 Nessuna dipendenza, nessuna rete.
 """
 from __future__ import annotations
 
 import collections
 
+from .vincolo import suoni
+
 # Scelti da `prove/misura_contesto.py --scegli` su locuzioni tenute da parte,
-# mai sulle frasi vere, che servono solo a misurare.
-PESO_DA_SOLA = 5.0
-BASE = 0.1
-SICUREZZA = 0.9
+# mai sulle frasi vere, che servono solo a misurare. Con le coppie nessuna
+# scelta arriva a nove risposte aggiunte giuste su dieci, la regola fissata
+# prima: questa e' la piu' precisa. La sola frequenza ci arriva.
+PESO_DA_SOLA = 25.0
+BASE = 1.0
+SICUREZZA = 0.95
+SICUREZZA_FREQUENZA = 0.9
 
 BORDO = "<bordo>"       # l'inizio e la fine della frase
 
@@ -45,6 +53,7 @@ class Contesto:
         self.peso_da_sola = peso_da_sola
         self.base = base
         self.quante_parole = quante_parole
+        self.guarda_accanto = coppie
         self.sole = collections.Counter()
         self.coppie = collections.Counter()
         self.prima = collections.Counter()
@@ -123,13 +132,13 @@ def ascolta_frase(lessico, udite: list, contesto: Contesto,
         scelta = max(sorted(quanto), key=quanto.get)
         if quanto[scelta] < sicurezza:
             continue
-        esito.update(suoni=scelta, motivo="",
-                     candidate=sorted(lessico.forme[scelta]))
         esito["dubbi"] = ["scelta per le parole accanto, non perche' piu' "
-                          "vicina"] + lessico.dubbi_di_forma(esito)
+                          "vicina" if contesto.guarda_accanto else
+                          "scelta perche' piu' comune, non perche' piu' "
+                          "vicina"]
+        lessico.rispondi(esito, scelta)
     return esiti
 
 
 def _suoni(udita):
-    from .vincolo import suoni
     return udita if isinstance(udita, tuple) else suoni(udita)

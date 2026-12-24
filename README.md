@@ -1,7 +1,7 @@
 ---
 titolo: Ascolto ferrarese
-versione: 0.4.2
-data: 2026-12-22
+versione: 0.5
+data: 2026-12-24
 autore: progetto «I cinque duchi»
 ---
 
@@ -255,9 +255,8 @@ Che cosa se ne ricava:
    l'errore che questo repository esiste per evitare, e la soglia da sola non
    lo toglie.
 
-Quindi il passo che manca fra il vincolo e la traduzione è il **contesto**: le
-parole vicine nella frase. Serve ferrarese scritto in quantità, e le 58 coppie
-e i 28 proverbi sono troppo pochi per impararlo e insieme misurarlo.
+Quindi il passo da provare fra il vincolo e la traduzione è il **contesto**: le
+parole vicine nella frase. L'esito è nella sezione «Il contesto della frase».
 
 La soglia è 1 per prudenza. Con 2 si recuperano molte più parole quando gli
 errori sono due (43% invece di 7%), ma si fa finta più spesso quando la parola
@@ -270,6 +269,69 @@ Il lessico segue il parlante. Va corretto anche nel fratello.
 **La `qu`.** `legge`, nel fratello, non dà un suono alle forme con la `q`
 (`quel`, `quàdar`), perché la sua fonte non ne parla. La conversione da Bigoni
 del fratello invece la legge /kw/, e il lessico usa quella regola.
+
+## Il contesto della frase: provato, e non ripaga
+
+`sorgenti/ascolto/contesto.py` riceve la frase intera. Dove il vincolo è
+ambiguo, e solo lì, sceglie la candidata che sta meglio con le parole accanto,
+se ne è abbastanza sicuro. **Resta spento**: `Lessico.ascolta` non lo usa.
+
+I dati sono tenuti separati:
+
+- **per imparare**, 2203 locuzioni del glossario del fratello (6352 parole).
+  Sono titoli di dizionario letti con l'OCR, non frasi: è tutto il ferrarese di
+  fila che i dati attivi del fratello contengono, oltre alle frasi vere;
+- **per misurare**, le 80 frasi vere del cittadino (coppie e proverbi, 340
+  parole). Non insegnano e non scelgono niente. Diciotto locuzioni che ne
+  ripetevano un pezzo sono state tolte;
+- **per scegliere le soglie**, solo le locuzioni, divise in cinque parti:
+  si impara da quattro e si prova sulla quinta. La regola era scritta prima:
+  almeno nove risposte aggiunte su dieci devono essere giuste.
+
+`prove/misura_contesto.py` confronta tre cose: il vincolo da solo, il vincolo
+che nel dubbio sceglie la parola più comune **nelle locuzioni** (sola
+frequenza, senza guardare accanto), e il contesto vero.
+
+```
+                                  giuste  astenute  sbagliate   risposte aggiunte
+SIMULAZIONE, un suono sbagliato in ogni parola
+senza contesto                       18%       63%        19%
+sola frequenza, sicurezza 0.9        22%       59%        20%   133 giuste,  11 sbagliate
+contesto, sicurezza 0.95             24%       54%        22%   217 giuste,  97 sbagliate
+
+SIMULAZIONE, un suono sbagliato in una parola su tre
+senza contesto                       59%       34%         7%
+sola frequenza, sicurezza 0.9        60%       32%         7%    40 giuste,   4 sbagliate
+contesto, sicurezza 0.95             61%       29%         9%    74 giuste,  75 sbagliate
+```
+
+(Ogni frase è sbagliata dieci volte, quindi le parole provate sono 3400.)
+
+Che cosa se ne ricava:
+
+1. **Il contesto non passa la regola.** Già sulle locuzioni nessuna scelta delle
+   soglie arriva a nove su dieci: la migliore si ferma all'85%. Sulle frasi
+   vere è peggio: 69% nella prima prova, e nella seconda aggiunge tante
+   risposte sbagliate quante giuste.
+2. **Il motivo è il materiale.** Delle 260 coppie di parole di fila nelle frasi
+   vere, solo 16 compaiono nelle locuzioni. Delle altre il modello non sa
+   niente, e finisce per fidarsi della parola più comune.
+3. **La sola frequenza la regola la passa, di misura**, con un guadagno piccolo: 3-5 punti
+   in più di giuste nella prima prova e 1-2 nella seconda, quasi senza sbagliate
+   in più (la forchetta, 95 volte su 100, ripescando le frasi). Vale per poche
+   parole, 23 in tutto e soprattutto corte e comuni (`un`, `la`, `andàr`,
+   `con`). È spenta anche questa: è sempre una scommessa sulla parola comune,
+   e accenderla è una scelta di chi tiene il progetto.
+4. **Che cosa la riaprirebbe**: ferrarese in frasi, non in locuzioni, con una
+   licenza che permetta di usarlo; oppure il primo audio.
+   `prove/misura_ascolto.py` conta già le due scelte accanto al vincolo.
+
+Le frasi vere sono in parte del Ferri come le locuzioni, e molte sono modi di
+dire: sul parlato di tutti i giorni il contesto potrebbe rendere ancora meno.
+Con un altro seme (7) le percentuali si spostano al massimo di due punti e il
+contesto continua a non passare. La sola frequenza invece aggiunge 124 giuste e
+20 sbagliate, cioè 86 su cento: sulle frasi vere è al limite della regola, non
+sopra con sicurezza.
 
 ## Cosa serve davvero, in ordine
 
@@ -305,6 +367,11 @@ python3 prove/test_accoppiamento.py
 # i test del vincolo di lessico, e la sua misura simulata
 python3 prove/test_vincolo.py
 PYTHONPATH=sorgenti python3 prove/misura_vincolo.py
+
+# i test del contesto della frase, la sua misura e la scelta delle soglie
+python3 prove/test_contesto.py
+PYTHONPATH=sorgenti python3 prove/misura_contesto.py
+PYTHONPATH=sorgenti python3 prove/misura_contesto.py --scegli
 
 # la misura con audio vero: oggi dice che non ha niente da misurare
 PYTHONPATH=sorgenti python3 prove/misura_ascolto.py ASCOLTI.jsonl
@@ -358,6 +425,10 @@ modo di accorgersene.
 - `prove/misura_ascolto.py` — la misura con audio vero, pronta per il primo
   brano.
 - `prove/test_vincolo.py` — i test delle ultime quattro voci e della scheda.
+- `sorgenti/ascolto/contesto.py` — il contesto della frase, spento.
+- `prove/misura_contesto.py` — la misura simulata del contesto, e la scelta
+  delle soglie.
+- `prove/test_contesto.py` — i test delle ultime due voci.
 - `registrazioni/` — protocollo, scheda delle frasi e aggiunta al consenso.
 
 Nessuna dipendenza, nessuna rete, nessun modello: qui si ragiona sulla scrittura.
