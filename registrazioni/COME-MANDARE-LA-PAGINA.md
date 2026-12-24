@@ -16,7 +16,11 @@
 
 ## Prima di mandarla
 
-Provala una volta sul tuo telefono, e se puoi su uno dello stesso tipo di chi la riceverà: apri il link da WhatsApp, registra due frasi, riascoltale, mandale a te, e apri il file con il programma qui sotto. È la prova che da un computer non si può fare.
+Il resto è già provato con dei simulatori (vedi in fondo). Con un telefono vero restano tre passi, meglio se dello stesso tipo di chi riceverà la pagina, e meglio ancora se una volta è un iPhone:
+
+1. Apri il link da WhatsApp, registra due frasi e riascoltale.
+2. Tocca «Manda con WhatsApp» e mandale a te.
+3. Apri il file con il programma qui sotto e ascolta i due audio.
 
 ## Il messaggio
 
@@ -24,7 +28,7 @@ Provala una volta sul tuo telefono, e se puoi su uno dello stesso tipo di chi la
 >
 > [indirizzo]
 >
-> Quando il telefono chiede il microfono, tocca «Consenti». Alla fine tocca il tasto verde «Manda con WhatsApp» e scegli il mio nome. Se qualcosa non va, chiamami.
+> Se la pagina dice che è aperta dentro un'altra app, aprila con Chrome o con Safari. Quando il telefono chiede il microfono, tocca «Consenti». Alla fine tocca il tasto verde «Manda con WhatsApp» e scegli il mio nome. Se qualcosa non va, chiamami.
 
 Se il file torna solo dopo qualche giorno non è un problema, ma meglio non aspettare più di una settimana: Safari può cancellare i dati di una pagina che non si usa da sette giorni.
 
@@ -40,7 +44,8 @@ Se il file torna solo dopo qualche giorno non è un problema, ma meglio non aspe
    ```
 
    Serve `ffmpeg` per avere gli mp3; senza, restano i formati del telefono.
-3. Guarda la cartella nuova in `~/registrazioni-ferrarese/`. `LEGGIMI.txt` dice che cosa ha scelto la persona e che cosa manca; `audio/` ha un file per frase; `audio.jsonl` ha le righe nel formato del traduttore.
+   Se la persona l'ha mandato più volte, dai al programma tutti i file insieme: vale il più recente, che contiene anche le frasi di prima, e ti dice che cosa è cambiato. Se un audio è arrivato rotto, il programma si ferma e dice quale: fai rimandare il file, oppure apri gli altri con `--lascia-i-rovinati`.
+3. Guarda la cartella nuova in `~/registrazioni-ferrarese/`. `LEGGIMI.txt` dice che cosa ha scelto la persona e che cosa manca, con gli audio da riascoltare per primi (quasi muti, troppo forti, interrotti); `audio/` ha un file per frase; `audio.jsonl` ha le righe nel formato del traduttore.
 4. Riascolta `grezzi/consenso`: ci dev'essere la voce che dice di sì.
 5. Due persone trascrivono, come nel [protocollo](PROTOCOLLO.md). Solo dopo, e solo se la persona l'ha scelto, le righe vanno in `dati/audio.jsonl` del traduttore. Se ci sono già brani, `--primo 14` fa partire i numeri da A0014.
 
@@ -57,14 +62,31 @@ Con i messaggi vocali: salvali in una cartella con il numero della frase come no
 
 ## Che cosa è provato, e che cosa no
 
-Provato in Chromium, con un microfono finto, a 360 e 390 px e con i caratteri raddoppiati: il giro intero, la riapertura del file, l'interruzione e la ripresa, il microfono negato o assente, la memoria piena, la pagina senza programmi. Si rifà con `prove/prova_pagina.js`.
+Provato il 24/12/2026 con dei simulatori, e a posto. La voce è sintetica: serve a muovere il microfono, non è ferrarese.
 
-**Da verificare su telefoni veri:**
+- **Microfono:** voce normale, quasi muta, bassa, troppo forte, con un rumore forte. La pagina avvisa e propone di rifarla.
+- **Permesso:** negato, negato ancora, poi concesso; e la domanda che non compare mai.
+- **Le 37 frasi**, su un finto Android (webm) e un finto iPhone (mp4): ogni audio torna sotto la sua frase, identico byte per byte. Anche con una frase rifatta, saltata, o saltata e poi ripresa.
+- **Interruzioni:** telefonata (pagina nascosta, microfono che tace o che viene tolto), pagina ricaricata o aperta due volte, memoria piena, un audio perso dal telefono, tocchi doppi.
+- **Invio:** condivisione assente, annullata, rifiutata o senza risposta.
+- **Come si apre:** indirizzo `https`, `http`, file, allegato in un'area chiusa come il `content://` di Android, dentro un'altra app.
+- **Lettura:** 320, 360 e 390 px, anche con i caratteri raddoppiati; contrasto e nomi dei tasti per il lettore di schermo, con axe-core.
+- **Il motore di Safari**, nella sua versione per Linux (WebKitGTK), con un registratore finto. Non è un iPhone.
+
+Si rifà così (servono Playwright con Chromium, `ffmpeg`, `espeak-ng`, `webkit2gtk-driver`):
+
+```bash
+NODE_PATH=$(npm root -g) node prove/prova_pagina.js
+NODE_PATH=$(npm root -g) node prove/prova_telefono.js
+xvfb-run -a python3 prove/prova_webkit.py
+```
+
+**Da verificare su telefoni veri** (nessun simulatore ci arriva):
 
 - che WhatsApp accetti il file dal tasto di condivisione, su Android e su iPhone. È un `.txt` perché Chrome non lascia condividere `.json` e `.zip` (letto nel suo codice il 24/12/2026: al massimo 10 file e 50 MB). Se non lo accetta c'è «Manda in un altro modo»: si salva il file e si allega come documento;
-- la registrazione e il riascolto con Safari, che usa un altro formato (`mp4`, da iOS 14.3);
-- che cosa succede con una telefonata vera nel mezzo;
+- la registrazione e il riascolto con il Safari di un iPhone (`mp4`, da iOS 14.3);
+- una telefonata vera nel mezzo;
 - come si apre `pagina.html` allegata, che cambia da telefono a telefono;
 - che l'app di registrazione rimandi l'audio alla pagina: su iPhone può proporre un video, e la pagina lo rifiuta.
 
-Il peso: una frase di cinque secondi sta sui 40-60 KB, tutte e 37 di solito sotto i 5 MB. Ogni registrazione si ferma da sola dopo un minuto.
+**Il peso.** Misurato: circa 10 KB per ogni secondo registrato. Tutte e 37 le frasi, a cinque secondi l'una, stanno sui 2 MB; il file più grande che la pagina prepara è di circa 40 MB. WhatsApp accetta file fino a 2 GB ([annuncio ufficiale, maggio 2022](https://blog.whatsapp.com/reactions-2gb-file-sharing-512-groups); prima il limite era 100 MB). Un iPhone può registrare un po' più pesante. Ogni registrazione si ferma da sola dopo un minuto.

@@ -49,7 +49,7 @@ let u = '', n = 0;
 const browser = {};
 async function lancia(suono, opzioni) {
   const chiave = suono + JSON.stringify(opzioni || {});
-  if (!browser[chiave]) browser[chiave] = chromium.launch({ args: [
+  if (!browser[chiave]) browser[chiave] = chromium.launch({ channel: opzioni && opzioni.chiede ? 'chromium' : undefined, args: [
     '--use-fake-device-for-media-stream', '--use-file-for-fake-audio-capture=' + f(suono + '.wav'),
     '--host-resolver-rules=MAP pagina.test 127.0.0.1', '--autoplay-policy=document-user-activation-required']
     .concat(opzioni && opzioni.chiede ? [] : ['--use-fake-ui-for-media-stream']) });
@@ -141,10 +141,8 @@ const comEra = () => {
   const vero = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = () => vero({ audio: { channelCount: 1, autoGainControl: false, noiseSuppression: false, echoCancellation: false } });
 };
-async function permesso(p, setting) {
-  const s = await p.context().newCDPSession(p);
-  await s.send('Browser.setPermission', { permission: { name: 'microphone' }, setting, origin: new URL(u).origin });
-}
+// Senza `--use-fake-ui`, il Chromium intero nega il microfono finche' non lo si concede.
+const concedi = (p) => p.context().grantPermissions(['microphone']);
 const tieniFlusso = () => {
   const vero = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
   navigator.mediaDevices.getUserMedia = (q) => vero(q).then((s) => (window.flusso = s));
@@ -168,12 +166,10 @@ for (const [suono, atteso] of Object.entries({ voce: /^$/, poco: /^$/, silenzio:
 Object.assign(prove, {
   'permesso negato due volte, poi concesso': async () => {
     const p = await apri('voce', { lancio: { chiede: 1 } });
-    await tocca(p, 'Registra'); await p.getByText('Non succede niente').waitFor({ timeout: 12000 });   // nessuno risponde
-    await scatta(p, 'senza-risposta'); await tocca(p, 'Torna indietro'); await permesso(p, 'denied');
     await tocca(p, 'Registra'); await p.getByText('Il microfono è chiuso').waitFor(); await scatta(p, 'negato');
     await tocca(p, 'Riprova'); await p.getByText('Il microfono è ancora chiuso').waitFor();
     await tocca(p, 'Torna indietro'); assert.match(await dove(p), /Frase 1 di 12/);
-    await permesso(p, 'granted');
+    await concedi(p);
     await registra(p); assert.match(await p.locator('.bene').textContent(), /Registrata/);
     return p;
   },
@@ -237,6 +233,12 @@ Object.assign(prove, {
     await p.evaluate(() => { const t = window.flusso.getAudioTracks()[0]; t.dispatchEvent(new Event('mute')); setTimeout(() => t.dispatchEvent(new Event('unmute')), 300); });
     await pausa(2000); await p.getByText('Parla adesso').waitFor(); await tocca(p, 'Ho finito');
     await p.getByRole('button', { name: 'Riascolta' }).waitFor(); assert.strictEqual(await avvisi(p), '');
+    return p;
+  },
+  'la domanda sul microfono non compare mai': async () => {
+    const p = await apri('voce', { prima: () => { navigator.mediaDevices.getUserMedia = () => new Promise(() => {}); } });
+    await tocca(p, 'Registra'); await p.getByText('Non succede niente').waitFor({ timeout: 12000 }); await scatta(p, 'senza-risposta');
+    await tocca(p, 'Registro con l\'app'); assert.strictEqual(await p.locator('input[type=file]').count(), 2);
     return p;
   },
   'il telefono non restituisce la registrazione': async () => {
@@ -345,7 +347,7 @@ Object.assign(prove, {
     const p = await apri('voce', { vuota: 1, indirizzo: u + 'chiusa' }), q = p.frame('x');
     await q.locator('#app h1').waitFor();
     assert.strictEqual(await q.evaluate(() => { try { indexedDB.open('x'); return 'aperto'; } catch (e) { return e.name; } }), 'SecurityError');
-    const t = async (x) => { await pausa(370); await q.getByRole('button', { name: x }).click(); };
+    const t = async (x) => { await pausa(370); await q.getByRole('button', { name: x }).click(); await pausa(370); };
     await t('Cominciamo'); await t('Avanti'); await q.locator('#app').getByText('Solo uso interno').click(); await t('Avanti');
     await q.locator('#app').getByText('No.', { exact: true }).click(); await t('Avanti'); await q.fill('#nome', 'x'); await t('Avanti');
     await q.fill('#luogo', 'Goro'); await q.locator('#app').getByText('Verso il mare').click(); await t('Avanti'); await pausa(400); await q.check('#adulto'); await q.check('#accordo'); await t('Avanti');
@@ -382,9 +384,16 @@ Object.assign(prove, {
           return { fuori: visibili.filter((e) => { const r = e.getBoundingClientRect(); return r.right > w + 1 || r.left < -1; }).length + document.documentElement.scrollWidth - w,
             tagliati: visibili.filter((e) => /^(BUTTON|P|LABEL|H1|SPAN)$/.test(e.tagName) && e.scrollWidth > e.clientWidth + 1 && getComputedStyle(e).display !== 'inline').map((e) => e.textContent),
             piccoli: [].filter.call(document.querySelectorAll('button, .bottone, .scelta'), (e) => { const h = e.getBoundingClientRect().height; return h && h < 48; }).length,
+            // Una parola di un tasto, di un titolo o di una frase spezzata in due righe.
+            spezzate: [].reduce.call(document.querySelectorAll('#app button, #app h1, #app .frase, #app .bene, #app .scelta span'), (t, e) => {
+              const g = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let x;
+              while ((x = g.nextNode())) for (const m of x.data.matchAll(/[^\s']+/g)) {
+                const r = document.createRange(); r.setStart(x, m.index); r.setEnd(x, m.index + m[0].length);
+                if (new Set([].map.call(r.getClientRects(), (q) => Math.round(q.top))).size > 1) t.push(m[0]);
+              } return t; }, []),
             fuoco: document.activeElement && document.activeElement.tagName };
         });
-        assert.deepStrictEqual(m, { fuori: 0, tagliati: [], piccoli: 0, fuoco: 'H1' }, nome);
+        assert.deepStrictEqual(m, { fuori: 0, tagliati: [], piccoli: 0, spezzate: [], fuoco: 'H1' }, nome);
         const nomi = (await p.locator('#app').ariaSnapshot()).split('\n').filter((r) => /button|checkbox|radio|textbox/.test(r));
         nomi.forEach((r) => { assert.match(r, /"[^"]{3,}"/, nome + ' senza nome: ' + r); assert.doesNotMatch(r, /[●■▶‹]/, nome + ': ' + r); });
         if (axe) {
@@ -397,13 +406,16 @@ Object.assign(prove, {
       await guarda('benvenuto'); await tocca(p, 'Cominciamo'); await guarda('perche'); await tocca(p, 'Avanti'); await tocca(p, 'Avanti'); await guarda('usi-avviso');
       await pausa(400); await p.locator('#app').getByText('Si può usare nel').click(); await tocca(p, 'Avanti'); await guarda('programma'); await pausa(300); await p.locator('#app').getByText('Sì, la registrazione').click(); await tocca(p, 'Avanti');
       await guarda('chi'); await p.fill('#nome', 'una voce'); await tocca(p, 'Avanti'); await guarda('dove'); await p.fill('#luogo', 'Goro'); await p.getByText('Verso il mare').click(); await tocca(p, 'Avanti');
-      await guarda('ripensarci'); await pausa(300); await p.check('#adulto'); await p.check('#accordo'); await tocca(p, 'Avanti'); await guarda('voce'); await permesso(p, 'denied');
+      await guarda('ripensarci'); await pausa(300); await p.check('#adulto'); await p.check('#accordo'); await tocca(p, 'Avanti'); await guarda('voce');
       await tocca(p, 'Registra'); await p.getByText('Il microfono è chiuso').waitFor(); await guarda('negato');
-      await permesso(p, 'granted');
+      await concedi(p);
       await tocca(p, 'Riprova'); await p.getByText('Parla adesso').waitFor(); await guarda('parla'); await pausa(1200); await tocca(p, 'Ho finito'); await p.getByRole('button', { name: 'Riascolta' }).waitFor(); await guarda('fatta');
       await tocca(p, 'Avanti, alle frasi'); await guarda('frase');
       for (let i = 0; i < 12; i++) await tocca(p, 'Salta questa'); await guarda('pausa'); await tocca(p, 'Continuo'); await guarda('modo'); await registra(p); await tocca(p, 'Per oggi basta');
-      await p.getByRole('button', { name: 'Salva il file' }).waitFor(); await guarda('fine'); assert.deepStrictEqual(p.context().errori, []);
+      await p.getByRole('button', { name: 'Salva il file' }).waitFor(); 
+      await p.evaluate(() => { const t = document.querySelector('#app h1'); document.querySelectorAll('#frasi li').forEach((l) => { const q = document.createElement('p'); q.className = 'frase'; q.textContent = l.textContent; t.after(q); }); });
+      await guarda('tutte-le-frasi'); await p.evaluate(() => document.querySelectorAll('#app .frase').forEach((q) => q.remove()));
+      await guarda('fine'); assert.deepStrictEqual(p.context().errori, []);
       if (doppi) return p; await p.context().close();
     }
   }

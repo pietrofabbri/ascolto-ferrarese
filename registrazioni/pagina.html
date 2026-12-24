@@ -56,6 +56,19 @@
   .livello { height: 1.2rem; background: #e6ddcc; border-radius: 1rem; overflow: hidden; margin: 0 0 1rem; }
   .livello i { display: block; height: 100%; width: 0; background: #b3261e; }
   hr { border: 0; border-top: 2px solid #e6ddcc; margin: 1.4rem 0; }
+  /* Con i caratteri molto grandi su uno schermo stretto: le parole dei tasti,
+     dei titoli e delle frasi restano intere, invece di «Registr-a». */
+  main { padding-left: min(1rem, 5vw); padding-right: min(1rem, 5vw); }
+  body, .bene { font-size: min(1.3rem, 10.5vw); }
+  .dove, .aiuto { font-size: min(1.1rem, 9vw); }
+  h1 { font-size: min(1.65rem, 12vw); }
+  h2 { font-size: min(1.4rem, 11vw); }
+  .frase, .bene, .avviso, .scelta { padding: min(.9rem, 4vw); }
+  .scelta { gap: min(.8rem, 3vw); }
+  .scelta input { width: min(1.8rem, 8vw); height: min(1.8rem, 8vw); }
+  .frase { font-size: min(1.75rem, 11vw); }
+  .registra, .ferma { font-size: min(1.6rem, 13vw); }
+  button, .bottone { padding-left: min(1rem, 3vw); padding-right: min(1rem, 3vw); }
   [hidden] { display: none !important; }
   #app { display: none; }
   .js #app { display: block; }
@@ -522,10 +535,11 @@
     },
     pausa: function () {
       return [titolo('Le prime sono finite!'),
-        p('Hai fatto ' + conta(quante()) + '. Puoi già mandarle.'),
-        p('Oppure ci sono altre 25 frasi: sono modi di dire. Ti chiedo se li conosci e come si dicono da te. Non serve finirli.'),
+        quante() ? p('Hai fatto ' + conta(quante()) + '. Puoi già ' + (quante() === 1 ? 'mandarla.' : 'mandarle.'))
+                 : p('Le hai saltate tutte: succede. Puoi tornare indietro e provarne una.'),
+        p((quante() ? 'Oppure ci' : 'Ci') + ' sono altre 25 frasi: sono modi di dire. Ti chiedo se li conosci e come si dicono da te. Non serve finirli.'),
         tasto('Continuo con i modi di dire', 'avanti', avanti),
-        tasto('Mando quello che ho fatto', '', function () { vaiA('fine'); })];
+        quante() ? tasto('Mando quello che ho fatto', '', function () { vaiA('fine'); }) : null];
     },
     fine: function () {
       var n = quante(), qui = giro, zona = el('div', { 'aria-live': 'polite' });
