@@ -123,13 +123,15 @@
     <h2>La può ascoltare un programma?</h2>
     <p>Vorrei anche far ascoltare la registrazione a un programma che trasforma la voce in testo. Serve a contare quante parole ferraresi capisce e quante ne sbaglia.</p>
     <ul>
-      <li>Il programma gira sul computer di chi raccoglie le voci. La registrazione non viene mandata a nessuna azienda e a nessun sito.</li>
-      <li><b>Non</b> serve ad addestrare il programma, né a imitare la tua voce.</li>
+      <li>Questo programma gira sul computer di chi raccoglie le voci.</li>
+      <li>Mi piacerebbe far ascoltare la registrazione anche a <b>Claude</b>, un'intelligenza artificiale che aiuta nel lavoro. Claude gira sui computer di un'azienda americana, Anthropic: la tua voce arriverebbe lì. Succede solo se lo scegli tu, qui sotto. Altrimenti la registrazione non va a nessuna azienda.</li>
+      <li><b>Non</b> serve ad addestrare programmi, né a imitare la tua voce.</li>
       <li>Si pubblicano i numeri: «su cento parole ne ha capite tante». Le parole che hai detto, scritte, si pubblicano solo se lo scegli tu, qui sotto.</li>
     </ul>
     <ol start="4">
       <li data-valore="misura">Sì, la registrazione può essere usata per questa misura.</li>
       <li data-valore="trascrizione">Sì, e quello che dico si può pubblicare scritto, con il nome che ho scelto.</li>
+      <li data-valore="claude">Sì, e la registrazione può essere mandata anche a Claude.</li>
       <li data-valore="no" data-solo="1">No.</li>
     </ol>
   </section>
@@ -137,7 +139,8 @@
   <section id="t-ripensarci">
     <h2>Puoi sempre cambiare idea</h2>
     <p>Puoi dire «basta» quando vuoi, anche dopo, e non devi spiegare perché. Basta dirlo a chi ti ha mandato questa pagina. Non ci sono conseguenze.</p>
-    <p>Le tue registrazioni vengono cancellate, insieme a quello che il programma ne ha scritto. Il gioco smette di usarle.</p>
+    <p>Le tue registrazioni vengono cancellate, insieme a quello che i programmi ne hanno scritto. Il gioco smette di usarle.</p>
+    <p>Se le hai lasciate mandare a Claude, si cancellano anche da lì. L'azienda può però tenerne una copia ancora per un po'.</p>
     <p>Una cosa sola non si può promettere: se qualcosa è già stato pubblicato, qualche copia può restare nella storia del progetto o da chi l'ha scaricata.</p>
   </section>
 
@@ -189,7 +192,7 @@
 (function () {
   'use strict';
   /* ---------- Quello che la pagina sa, letto dal foglio ---------- */
-  var FORMATO = 'registrazioni-ferrarese', VERSIONE = 1, TESTO_CONSENSO = '2026-12-24';
+  var FORMATO = 'registrazioni-ferrarese', VERSIONE = 1, TESTO_CONSENSO = '2026-12-24-claude';
   var MAX_SECONDI = 60, MAX_FILE = 6e6, MAX_TOTALE = 30e6;
   var frasi = [].map.call(document.querySelectorAll('#frasi li'), function (li) {
     return { id: li.getAttribute('data-id'), parte: li.getAttribute('data-parte'), testo: li.textContent };
@@ -509,7 +512,7 @@
         [].forEach.call(document.querySelectorAll('#t-' + k + ' ol li'), function (li) {
           if (stato.consenso[k].indexOf(li.getAttribute('data-valore')) >= 0)
             riassunto.appendChild(el('li', {}, (k === 'programma' && li.getAttribute('data-valore') === 'no')
-              ? 'Il programma non la può ascoltare.' : li.textContent));
+              ? 'Nessun programma la può ascoltare.' : li.textContent));
         });
       });
       return [titolo(titoloDi('t-ripensarci')), copia('t-ripensarci', true),

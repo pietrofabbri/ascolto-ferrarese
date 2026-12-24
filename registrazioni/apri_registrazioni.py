@@ -57,6 +57,7 @@ USI = {"gioco": "nel videogioco", "sito": "sul sito, insieme al testo",
        "interno": "solo uso interno, NON si pubblica"}
 PROGRAMMA = {"misura": "si', per la misura",
              "trascrizione": "si', e la trascrizione si puo' pubblicare",
+             "claude": "si', e la registrazione si puo' mandare a Claude",
              "no": "NO: nessun programma la puo' ascoltare"}
 AVVISI = {"interrotta": "si e' fermata da sola, forse per una telefonata",
           "lunga": "fermata dopo un minuto", "muta": "quasi muta",
@@ -399,6 +400,9 @@ def racconto(r: dict, righe: list, rotti: list, consenso: str,
     t.append("- `lettibilita`: A1 e' un segnaposto, va deciso ascoltando.")
     t.append("- `licenza` e `pubblicabile`: ora dicono che non si pubblica. "
              "Si cambiano a mano, solo entro le scelte scritte qui sopra.")
+    if "claude" not in r["programma"]:
+        t.append("- ATTENZIONE: questi audio NON si mandano a Claude ne' ad altre "
+                 "aziende: chi parla non l'ha scelto.")
     if "no" in r["programma"]:
         t.append("- ATTENZIONE: questi brani NON vanno in misura_ascolto.py.")
     return "\n".join(t) + "\n"

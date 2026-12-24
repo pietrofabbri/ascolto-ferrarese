@@ -112,12 +112,13 @@ class LaPagina(unittest.TestCase):
                          list(apri.USI) + list(apri.PROGRAMMA))
 
     def test_il_consenso_approvato_non_cambia(self):
-        # Approvato da Pietro il 24/12/2026. Se cambia, cambia anche la data
+        # Pietro, 24/12/2026: la voce puo' andare anche a Claude, se chi parla
+        # lo sceglie. Se cambia, cambia anche la data
         # in TESTO_CONSENSO, e lo decide lui.
         testo = "".join(re.findall(
             r'<section id="t-\w+">.*?</section>', PAGINA, re.S))
         self.assertEqual(hashlib.sha256(testo.encode()).hexdigest(),
-                         "0768420e378abd73fb5e0db942c125ee3b1c4e8c1cdeef8058a9f040aaa55e14")
+                         "2bd54de7ae09575bd9b81b6604c82a358023aab5eb8ea9f8d728ccd026ccadaf")
 
     def test_le_varieta_sono_le_cinque(self):
         elenco = PAGINA[PAGINA.index("var VARIETA"):PAGINA.index("var passi")]
@@ -203,6 +204,19 @@ class IlProgramma(unittest.TestCase):
         self.assertEqual(self.apri(d), 0)
         self.assertIn("NON vanno in misura_ascolto", self.detto.getvalue())
         self.assertIn("programma: no", self.righe()[0]["nota"])
+
+    def test_a_claude_solo_se_lo_sceglie(self):
+        d = arrivato()
+        d["consenso"]["programma"] = ["misura"]
+        self.assertEqual(self.apri(d), 0)
+        self.assertIn("NON si mandano a Claude", self.detto.getvalue())
+
+    def test_a_claude_se_lo_sceglie(self):
+        d = arrivato()
+        d["consenso"]["programma"] = ["misura", "claude"]
+        self.assertEqual(self.apri(d), 0)
+        self.assertNotIn("NON si mandano a Claude", self.detto.getvalue())
+        self.assertIn("programma: misura, claude", self.righe()[0]["nota"])
 
     def test_quello_che_non_si_apre(self):
         senza = arrivato()

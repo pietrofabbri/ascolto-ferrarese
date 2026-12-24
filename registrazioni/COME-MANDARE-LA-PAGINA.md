@@ -55,7 +55,8 @@ Con i messaggi vocali: salvali in una cartella con il numero della frase come no
 
 ## Che cosa promette il consenso, e che cosa comporta
 
-- **La voce non va a nessuna azienda**: è scritto nel consenso. Quindi gli audio non si caricano in una chat con un'IA, nemmeno per farli trascrivere. Tutto il lavoro sugli audio si fa sul proprio computer. WhatsApp serve solo a consegnare il file, ed è la persona a mandarlo.
+- **La voce va a Claude solo se la persona l'ha scelto** (deciso da Pietro il 24/12/2026). `LEGGIMI.txt` lo dice: se c'è la riga «NON si mandano a Claude», gli audio restano sul tuo computer. Vale anche per gli altri servizi: la scelta riguarda Claude e nessun altro.
+- **Prima di mandare un audio a Claude** spegni nelle impostazioni della privacy del tuo account l'uso delle conversazioni per migliorare i modelli: il consenso promette che la voce non serve ad addestrare programmi. Manda il file nella chat, mai in una repository. Se la persona ci ripensa, cancella anche quella conversazione.
 - Nessun brano nasce pubblicabile: il programma scrive sempre `pubblicabile: false`.
 - Il consenso della pagina vale come **verbale**. Se serve quello scritto, si fanno firmare i due fogli (`audio/modello-consenso.txt` del traduttore e [l'aggiunta](consenso-aggiunta.txt)) e si usa `--consenso-scritto`.
 - Chi ha scelto «No» per il programma non entra in `misura_ascolto.py`: la scelta è nella nota di ogni riga.
