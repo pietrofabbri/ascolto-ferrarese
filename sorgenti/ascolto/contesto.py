@@ -14,8 +14,8 @@ coppia mai vista non vale zero, vale quanto la parola da sola
 
 **Di norma non e' acceso.** `Lessico.ascolta` non lo usa. La misura che dice
 quanto rende, e perche' resta spento, e' `prove/misura_contesto.py`: le coppie
-di parole aggiungono troppe risposte sbagliate, e quasi tutto il guadagno
-viene dalla sola frequenza (`coppie=False`). `prove/misura_ascolto.py` prova
+di parole aggiungono troppe risposte sbagliate, e piu' di meta' del
+guadagno viene dalla sola frequenza (`coppie=False`). `prove/misura_ascolto.py` prova
 tutt'e due accanto al vincolo, e dira' la sua il primo audio vero.
 Nessuna dipendenza, nessuna rete.
 """
