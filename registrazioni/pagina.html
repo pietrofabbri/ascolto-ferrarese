@@ -462,13 +462,15 @@
         }), rinuncia()];
     },
     voce: function () {
+      if (stato.voce.tipo) return [titolo('La prova è fatta'),
+        p('Riascolta. Se ti senti bene, vai avanti.')].concat(registratore('voce', stato.voce, 'Avanti, alle frasi'));
       return [titolo('Una prova, prima di cominciare'),
         p('Mettiti in un posto tranquillo, senza televisione. Tieni il telefono a mezzo metro dalla bocca.'),
         microfono && !usaApp ? p('Se il telefono chiede di usare il microfono, tocca «Consenti».') : null,
         p('Premi il tasto rosso e di\' queste parole:'),
         el('p', { 'class': 'frase' }, 'Ho capito, e sono d\'accordo.')]
-        .concat(registratore('voce', stato.voce, 'Avanti'))
-        .concat(stato.voce.tipo ? [] : [tasto('Non ci riesco, vai avanti', 'piano', avanti)]);
+        .concat(registratore('voce', stato.voce, ''))
+        .concat(tasto('Non ci riesco, vai avanti', 'piano', avanti));
     },
     pausa: function () {
       return [titolo('Le prime sono finite!'),
@@ -777,7 +779,7 @@
     }
     zona.textContent = '';
     if (puo) {
-      zona.appendChild(p('Adesso mandale a chi ti ha mandato questa pagina:'));
+      zona.appendChild(p('Adesso manda tutto a chi ti ha mandato questa pagina:'));
       zona.appendChild(el('ol', {}, [
         el('li', {}, 'Tocca il tasto verde.'), el('li', {}, 'Tocca WhatsApp.'),
         el('li', {}, 'Tocca il nome di chi ti ha mandato la pagina, e poi la freccia per inviare.')]));

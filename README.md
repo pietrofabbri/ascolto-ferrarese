@@ -359,5 +359,10 @@ modo di accorgersene.
   brano.
 - `prove/test_vincolo.py` — i test delle ultime quattro voci e della scheda.
 - `registrazioni/` — protocollo, scheda delle frasi e aggiunta al consenso.
+- `registrazioni/pagina.html` — la pagina con cui una persona registra le frasi
+  dal suo telefono, e `registrazioni/apri_registrazioni.py`, che apre il file
+  che ne torna. Come si usano: `registrazioni/COME-MANDARE-LA-PAGINA.md`.
+- `prove/test_pagina.py`, `prove/prova_pagina.js` — i test delle due cose, e la
+  prova della pagina dentro un browser (fuori dalla CI: serve Playwright).
 
 Nessuna dipendenza, nessuna rete, nessun modello: qui si ragiona sulla scrittura.

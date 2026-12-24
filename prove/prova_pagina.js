@@ -91,7 +91,7 @@ const prove = {
   'il giro intero, a 390 px, e il file che si riapre': async (b, u) => {
     const p = await apri(b, { viewport: { width: 390, height: 844 }, permissions: ['microphone'] }, u);
     await finoAllaVoce(p, '390');
-    await registra(p); await largo(p, '390-voce-fatta'); await tocca(p, 'Avanti');
+    await registra(p); await largo(p, '390-voce-fatta'); await tocca(p, 'Avanti, alle frasi');
     await largo(p, '390-frase');
     await tocca(p, 'Registra'); await p.waitForTimeout(700); await largo(p, '390-parla'); await p.waitForTimeout(700); await tocca(p, 'Ho finito');
     await p.getByRole('button', { name: 'Riascolta' }).waitFor(); await largo(p, '390-fatta');
@@ -119,11 +119,11 @@ const prove = {
   },
   'chiusa a metà e riaperta: si continua, e poi si cancella': async (b, u) => {
     const p = await apri(b, { permissions: ['microphone'] }, u);
-    await finoAllaVoce(p); await registra(p); await tocca(p, 'Avanti'); await registra(p); await tocca(p, 'Va bene, avanti');
+    await finoAllaVoce(p); await registra(p); await tocca(p, 'Avanti, alle frasi'); await registra(p); await tocca(p, 'Va bene, avanti');
     await tocca(p, 'Registra'); await p.waitForTimeout(900);       // e qui arriva una telefonata
     await p.evaluate(() => { Object.defineProperty(document, 'hidden', { value: true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
     await p.getByRole('button', { name: 'Riascolta' }).waitFor();
-    await tocca(p, 'Va bene, avanti'); await p.close();
+    await tocca(p, 'Va bene, avanti'); await p.waitForTimeout(400); await p.close();
     const q = await p.context().newPage(); await q.goto(u);
     await q.getByText('hai fatto 2 frasi').waitFor(); await largo(q, '360-riaperta');
     await tocca(q, 'Continua da dove eri');
@@ -150,7 +150,7 @@ const prove = {
         window.mandato = await d.files[0].text();
       };
     });
-    await finoAllaVoce(p); await registra(p); await tocca(p, 'Avanti'); await registra(p); await tocca(p, 'Per oggi basta');
+    await finoAllaVoce(p); await registra(p); await tocca(p, 'Avanti, alle frasi'); await registra(p); await tocca(p, 'Per oggi basta');
     await p.getByRole('button', { name: 'Manda con WhatsApp' }).waitFor(); await largo(p, '360-manda');
     await tocca(p, 'Manda con WhatsApp'); await p.getByText('Non è partito niente').waitFor();
     await tocca(p, 'Manda con WhatsApp'); await p.getByText('Guarda nella chat').waitFor(); await largo(p, '360-mandato');
@@ -216,7 +216,7 @@ const prove = {
       const vero = IDBObjectStore.prototype.put;
       IDBObjectStore.prototype.put = function (v, k) { if (/^audio-F/.test(k)) throw new DOMException('', 'QuotaExceededError'); return vero.call(this, v, k); };
     });
-    await finoAllaVoce(p); await registra(p); await tocca(p, 'Avanti'); await registra(p);
+    await finoAllaVoce(p); await registra(p); await tocca(p, 'Avanti, alle frasi'); await registra(p);
     await p.getByText('Non chiudere questa pagina').waitFor(); await tocca(p, 'Per oggi basta');
     await p.getByRole('button', { name: 'Salva il file' }).waitFor(); await p.context().close();
   },
@@ -224,7 +224,7 @@ const prove = {
     const p = await apri(b, { permissions: ['microphone'] }, u, () => {
       document.addEventListener('DOMContentLoaded', () => { document.documentElement.style.fontSize = '32px'; });
     });
-    await finoAllaVoce(p, '360x2'); await registra(p); await largo(p, '360x2-voce-fatta'); await tocca(p, 'Avanti');
+    await finoAllaVoce(p, '360x2'); await registra(p); await largo(p, '360x2-voce-fatta'); await tocca(p, 'Avanti, alle frasi');
     await largo(p, '360x2-frase'); await registra(p); await largo(p, '360x2-fatta');
     await tocca(p, 'Voglio anche scriverla'); await largo(p, '360x2-scrivi');
     await tocca(p, 'Per oggi basta'); await p.getByRole('button', { name: 'Salva il file' }).waitFor(); await largo(p, '360x2-fine');
