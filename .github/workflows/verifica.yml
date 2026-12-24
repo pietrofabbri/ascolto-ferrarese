@@ -81,7 +81,10 @@ jobs:
       - name: La pagina per registrare, e il programma che ne apre il file
         # Le frasi sono quelle della scheda, la pagina non chiama la rete, e
         # le righe che escono passano i controlli del fratello.
-        run: python3 prove/test_pagina.py
+        # Serve ffmpeg: senza, audio muti e doppi non si possono riconoscere.
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          python3 prove/test_pagina.py
 
       - name: La misura, e il tetto che non si abbassa
         # Il numero qui sotto e' quello dichiarato in `README.md`. Se le regole
