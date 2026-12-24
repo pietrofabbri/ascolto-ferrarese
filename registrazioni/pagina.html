@@ -204,6 +204,9 @@
   var app = document.getElementById('app');
   var usaApp = false;       // registrare con l'app del telefono, non dalla pagina
   var microfono = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  // Dentro un'altra app (WebView) spesso microfono e file salvati non vanno.
+  var UA = navigator.userAgent || '';
+  var dentroApp = /; wv\)|FBAN|FBAV|Instagram|WhatsApp/.test(UA) || (/iPhone|iPad|iPod/.test(UA) && !/Safari\//.test(UA));
   var occupato = null;      // la registrazione in corso
   var suono = null, indirizzo = '';
   var giro = 0;             // cresce a ogni schermata: chi arriva tardi si ferma
@@ -224,6 +227,16 @@
     });
   }
   function conBase(modo, fai) {
+    return unaVolta(modo, fai).catch(function (e) {
+      if (e && e.name === 'QuotaExceededError') throw e;
+      // Dopo una pausa lunga alcuni telefoni chiudono l'archivio: si riapre.
+      return apriBase().then(function () {
+        if (!base) throw e;
+        return unaVolta(modo, fai);
+      });
+    });
+  }
+  function unaVolta(modo, fai) {
     return new Promise(function (ok, no) {
       try {
         var t = base.transaction('cose', modo), r = fai(t.objectStore('cose'));
@@ -254,7 +267,28 @@
     return conBase('readwrite', function (s) { return s.clear(); })
       .then(function () { return true; }, function () { return false; });
   }
-  function salva() { return metti('stato', JSON.parse(JSON.stringify(stato))); }
+  function salva() { stato.salvato = Date.now(); return metti('stato', JSON.parse(JSON.stringify(stato))); }
+  function leggiStato() {      // quello scritto sul telefono, anche da un'altra scheda
+    if (!base) return Promise.resolve(undefined);
+    return conBase('readonly', function (s) { return s.get('stato'); }).catch(function () { return undefined; });
+  }
+  function buono(s) { return !!(s && s.consenso && s.persona && s.frasi && s.voce); }
+  // Se di una frase il telefono ha perso l'audio, la frase torna da fare: una
+  // sola che manca non deve impedire di mandare tutte le altre.
+  function riscontra() {
+    if (!base) return Promise.resolve();
+    return conBase('readonly', function (s) { return s.getAllKeys(); }).then(function (chiavi) {
+      ['voce'].concat(Object.keys(stato.frasi)).forEach(function (k) {
+        var d = k === 'voce' ? stato.voce : stato.frasi[k];
+        if (d.tipo && chiavi.indexOf('audio-' + k) < 0 && !(('audio-' + k) in memoria)) senzaAudio(k);
+      });
+    }).catch(function () {});
+  }
+  function senzaAudio(chiave) {
+    var d = datoDi(chiave);
+    ['tipo', 'durata', 'muta', 'avvisi', 'peso', 'quando'].forEach(function (k) { delete d[k]; });
+    if (chiave !== 'voce' && !d.scritto) delete stato.frasi[chiave];
+  }
   window.addEventListener('beforeunload', function (e) {
     if (occupato || (!salvaQui && quante() && !stato.mandato)) { e.preventDefault(); e.returnValue = ''; }
   });
@@ -273,6 +307,23 @@
   }
   function p(testo, classe) { return el('p', classe ? { 'class': classe } : {}, testo); }
   function tasto(testo, classe, fai) { return el('button', { type: 'button', 'class': classe, click: fai }, testo); }
+  // Il segno davanti si vede ma non si legge: il lettore di schermo dice solo «Registra».
+  function segno(s, testo) { return [el('span', { 'aria-hidden': 'true' }, s + ' '), testo]; }
+  function scrivi(b, figli) { b.textContent = ''; [].concat(figli).forEach(function (f) { b.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); }); }
+  function schermo(cose) {      // cambia tutta la schermata e porta il lettore di schermo sul titolo
+    app.textContent = '';
+    cose.forEach(function (c) { if (c) app.appendChild(c); });
+    cambiata = Date.now();
+    window.scrollTo(0, 0);
+    var h = app.querySelector('h1');
+    if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
+  }
+  // Un tocco doppio cade sul tasto della schermata dopo, e salta una frase o
+  // ferma la registrazione appena cominciata. Il secondo tocco non conta.
+  var cambiata = 0;
+  document.addEventListener('click', function (e) {
+    if (Date.now() - cambiata < 350 && e.detail > 0 && app.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
   function avviso(testo) { return el('p', { 'class': 'avviso', role: 'alert' }, testo); }
   function copia(id, togliTitolo) {      // i testi del consenso, dal foglio
     var s = document.getElementById(id).cloneNode(true), h = s.querySelector('h2'), l = s.querySelector('ol');
@@ -312,15 +363,11 @@
     // Senza consenso non si registra: qualunque cosa succeda, si torna lì.
     if (i >= passi.indexOf('voce') && mancante()) { passo = stato.passo = mancante(); }
     cose = (schermate[passo] || frase)(passo);
-    app.textContent = '';
-    if (messaggio) app.appendChild(avviso(messaggio));
-    if (!salvaQui && passo !== 'benvenuto' && passo !== 'fine' && quante())
-      app.appendChild(p('Non chiudere questa pagina: qui il telefono non riesce a conservare le registrazioni.', 'avviso'));
-    cose.forEach(function (c) { if (c) app.appendChild(c); });
-    if (passo !== 'benvenuto') app.appendChild(tasto('‹ Torna indietro', 'piano', function () { sposta(-1); }));
-    window.scrollTo(0, 0);
-    var h = app.querySelector('h1');
-    if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { h.focus(); } }
+    schermo([messaggio ? avviso(messaggio) : null,
+      !salvaQui && passo !== 'benvenuto' && passo !== 'fine' && quante()
+        ? p('Non chiudere questa pagina: qui il telefono non riesce a conservare le registrazioni.', 'avviso') : null]
+      .concat(cose)
+      .concat(passo !== 'benvenuto' ? tasto(segno('‹', 'Torna indietro'), 'piano', function () { sposta(-1); }) : null));
   }
   function titolo(t) { return el('h1', {}, t); }
 
@@ -352,6 +399,7 @@
     c.addEventListener('input', function () { cambia(c.value); salva(); });
     return el('div', {}, [el('label', { 'class': 'campo', 'for': id }, etichetta), aiuto && p(aiuto, 'aiuto'), c]);
   }
+  function vocali() { segna(); document.documentElement.className = ''; window.scrollTo(0, 0); }
   function rinuncia() {
     return tasto('Non voglio continuare', 'piano', function () {
       if (window.confirm('Vuoi smettere e cancellare tutto da questo telefono?')) cancella();
@@ -361,12 +409,11 @@
     svuota().then(function (riuscito) {
       stato = nuovo();
       giro++;
-      app.textContent = '';
-      app.appendChild(titolo(riuscito ? 'Va bene, grazie lo stesso' : 'Non è andata'));
-      app.appendChild(p(riuscito
+      schermo([titolo(riuscito ? 'Va bene, grazie lo stesso' : 'Non è andata'),
+        p(riuscito
         ? 'Ho cancellato tutto da questa pagina. Quello che hai già mandato su WhatsApp resta nella chat: se vuoi, chiedi di cancellare anche quello.'
-        : 'Il telefono non mi ha lasciato cancellare. Chiudi la pagina, riaprila e riprova.'));
-      app.appendChild(tasto('Ricomincia', '', function () { mostra(); }));
+        : 'Il telefono non mi ha lasciato cancellare. Chiudi la pagina, riaprila e riprova.'),
+        tasto('Ricomincia', '', function () { mostra(); })]);
     });
   }
 
@@ -379,7 +426,10 @@
         p('Non è un esame: non ci sono risposte sbagliate. Le prime frasi sono 12 e bastano pochi minuti. Poi, se vuoi, ce ne sono altre.'),
         p('Prima ti spiego a che cosa serve, e scegli tu.'),
         p('La tua voce resta sul tuo telefono finché non la mandi tu.'),
-        microfono ? null : el('div', { 'class': 'avviso' }, [
+        dentroApp ? el('div', { 'class': 'avviso' }, [
+          p('La pagina si è aperta dentro un\'altra app. Qui il microfono può non andare, e il file può non salvarsi.'),
+          p('Prima di cominciare, tocca i tre puntini o il simbolo in alto e scegli «Apri nel browser», «Apri in Chrome» o «Apri in Safari».')]) : null,
+        microfono || dentroApp ? null : el('div', { 'class': 'avviso' }, [
           p('Da qui la pagina non può usare il microfono. Se l\'hai aperta con un indirizzo «https», prova ad aprirla con Chrome o con Safari.'),
           p('Oppure puoi andare avanti e registrare con l\'app del telefono, o rispondere con i messaggi vocali.')]),
         gia ? el('p', { 'class': 'bene' }, 'Avevi già cominciato' + (quante() ? ': hai fatto ' + conta(quante()) : '') + '.') : null,
@@ -388,9 +438,7 @@
               })
             : tasto('Cominciamo', 'avanti', avanti),
         gia ? tasto('Rileggi dall\'inizio', '', avanti) : null,
-        microfono ? null : tasto('Preferisco i messaggi vocali', '', function () {
-          segna(); document.documentElement.className = ''; window.scrollTo(0, 0);
-        }),
+        microfono && !dentroApp ? null : tasto('Preferisco i messaggi vocali', '', vocali),
         gia ? rinuncia() : null
       ];
     },
@@ -486,7 +534,11 @@
       if (n) {
         cose.push(zona);
         zona.appendChild(p('Preparo il file…'));
-        prepara().then(function (file) { if (qui === giro) invio(zona, file); },
+        prepara().then(function (file) {
+          if (qui !== giro) return;
+          if (persi) { mostra('Il telefono ha perso ' + (persi === 1 ? 'una registrazione' : persi + ' registrazioni') + '. Le altre ci sono tutte.'); return; }
+          invio(zona, file);
+        },
                        function () { if (qui === giro) { zona.textContent = ''; zona.appendChild(avviso('Non riesco a preparare il file. Chiudi la pagina, riaprila e riprova: le registrazioni restano.')); } });
       }
       if (resto.length) cose.push(tasto('Torna alle frasi che mancano', n ? '' : 'avanti', function () { vaiA(resto[0].id); }));
@@ -536,26 +588,46 @@
   function registratore(chiave, dato, testoAvanti) {
     if (dato.tipo) return [
       el('p', { 'class': 'bene' }, 'Registrata' + (dato.durata ? ': ' + Math.max(1, Math.round(dato.durata)) + (Math.round(dato.durata) > 1 ? ' secondi' : ' secondo') : '') + '.'),
-      dato.muta ? avviso('Non ho sentito quasi niente. Riascolta: se non si sente, rifalla più vicino al telefono.') : null,
+      dato.avvisi && dato.avvisi.length ? avviso(dato.avvisi.map(function (a) { return AVVISI[a]; }).join(' ')) : null,
       ascolta(chiave, dato),
       tasto(testoAvanti, 'avanti', avanti),
       tasto('Rifalla', '', function () {
         if (microfono && !usaApp) registra(chiave); else { rifai(chiave); }
       })];
-    if (microfono && !usaApp) return [tasto('● Registra', 'registra', function () { registra(chiave); })];
+    if (microfono && !usaApp) return [tasto(segno('●', 'Registra'), 'registra', function () { registra(chiave); })];
     return [
       scegli('Registra con l\'app del telefono', true, chiave),
       scegli('Scegli un audio già registrato', false, chiave),
       p('Quando hai finito di registrare, l\'audio torna qui da solo.', 'aiuto'),
       microfono ? tasto('Riprova con il microfono', 'piano', function () { usaApp = false; mostra(); }) : null];
   }
+  var AVVISI = {
+    interrotta: 'La registrazione si è fermata da sola, forse per una telefonata. Riascolta: se manca un pezzo, rifalla.',
+    lunga: 'Dopo un minuto mi fermo da sola. Se manca un pezzo, rifalla con la frase sola.',
+    muta: 'Non ho sentito quasi niente. Riascolta: se non si sente, rifalla più vicino al telefono.',
+    bassa: 'La voce è un po\' bassa. Riascolta: se si sente poco, rifalla più vicino al telefono.',
+    forte: 'La voce è troppo forte. Riascolta: se gracchia, rifalla più lontano dal telefono.',
+    rumore: 'C\'è un rumore forte intorno. Riascolta: se copre la voce, rifalla in un posto più tranquillo.'
+  };
+  // «picchi»: il punto più alto di ogni ascolto, uno ogni 120 millesimi. Se il
+  // telefono non li dà, non si dice niente: meglio tacere che allarmare a caso.
+  function giudica(picchi, tagliati) {
+    if (picchi.length < 6) return '';
+    var ordine = picchi.slice().sort(function (a, b) { return a - b; });
+    var alto = ordine[ordine.length - 1], fondo = ordine[Math.floor(ordine.length / 10)];
+    if (alto < 0.015) return 'muta';
+    if (tagliati >= 3 && tagliati > picchi.length / 8) return 'forte';
+    if (picchi.length >= 10 && fondo > 0.05 && alto < fondo * 3) return 'rumore';
+    if (alto < 0.06) return 'bassa';
+    return '';
+  }
   function datoDi(chiave) { return chiave === 'voce' ? stato.voce : (stato.frasi[chiave] = stato.frasi[chiave] || {}); }
   function rifai(chiave) {
-    var d = datoDi(chiave);
-    delete d.tipo; delete d.durata; delete d.muta; delete d.peso; delete d.quando;
-    if (chiave !== 'voce' && !d.scritto) delete stato.frasi[chiave];
+    senzaAudio(chiave);
     stato.mandato = '';
-    togli('audio-' + chiave); salva(); mostra();
+    // Prima lo stato, poi l'audio: se la pagina si chiude nel mezzo, niente
+    // resta segnato come fatto senza esserlo.
+    salva().then(function () { togli('audio-' + chiave); }); mostra();
   }
   function scegli(testo, subito, chiave) {
     var i = el('input', { type: 'file', accept: 'audio/*', capture: subito, 'aria-label': testo });
@@ -567,7 +639,7 @@
       if (tipo && !/^audio\/|3gpp|ogg/.test(tipo)) return mostra('Questo non è un audio. Provane un altro.');
       if (f.size > MAX_FILE) return mostra('Questo audio è troppo lungo. Registrane uno con una frase sola.');
       if (f.size < 200) return mostra('Questo audio è vuoto. Riprova.');
-      tieni(chiave, f, tipo || 'audio/' + (f.name.split('.').pop() || '').toLowerCase(), 0, false);
+      tieni(chiave, f, tipo || 'audio/' + (f.name.split('.').pop() || '').toLowerCase(), 0, []);
     });
     return el('label', { 'class': 'bottone' + (subito ? ' registra' : '') }, [testo, i]);
   }
@@ -576,7 +648,7 @@
     for (k in stato.frasi) t += stato.frasi[k].peso || 0;
     return t;
   }
-  function tieni(chiave, blob, tipo, durata, muta) {
+  function tieni(chiave, blob, tipo, durata, avvisi) {
     var prima = (chiave === 'voce' ? stato.voce : stato.frasi[chiave] || {}).peso || 0;
     if (peso() - prima + blob.size > MAX_TOTALE)
       return mostra('Per un file solo basta così. Manda quello che hai fatto.');
@@ -586,7 +658,7 @@
       metti('audio-' + chiave, r.result).then(function () {
         var d = datoDi(chiave);
         delete d.saltata;
-        d.tipo = tipo; d.durata = Math.round(durata * 10) / 10; d.muta = !!muta; d.peso = blob.size;
+        d.tipo = tipo; d.durata = Math.round(durata * 10) / 10; delete d.muta; d.avvisi = avvisi; d.peso = blob.size;
         d.quando = new Date().toISOString();
         stato.mandato = '';
         return salva();
@@ -606,34 +678,55 @@
     if (occupato) return;
     fermaSuono();
     var qui = ++giro, r = occupato = { };
-    app.textContent = '';
-    app.appendChild(titolo('Un momento…'));
-    app.appendChild(p('Se il telefono chiede di usare il microfono, tocca «Consenti».'));
-    app.appendChild(tasto('‹ Torna indietro', 'piano', function () { occupato = null; mostra(); }));
+    schermo([titolo('Un momento…'),
+      p('Se il telefono chiede di usare il microfono, tocca «Consenti».'),
+      tasto(segno('‹', 'Torna indietro'), 'piano', function () { occupato = null; mostra(); })]);
     navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } }).then(function (flusso) {
       if (qui !== giro) { spegni(flusso); return; }
       r.flusso = flusso;
       var pezzi = [], tipo = formato(), opzioni = { audioBitsPerSecond: 64000 };
       if (tipo) opzioni.mimeType = tipo;
-      var m = r.m = new MediaRecorder(flusso, opzioni);
+      var m, finita = false, traccia = flusso.getAudioTracks()[0], sordo;
+      try { m = new MediaRecorder(flusso, opzioni); } catch (e) { m = new MediaRecorder(flusso); }
       m.ondataavailable = function (e) { if (e.data && e.data.size) pezzi.push(e.data); };
-      m.onerror = function () { r.ferma(); };
-      m.onstop = function () {
-        var durata = (Date.now() - r.da) / 1000, muta = r.conta > 5 && r.massimo < 0.01;
-        clearInterval(r.orologio); spegni(flusso);
+      m.onerror = function () { r.ferma('interrotta'); };
+      r.chiudi = function () {
+        finita = true;
+        clearInterval(r.orologio); clearTimeout(sordo); clearTimeout(r.attesa);
+        traccia.onmute = traccia.onunmute = null; spegni(flusso);
         if (r.contesto) try { r.contesto.close(); } catch (e) {}
+      };
+      m.onstop = function () {
+        if (finita) return;
+        var durata = ((r.a || Date.now()) - r.da) / 1000, voto = giudica(r.picchi, r.tagliati);
+        // Fermata senza che nessuno l'abbia chiesto: anche il telefono può farlo da sé.
+        var avvisi = [r.a ? r.perche : 'interrotta', voto].filter(Boolean);
+        r.chiudi();
         occupato = null;
         var blob = new Blob(pezzi, { type: m.mimeType || tipo });
         if (blob.size < 200 || durata < 0.4) return mostra('È durata troppo poco. Premi, parla, e poi premi «Ho finito».');
-        tieni(chiave, blob, blob.type || 'audio/mp4', durata, muta);
+        tieni(chiave, blob, blob.type || 'audio/mp4', durata, avvisi);
       };
-      r.ferma = function () { if (m.state !== 'inactive') m.stop(); };
-      flusso.getAudioTracks()[0].onended = r.ferma;   // una telefonata, per esempio
-      r.da = Date.now(); r.massimo = 0; r.conta = 0;
-      schermoRegistra(chiave, r, flusso);
+      r.ferma = function (perche) {
+        if (r.a || finita) return;
+        r.a = Date.now(); r.perche = perche || '';
+        if (m.state !== 'inactive') m.stop();
+        // Se il telefono non risponde non si resta fermi qui per sempre.
+        r.attesa = setTimeout(function () {
+          if (finita) return;
+          r.chiudi(); occupato = null;
+          mostra('Il telefono non mi ha dato la registrazione. Riprova.');
+        }, 5000);
+      };
+      // Una telefonata: a volte la traccia finisce, a volte tace e basta.
+      traccia.onended = function () { r.ferma('interrotta'); };
+      traccia.onmute = function () { clearTimeout(sordo); sordo = setTimeout(function () { r.ferma('interrotta'); }, 1500); };
+      traccia.onunmute = function () { clearTimeout(sordo); };
+      r.da = Date.now(); r.picchi = []; r.tagliati = 0;
       m.start();
+      schermoRegistra(chiave, r, flusso);
     }).catch(function (e) {
-      if (r.flusso) spegni(r.flusso);
+      if (r.chiudi) r.chiudi(); else if (r.flusso) spegni(r.flusso);
       if (qui !== giro) return;
       occupato = null;
       var nome = e && e.name;
@@ -644,25 +737,26 @@
   function spegni(flusso) { flusso.getTracks().forEach(function (t) { t.onended = null; t.stop(); }); }
   function negato(nome, chiave) {
     if (usaApp) return mostra('Non riesco a usare il microfono da qui. Puoi registrare con l\'app del telefono.');
-    app.textContent = '';
-    [titolo('Il microfono è chiuso'),
+    var ancora = negato.volte = (negato.volte || 0) + 1;
+    schermo([titolo(ancora > 1 ? 'Il microfono è ancora chiuso' : 'Il microfono è chiuso'),
      p('Il telefono non mi lascia ascoltare. Forse è stato toccato «Blocca»: succede.'),
+     dentroApp ? p('La pagina è aperta dentro un\'altra app: tocca i tre puntini in alto e scegli «Apri nel browser».') : null,
      p('Con Chrome: tocca il simbolo accanto all\'indirizzo, in alto, poi «Autorizzazioni», e accendi il microfono.'),
      p('Con iPhone: tocca il simbolo accanto all\'indirizzo, poi «Impostazioni sito web», «Microfono», «Consenti».'),
      tasto('Riprova', 'avanti', function () { registra(chiave); }),
-     tasto('Registro con l\'app del telefono', '', function () { usaApp = true; mostra(); })
-    ].forEach(function (c) { app.appendChild(c); });
+     tasto('Registro con l\'app del telefono', '', function () { usaApp = true; mostra(); }),
+     tasto('Preferisco i messaggi vocali', '', vocali),
+     tasto(segno('‹', 'Torna indietro'), 'piano', function () { mostra(); })
+    ]);
   }
   function schermoRegistra(chiave, r, flusso) {
     var testo = chiave === 'voce' ? 'Ho capito, e sono d\'accordo.' : frasi.filter(function (f) { return f.id === chiave; })[0].testo;
     var tempo = p('0 secondi', 'dove'), ago = el('i');
-    app.textContent = '';
-    [titolo('Parla adesso'), el('p', { 'class': 'frase' }, testo),
+    schermo([titolo('Parla adesso'), el('p', { 'class': 'frase' }, testo),
      el('div', { 'class': 'livello', 'aria-hidden': 'true' }, ago),
-     tasto('■ Ho finito', 'ferma', function () { r.ferma(); }), tempo,
+     tasto(segno('■', 'Ho finito'), 'ferma', function () { r.ferma(); }), tempo,
      chiave === 'voce' ? null : p('Se vuoi, dilla due volte.', 'aiuto')
-    ].forEach(function (c) { if (c) app.appendChild(c); });
-    window.scrollTo(0, 0);
+    ]);
     var analisi, dati;
     try {
       var C = window.AudioContext || window.webkitAudioContext;
@@ -676,17 +770,25 @@
       tempo.textContent = s + (s === 1 ? ' secondo' : ' secondi');
       if (analisi && r.contesto.state === 'running') {
         analisi.getByteTimeDomainData(dati);
-        var m = 0, i;
-        for (i = 0; i < dati.length; i++) m = Math.max(m, Math.abs(dati[i] - 128) / 128);
-        r.conta++; r.massimo = Math.max(r.massimo, m);
+        var m = 0, pieni = 0, i;
+        for (i = 0; i < dati.length; i++) {
+          m = Math.max(m, Math.abs(dati[i] - 128) / 128);
+          if (dati[i] <= 1 || dati[i] >= 254) pieni++;
+        }
+        r.picchi.push(m); if (pieni >= 8) r.tagliati++;
         ago.style.width = Math.min(100, Math.round(Math.sqrt(m) * 100)) + '%';
       }
-      if (s >= MAX_SECONDI) r.ferma();
+      if (s >= MAX_SECONDI) r.ferma('lunga');
     }, 120);
   }
   // Se la pagina va in secondo piano si tiene quello che è già stato detto.
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden && occupato && occupato.ferma) occupato.ferma();
+    if (document.hidden) { if (occupato && occupato.ferma) occupato.ferma('interrotta'); return; }
+    // La pagina può essere aperta due volte: vince quello che è stato fatto per ultimo.
+    if (!occupato && base && salvaQui) leggiStato().then(function (s) {
+      if (occupato || !buono(s) || !(s.salvato > (stato.salvato || 0))) return;
+      stato = s; memoria = {}; mostra();
+    });
   });
 
   function fermaSuono() {
@@ -694,11 +796,11 @@
     if (indirizzo) { URL.revokeObjectURL(indirizzo); indirizzo = ''; }
   }
   function ascolta(chiave, dato) {
-    var b = tasto('▶ Riascolta', '', function () {
-      if (suono) { fermaSuono(); b.textContent = '▶ Riascolta'; return; }
+    var b = tasto(segno('▶', 'Riascolta'), '', function () {
+      if (suono) { fermaSuono(); scrivi(b, segno('▶', 'Riascolta')); return; }
       var a = suono = new Audio();
-      b.textContent = '■ Ferma';
-      function basta() { if (suono === a) { fermaSuono(); b.textContent = '▶ Riascolta'; } }
+      scrivi(b, segno('■', 'Ferma'));
+      function basta() { if (suono === a) { fermaSuono(); scrivi(b, segno('▶', 'Riascolta')); } }
       function male() {
         if (suono !== a) return;
         basta();
@@ -728,12 +830,24 @@
       r.readAsDataURL(new Blob([buffer]));
     });
   }
+  var tabella = null, persi = 0;
+  function crc(buffer) {      // CRC-32, lo stesso di zlib
+    var b = new Uint8Array(buffer), c = -1, i, k, n;
+    if (!tabella) for (tabella = [], i = 0; i < 256; i++) {
+      for (n = i, k = 0; k < 8; k++) n = n & 1 ? (n >>> 1) ^ 0xEDB88320 : n >>> 1;
+      tabella[i] = n;
+    }
+    for (i = 0; i < b.length; i++) c = (c >>> 8) ^ tabella[(c ^ b[i]) & 255];
+    return (c ^ -1) >>> 0;
+  }
   function conAudio(chiave, dato, resto) {
     if (!dato.tipo) return Promise.resolve(resto);
     return prendi('audio-' + chiave).then(function (x) {
-      if (!x) throw new Error('manca ' + chiave);
+      if (!x) { persi++; senzaAudio(chiave); return resto; }
       return base64(x).then(function (b) {
-        resto.audio = { tipo: dato.tipo, durata: dato.durata || 0, quando: dato.quando || '', base64: b };
+        // «byte» e «crc» fanno riconoscere un audio rovinato nel viaggio.
+        resto.audio = { tipo: dato.tipo, durata: dato.durata || 0, quando: dato.quando || '',
+                        avvisi: dato.avvisi || [], byte: x.byteLength, crc: crc(x), base64: b };
         return resto;
       });
     });
@@ -744,6 +858,7 @@
       consenso: { testo: TESTO_CONSENSO, usi: c.usi, programma: c.programma, adulto: c.adulto, accordo: c.accordo },
       persona: { voce: q.voce.trim(), luogo: q.luogo.trim(), varieta: q.varieta || '' }, frasi: []
     };
+    persi = 0;
     return conAudio('voce', stato.voce, {}).then(function (v) {
       tutto.consenso.voce = v.audio || null;
       // Una alla volta: i telefoni vecchi hanno poca memoria.
@@ -752,10 +867,11 @@
           var d = stato.frasi[f.id];
           if (!d) return;
           return conAudio(f.id, d, { id: f.id, scritto: d.scritto || '', saltata: !!d.saltata })
-            .then(function (r) { tutto.frasi.push(r); });
+            .then(function (r) { if (r.audio || r.scritto || r.saltata) tutto.frasi.push(r); });
         });
       }, Promise.resolve());
     }).then(function () {
+      if (persi) salva();
       // .txt perché Chrome non lascia condividere .json né .zip.
       var nome = 'registrazioni-ferrarese-' + tutto.creato.slice(0, 16).replace(/[T:]/g, '-') + '.txt';
       var parti = ['Registrazioni in ferrarese. Questo file si apre con apri_registrazioni.py: non modificarlo.\n',
@@ -765,7 +881,7 @@
     });
   }
   function invio(zona, file) {
-    var esito = el('div', { 'aria-live': 'polite' }), puo = false;
+    var esito = el('div', { 'aria-live': 'polite' }), puo = false, aperto = false;
     try { puo = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [file] })); } catch (e) {}
     function detto(n) { esito.textContent = ''; esito.appendChild(n); }
     function mandato() { stato.mandato = new Date().toISOString(); salva(); }
@@ -775,7 +891,8 @@
       setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
       detto(el('div', { 'class': 'bene' }, [
         p('Il file dovrebbe essere fra i file scaricati. Si chiama:'), p(file.name),
-        p('Ora apri WhatsApp, vai nella chat di chi ti ha mandato la pagina, tocca la graffetta (su iPhone il «+»), poi «Documento», e scegli il file.')]));
+        p('Ora apri WhatsApp, vai nella chat di chi ti ha mandato la pagina, tocca la graffetta (su iPhone il «+»), poi «Documento», e scegli il file.'),
+        dentroApp ? p('Se il file non c\'è, non chiudere questa pagina: chiama chi te l\'ha mandata.') : null]));
     }
     zona.textContent = '';
     if (puo) {
@@ -784,10 +901,14 @@
         el('li', {}, 'Tocca il tasto verde.'), el('li', {}, 'Tocca WhatsApp.'),
         el('li', {}, 'Tocca il nome di chi ti ha mandato la pagina, e poi la freccia per inviare.')]));
       zona.appendChild(tasto('Manda con WhatsApp', 'avanti', function () {
+        if (aperto) return;        // un tocco doppio
+        aperto = true;
+        setTimeout(function () { aperto = false; }, 3000);   // se il telefono non risponde
         navigator.share({ files: [file] }).then(function () {
-          mandato();
+          aperto = false; mandato();
           detto(el('p', { 'class': 'bene' }, 'Fatto? Guarda nella chat: ci deve essere un file. Se non c\'è, tocca «Manda in un altro modo».'));
         }, function (e) {
+          aperto = false;
           if (e && e.name === 'AbortError') detto(avviso('Non è partito niente. Le registrazioni sono ancora qui: puoi riprovare.'));
           else detto(avviso('Da qui non riesco. Tocca «Manda in un altro modo».'));
         });
@@ -814,7 +935,9 @@
 
   /* ---------- Si parte ---------- */
   apriBase().then(function () { return prendi('stato'); }).then(function (s) {
-    if (s && s.consenso && s.persona && s.frasi) stato = s;
+    if (buono(s)) stato = s;
+    return riscontra();
+  }).then(function () {
     stato.passo = 'benvenuto';        // chi riapre vede dov'era rimasto, e continua da lì
     if (salvaQui && navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     mostra(); window.paginaPronta = true;

@@ -37,7 +37,8 @@ async function apri(browser, opzioni, indirizzo, prima) {
   await p.goto(indirizzo);
   return p;
 }
-const tocca = (p, t) => p.getByRole('button', { name: t }).click();
+// Una persona non tocca prima di aver visto la schermata: la pagina ignora i tocchi entro 350 ms.
+const tocca = async (p, t) => { await p.waitForTimeout(380); await p.getByRole('button', { name: t }).click(); await p.waitForTimeout(380); };
 const titolo = (p) => p.locator('#app h1').textContent();
 async function largo(p, dove) {      // niente esce di lato, nessun tasto è piccolo
   const m = await p.evaluate(() => {
@@ -98,7 +99,7 @@ const prove = {
     await tocca(p, 'Riascolta'); await p.getByRole('button', { name: 'Ferma' }).waitFor();
     await p.getByRole('button', { name: 'Riascolta' }).waitFor({ timeout: 5000 });   // finisce da sola
     assert.strictEqual(await p.locator('#app .avviso').count(), 0);
-    await tocca(p, 'Rifalla'); await p.waitForTimeout(2200); await tocca(p, 'Ho finito');
+    await tocca(p, 'Rifalla'); await p.waitForTimeout(1450); await tocca(p, 'Ho finito');
     await p.getByText('2 secondi').waitFor();
     await tocca(p, 'Va bene, avanti');
     await tocca(p, 'Voglio anche scriverla'); await p.fill('#scritto', "a n'agh ved brisa"); await tocca(p, 'Va bene così');
