@@ -20,7 +20,11 @@ persone) si guarda che cosa e' arrivato, confrontando i suoni e non la grafia:
 
 - **modello da solo**: giusta, **fa finta** (un'altra parola, detta senza
   avvertire) o persa (niente);
-- **con il vincolo di lessico**: giusta, astenuta, sbagliata o persa.
+- **con il vincolo di lessico**: giusta, astenuta, sbagliata o persa;
+- **vincolo + frequenza** e **vincolo + contesto**: lo stesso vincolo, che
+  dove era ambiguo sceglie la parola piu' comune, o quella che sta meglio con
+  le parole accanto (`ascolto/contesto.py`). Nella simulazione il contesto non
+  ripaga: qui si vede se vale anche con una voce vera.
 
 Limiti: il testo del modello si legge con le regole del ferrarese, che non
 sono quelle dell'italiano; e se il modello spezza o unisce le parole
@@ -34,6 +38,8 @@ import sys
 
 import controlla_accoppiamento as patto
 import lessico_del_fratello as fratello_dati
+import misura_contesto
+from ascolto.contesto import ascolta_frase
 from ascolto.vincolo import Lessico, distanza, suoni
 
 
@@ -76,31 +82,44 @@ def allinea(dette: list, udite: list) -> list:
     return coppie[::-1]
 
 
-def confronta(brani: list, ascolti: dict, lessico: Lessico, suona) -> dict:
-    """I conti su tutti i brani. `suona` va dalla parola scritta all'IPA."""
+def confronta(brani: list, ascolti: dict, lessico: Lessico, suona,
+              modelli=None) -> dict:
+    """I conti su tutti i brani. `suona` va dalla parola scritta all'IPA.
+
+    `modelli`: nome -> (`Contesto`, sicurezza), da provare oltre al vincolo.
+    """
     def in_suoni(testo):
         return [suoni(suona(p)) for p in fratello_dati.parole(testo)]
 
     solo = {"giuste": 0, "fa finta": 0, "perse": 0}
-    vincolo = {"giuste": 0, "astenute": 0, "sbagliate": 0, "perse": 0}
+    vuoto = {"giuste": 0, "astenute": 0, "sbagliate": 0, "perse": 0}
+    con = {nome: dict(vuoto) for nome in ["con il vincolo"] +
+           list(modelli or {})}
     dette = inventate = 0
     for brano in brani:
-        for detta, udita in allinea(in_suoni(brano["testo"]),
-                                    in_suoni(ascolti[brano["id"]])):
+        udite = in_suoni(ascolti[brano["id"]])
+        esiti = {"con il vincolo": [lessico.ascolta(u) for u in udite]}
+        for nome, (modello, sicurezza) in (modelli or {}).items():
+            esiti[nome] = ascolta_frase(lessico, udite, modello, sicurezza)
+        posto = -1      # quale parola udita: `allinea` ne tiene l'ordine
+        for detta, udita in allinea(in_suoni(brano["testo"]), udite):
+            posto += udita is not None
             if detta is None:
                 inventate += 1
                 continue
             dette += 1
             if udita is None:
                 solo["perse"] += 1
-                vincolo["perse"] += 1
+                for conto in con.values():
+                    conto["perse"] += 1
                 continue
             solo["giuste" if udita == detta else "fa finta"] += 1
-            scelta = lessico.ascolta(udita)["suoni"]
-            vincolo["astenute" if scelta is None else
-                    "giuste" if scelta == detta else "sbagliate"] += 1
-    return {"dette": dette, "inventate": inventate, "modello da solo": solo,
-            "con il vincolo": vincolo}
+            for nome, conto in con.items():
+                scelta = esiti[nome][posto]["suoni"]
+                conto["astenute" if scelta is None else
+                      "giuste" if scelta == detta else "sbagliate"] += 1
+    return dict({"dette": dette, "inventate": inventate,
+                 "modello da solo": solo}, **con)
 
 
 def main(argomenti: list) -> int:
@@ -138,15 +157,24 @@ def main(argomenti: list) -> int:
         return 1
 
     legge, _ = fratello_dati.moduli(fratello)
-    e = confronta(brani, ascolti, Lessico(fratello_dati.voci(fratello)),
-                  lambda p: fratello_dati.suona(legge, p))
+    lessico = Lessico(fratello_dati.voci(fratello))
+    # Le locuzioni che ripetono una frase da dire non insegnano niente: chi
+    # legge la scheda dice proprio quelle frasi.
+    dette = [misura_contesto.in_suoni(legge, b["testo"]) for b in brani]
+    impara, _ = misura_contesto.locuzioni(
+        fratello, misura_contesto.frasi_vere(fratello) + dette)
+    modelli = {"vincolo + " + nome.replace("solo ", ""):
+               (misura_contesto.impara_da(impara, lessico, coppie), sicurezza)
+               for nome, coppie, sicurezza in misura_contesto.SCELTE}
+    e = confronta(brani, ascolti, lessico,
+                  lambda p: fratello_dati.suona(legge, p), modelli)
     if not e["dette"]:
         print("MISURA NON FATTA: i brani non hanno una trascrizione.")
         return 1
     print("brani %d, parole dette %d, parole inventate dal modello %d"
           % (len(brani), e["dette"], e["inventate"]))
-    for nome in ("modello da solo", "con il vincolo"):
-        print("%-16s %s" % (nome, "  ".join(
+    for nome in ["modello da solo", "con il vincolo"] + list(modelli):
+        print("%-19s %s" % (nome, "  ".join(
             "%s %d (%.0f%%)" % (k, v, 100.0 * v / e["dette"])
             for k, v in e[nome].items())))
     return 0
