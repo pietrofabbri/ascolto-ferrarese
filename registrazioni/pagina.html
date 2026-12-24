@@ -678,8 +678,13 @@
     if (occupato) return;
     fermaSuono();
     var qui = ++giro, r = occupato = { };
+    // Dentro certe app la domanda non compare mai, e nessuno risponde.
+    var fermo = el('div', { hidden: true }, [
+      p('Non succede niente? Torna indietro e riprova, oppure registra con l\'app del telefono.', 'avviso'),
+      tasto('Registro con l\'app del telefono', '', function () { occupato = null; usaApp = true; mostra(); })]);
+    setTimeout(function () { fermo.hidden = false; }, 8000);
     schermo([titolo('Un momento…'),
-      p('Se il telefono chiede di usare il microfono, tocca «Consenti».'),
+      p('Se il telefono chiede di usare il microfono, tocca «Consenti».'), fermo,
       tasto(segno('‹', 'Torna indietro'), 'piano', function () { occupato = null; mostra(); })]);
     navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } }).then(function (flusso) {
       if (qui !== giro) { spegni(flusso); return; }

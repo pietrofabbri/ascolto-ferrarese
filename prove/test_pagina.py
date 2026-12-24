@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import base64
 import contextlib
+import hashlib
 import io
 import json
 import math
@@ -20,6 +21,7 @@ import sys
 import tempfile
 import unittest
 import wave
+import zlib
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [os.path.join(RADICE, "prove"),
@@ -40,14 +42,14 @@ CORRETTE = {
 }
 
 
-def fischio(secondi: float = 1.0) -> bytes:
+def fischio(secondi: float = 1.0, forza: int = 9000) -> bytes:
     b = io.BytesIO()
     with wave.open(b, "wb") as w:
         w.setnchannels(1)
         w.setsampwidth(2)
         w.setframerate(8000)
         w.writeframes(b"".join(
-            struct.pack("<h", int(9000 * math.sin(i * 0.35)))
+            struct.pack("<h", int(forza * math.sin(i * 0.35)))
             for i in range(int(8000 * secondi))))
     return b.getvalue()
 
@@ -108,6 +110,14 @@ class LaPagina(unittest.TestCase):
     def test_le_scelte_sono_quelle_che_il_programma_conosce(self):
         self.assertEqual(re.findall(r'data-valore="(\w+)"', PAGINA),
                          list(apri.USI) + list(apri.PROGRAMMA))
+
+    def test_il_consenso_approvato_non_cambia(self):
+        # Approvato da Pietro il 24/12/2026. Se cambia, cambia anche la data
+        # in TESTO_CONSENSO, e lo decide lui.
+        testo = "".join(re.findall(
+            r'<section id="t-\w+">.*?</section>', PAGINA, re.S))
+        self.assertEqual(hashlib.sha256(testo.encode()).hexdigest(),
+                         "0768420e378abd73fb5e0db942c125ee3b1c4e8c1cdeef8058a9f040aaa55e14")
 
     def test_le_varieta_sono_le_cinque(self):
         elenco = PAGINA[PAGINA.index("var VARIETA"):PAGINA.index("var passi")]
@@ -207,6 +217,66 @@ class IlProgramma(unittest.TestCase):
             self.assertEqual(self.apri(d), 1)
             self.assertIn("ERRORE", self.detto.getvalue())
             self.assertFalse(os.path.exists(self.uscita))
+
+    def test_un_audio_cambiato_nel_viaggio(self):
+        # Un carattere diverso resta base64 valido: lo vede solo la controprova.
+        d = arrivato()
+        for f in (d["frasi"][0], d["frasi"][3]):
+            f["audio"].update(byte=len(fischio()), crc=zlib.crc32(fischio()))
+        self.assertEqual(self.apri(d), 0, self.detto.getvalue())
+        self.assertNotIn("Rovinati", self.detto.getvalue())
+        self.setUp()
+        b = d["frasi"][0]["audio"]["base64"]
+        d["frasi"][0]["audio"]["base64"] = \
+            b[:900] + ("B" if b[900] != "B" else "C") + b[901:]
+        self.assertEqual(self.apri(d), 1)
+        self.assertIn("F0002 e' rovinato", self.detto.getvalue())
+        self.assertEqual(self.apri(d, "--lascia-i-rovinati"), 0)
+        self.assertEqual([r["riferimento"] for r in self.righe()], ["F0061"])
+        self.assertRegex(self.detto.getvalue(), r"lasciati fuori: F0002\.")
+
+    def test_un_audio_muto_o_piu_corto_si_segnala(self):
+        d = arrivato()
+        d["frasi"][0]["audio"]["base64"] = \
+            base64.b64encode(fischio(forza=100)).decode()
+        d["frasi"][3]["audio"].update(durata=9, avvisi=["interrotta", "x"])
+        self.assertEqual(self.apri(d), 0)
+        self.assertRegex(self.detto.getvalue(), r"A0001 \(F0002\): quasi muta")
+        self.assertRegex(self.detto.getvalue(),
+                         r"A0002 \(F0061\): si e' fermata.*1\.\d secondi invece")
+
+    def piu_file(self, *quali):
+        nomi = []
+        for i, d in enumerate(quali):
+            nomi.append(os.path.join(self.dove, "file (%d).txt" % i))
+            with io.open(nomi[-1], "w", encoding="utf-8") as f:
+                json.dump(d, f)
+        return self.lancia(*nomi)
+
+    def test_mandato_due_volte(self):
+        vecchio, nuovo = arrivato(), arrivato(creato="2026-12-25T10:00:00.000Z")
+        self.assertEqual(self.piu_file(vecchio, vecchio), 0)
+        self.assertEqual(len(self.righe()), 2)
+        self.assertNotIn("Rifatte", self.detto.getvalue())
+        self.setUp()
+        nuovo["frasi"][0]["audio"]["base64"] = \
+            base64.b64encode(fischio(2)).decode()
+        del nuovo["frasi"][3]
+        for ordine in ((vecchio, nuovo), (nuovo, vecchio)):
+            self.setUp()
+            self.assertEqual(self.piu_file(*ordine), 0)
+            self.assertAlmostEqual(self.righe()[0]["durata"], 2, delta=0.2)
+            self.assertEqual(len(self.righe()), 1)
+            self.assertIn("Rifatte dopo il primo invio: F0002",
+                          self.detto.getvalue())
+            self.assertIn("forse tolte apposta: F0061", self.detto.getvalue())
+
+    def test_due_persone_non_si_mescolano(self):
+        altra = arrivato(persona={"voce": "un'altra", "luogo": "Goro",
+                                  "varieta": "orientale"})
+        self.assertEqual(self.piu_file(arrivato(), altra), 1)
+        self.assertIn("uno alla volta", self.detto.getvalue())
+        self.assertFalse(os.path.exists(self.uscita))
 
     def test_non_scrive_in_un_repository_ne_sopra(self):
         os.mkdir(os.path.join(self.dove, ".git"))
