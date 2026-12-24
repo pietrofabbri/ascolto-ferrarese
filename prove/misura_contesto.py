@@ -24,9 +24,15 @@ viene dal contesto ma dallo scommettere sulla parola comune.
 Uso:
     PYTHONPATH=sorgenti python3 prove/misura_contesto.py            # la misura
     PYTHONPATH=sorgenti python3 prove/misura_contesto.py --scegli   # la scelta
+    PYTHONPATH=sorgenti python3 prove/misura_contesto.py --ripeti   # venti semi
+
+`--ripeti` rifa' la misura con venti semi e con due materiali diversi: anche le
+altre frasi vere (convalida incrociata: si misura su un decimo e si impara dal
+resto), oppure niente che venga dalla stessa fonte delle frasi misurate.
 """
 from __future__ import annotations
 
+import functools
 import os
 import random
 import re
@@ -40,6 +46,8 @@ from misura_vincolo import SEME, sbaglia
 
 ERRORI = 10          # quante volte si sbaglia ogni frase, come nell'altra misura
 PARTI = 5
+SEMI = 20            # quante volte `--ripeti` rifa' gli errori
+PARTI_VERE = 10      # in quante parti `--ripeti` divide le frasi vere
 # La regola con cui `--scegli` decide, scritta prima di guardare i numeri: fra
 # le scelte in cui almeno nove risposte aggiunte su dieci sono giuste, quella
 # che ne aggiunge di piu' di giuste.
@@ -64,14 +72,26 @@ def in_suoni(legge, testo: str) -> tuple:
     return tuple(s for s in fuori if s)
 
 
-def frasi_vere(fratello: str) -> list:
-    """Le frasi per misurare, nell'ordine di `misura_vincolo.parole_vere`."""
+def fonte(voce: dict) -> str:
+    """Chi ha scritto la voce, senza pagina ne' sezione."""
+    scritta = voce.get("fonte", "").lower()
+    return next((n for n in ("ferri", "wikiquote", "wikipedia", "biondelli",
+                             "bigoni", "musacchi") if n in scritta), "altri")
+
+
+def frasi_con_fonte(fratello: str) -> list:
+    """(fonte, frase), nell'ordine di `misura_vincolo.parole_vere`."""
     legge, _ = fratello_dati.moduli(fratello)
-    frasi = [in_suoni(legge, v.get("ferrarese", ""))
+    frasi = [(fonte(v), in_suoni(legge, v.get("ferrarese", "")))
              for nome in ("dati/coppie.jsonl", "dati/proverbi.jsonl")
              for v in patto._righe(os.path.join(fratello, nome))
              if v.get("varieta", "cittadino") == "cittadino"]
-    return [f for f in frasi if f]
+    return [(da, f) for da, f in frasi if f]
+
+
+def frasi_vere(fratello: str) -> list:
+    """Le frasi per misurare."""
+    return [f for _, f in frasi_con_fonte(fratello)]
 
 
 def ripete(locuzione: tuple, frase: tuple) -> bool:
@@ -81,12 +101,15 @@ def ripete(locuzione: tuple, frase: tuple) -> bool:
     return any(frase[i:i + n] in pezzi for i in range(len(frase) - n + 1))
 
 
-def locuzioni(fratello: str, vere: list) -> tuple:
-    """(da imparare, quante tolte perche' ripetono una frase vera)."""
+def locuzioni(fratello: str, vere: list, tranne: str = "") -> tuple:
+    """(da imparare, quante tolte perche' ripetono una frase vera).
+
+    `tranne` lascia fuori una fonte intera.
+    """
     legge, grafia = fratello_dati.moduli(fratello)
     fuori = {}
     for v in patto._righe(os.path.join(fratello, "dati/glossario.jsonl")):
-        if v.get("varieta") != "cittadino":
+        if v.get("varieta") != "cittadino" or fonte(v) == tranne:
             continue
         testo = v.get("ferrarese", "")
         if grafia.e_di_bigoni(v.get("fonte", "")):
@@ -105,13 +128,13 @@ def note(frasi: list, lessico: Lessico) -> list:
     return [[p if p in lessico.forme else None for p in f] for f in frasi]
 
 
-def udite(frasi: list, inventario: list, volte: int) -> list:
+def udite(frasi: list, inventario: list, volte: int, seme=SEME) -> list:
     """(frase, frase udita male), `volte` per ogni frase.
 
     Gli errori si fabbricano nello stesso ordine di `misura_vincolo`, parola
     per parola: con le stesse frasi escono gli stessi casi.
     """
-    caso = random.Random(SEME)
+    caso = random.Random(seme)
     fuori = []
     for frase in frasi:
         errori = [[sbaglia(p, inventario, caso) for _ in range(volte)]
@@ -207,6 +230,20 @@ def impara_da(frasi: list, lessico: Lessico, coppie: bool) -> ctx.Contesto:
                         coppie=coppie)
 
 
+def che_mancano(lessico: Lessico, casi: list, modello,
+                sicurezza: float) -> tuple:
+    """(sbagliate aggiunte, quante perche' il lessico non ha la parola)."""
+    tutte = mancano = 0
+    for frase, udita in casi:
+        for vera, prima, dopo in zip(
+                frase, (lessico.ascolta(p) for p in udita),
+                ctx.ascolta_frase(lessico, udita, modello, sicurezza)):
+            if prima["suoni"] is None and dopo["suoni"] not in (None, vera):
+                tutte += 1
+                mancano += vera not in lessico.forme
+    return tutte, mancano
+
+
 def tabella(lessico: Lessico, casi: list, impara: list) -> None:
     prima = senza(lessico, casi)
     totale = sum(somma(prima))
@@ -228,6 +265,93 @@ def tabella(lessico: Lessico, casi: list, impara: list) -> None:
     for nome, coppie, sicurezza in PROVATE:
         riga("%s, sicurezza %g" % (nome, sicurezza),
              con(lessico, casi, impara_da(impara, lessico, coppie), sicurezza))
+    print("delle %d sbagliate aggiunte dal contesto, %d sono parole che il "
+          "lessico non ha" % che_mancano(
+              lessico, casi, impara_da(impara, lessico, True), ctx.SICUREZZA))
+
+
+def una_su_tre(casi: list, seme: int) -> list:
+    """Gli stessi casi, ma con l'errore in una parola su tre."""
+    caso = random.Random(seme)
+    return [(f, tuple(u if caso.random() < 1 / 3 else v
+                      for v, u in zip(f, udita))) for f, udita in casi]
+
+
+def materiali(fratello: str) -> list:
+    """(nome, [(frasi da misurare, frasi da imparare)]) per `--ripeti`.
+
+    In ogni parte, da cio' che si impara si toglie quello che ripete una delle
+    frasi misurate: `tor un biss pr'un busgàt` sta sia nel Ferri sia in
+    Wikiquote, e tenerlo da parte una volta sola non basterebbe.
+    """
+    con_fonte = frasi_con_fonte(fratello)
+    vere = [f for _, f in con_fonte]
+
+    def anche(altre, misurate):
+        return [f for f in altre if not any(ripete(f, m) for m in misurate)]
+    mescolate = list(vere)
+    random.Random(SEME).shuffle(mescolate)
+    per_frase = []
+    for i in range(PARTI_VERE):
+        misurate = mescolate[i::PARTI_VERE]
+        altre = [f for j in range(PARTI_VERE) if j != i
+                 for f in mescolate[j::PARTI_VERE]]
+        per_frase.append((misurate, locuzioni(fratello, misurate)[0]
+                          + anche(altre, misurate)))
+    per_fonte = []
+    for nome in sorted({da for da, _ in con_fonte}):
+        misurate = [f for da, f in con_fonte if da == nome]
+        per_fonte.append((misurate, locuzioni(fratello, misurate, nome)[0]
+                          + anche([f for da, f in con_fonte if da != nome],
+                                  misurate)))
+    return [("locuzioni", [(vere, locuzioni(fratello, vere)[0])]),
+            ("+ altre frasi vere", per_frase),
+            ("+ altre, mai stessa fonte", per_fonte)]
+
+
+def ripeti(fratello: str, lessico: Lessico, inventario: list,
+           semi=range(SEMI)) -> list:
+    """(prova, materiale, scelta, [(giuste, sbagliate) aggiunte per seme])."""
+    # Le stesse parole udite tornano per ogni scelta: si cercano una volta.
+    lessico.vicine = functools.lru_cache(None)(lessico.vicine)
+    fuori = []
+    for materiale, parti in materiali(fratello):
+        for nome, coppie, sicurezza in SCELTE:
+            pronte = [(misurate, impara_da(impara, lessico, coppie))
+                      for misurate, impara in parti]
+            for prova, meno in (("ogni parola", False), ("una su tre", True)):
+                righe = []
+                for seme in semi:
+                    giro = [0, 0]
+                    for n, (misurate, modello) in enumerate(pronte):
+                        casi = udite(misurate, inventario, ERRORI,
+                                     "%d-%d" % (seme, n))
+                        if meno:
+                            casi = una_su_tre(casi, seme)
+                        a = somma(senza(lessico, casi))
+                        b = somma(con(lessico, casi, modello, sicurezza))
+                        giro[0] += b[0] - a[0]
+                        giro[1] += b[2] - a[2]
+                    righe.append(tuple(giro))
+                fuori.append((prova, materiale, nome, righe))
+    return fuori
+
+
+def mostra_ripeti(righe: list, parole: int) -> None:
+    print()
+    print("SIMULAZIONE ripetuta con %d semi: risposte aggiunte su %d parole, "
+          "media e (minimo-massimo)" % (len(righe[0][3]), parole))
+    print("%-12s %-26s %-15s %18s %18s %9s %6s"
+          % ("errore in", "impara da", "", "giuste", "sbagliate", "su cento",
+             "passa"))
+    for prova, materiale, nome, giri in sorted(righe, key=lambda r: r[0]):
+        g, s = zip(*giri)
+        passano = sum(x >= PRECISIONE * (x + y) for x, y in giri)
+        print("%-12s %-26s %-15s %18s %18s %8.0f%% %3d/%d" % (
+            prova, materiale, nome,
+            *("%.0f (%d-%d)" % (sum(v) / len(v), min(v), max(v))
+              for v in (g, s)),
+            100.0 * sum(g) / max(1, sum(g) + sum(s)), passano, len(giri)))
 
 
 def main(argomenti: list) -> int:
@@ -260,6 +384,10 @@ def main(argomenti: list) -> int:
         return 0
 
     parole = [p for f in vere for p in f]
+    if argomenti == ["--ripeti"]:
+        mostra_ripeti(ripeti(fratello, lessico, inventario),
+                      len(parole) * ERRORI)
+        return 0
     coppie = {c for f in note(impara, lessico) for c in zip(f, f[1:])}
     vicine = [c for f in vere for c in zip(f, f[1:])]
     print("per misurare   %d frasi, %d parole; delle loro %d coppie di parole "
@@ -270,12 +398,9 @@ def main(argomenti: list) -> int:
     print()
     print("SIMULAZIONE, un suono sbagliato in ogni parola")
     tabella(lessico, casi, impara)
-    caso = random.Random(SEME + 1)
     print()
     print("SIMULAZIONE, un suono sbagliato in una parola su tre")
-    tabella(lessico, [(f, tuple(u if caso.random() < 1 / 3 else v
-                                for v, u in zip(f, udita)))
-                      for f, udita in casi], impara)
+    tabella(lessico, una_su_tre(casi, SEME + 1), impara)
     return 0
 
 

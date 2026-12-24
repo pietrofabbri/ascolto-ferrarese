@@ -1,6 +1,6 @@
 ---
 titolo: Ascolto ferrarese
-versione: 0.5
+versione: 0.5.1
 data: 2026-12-24
 autore: progetto «I cinque duchi»
 ---
@@ -307,31 +307,54 @@ contesto, sicurezza 0.95             61%       29%         9%    74 giuste,  75 
 
 (Ogni frase è sbagliata dieci volte, quindi le parole provate sono 3400.)
 
+Un seme solo può ingannare. `--ripeti` rifà la misura con **venti semi**, e con
+altri due materiali per imparare: le locuzioni più le **altre** frasi vere
+(convalida incrociata, un decimo alla volta), e le stesse cose senza niente che
+venga dalla **stessa fonte** delle frasi misurate. Qui «su cento» dice quante
+risposte aggiunte sono giuste, e «passa» in quanti semi sono almeno nove su
+dieci:
+
+```
+errore in    impara da                                      giuste  sbagliate  su cento  passa
+ogni parola  locuzioni                  solo frequenza         140         19       88%   5/20
+ogni parola  locuzioni                  contesto               240         83       74%   0/20
+ogni parola  + altre frasi vere         solo frequenza         152         18       89%   8/20
+ogni parola  + altre frasi vere         contesto               260         82       76%   0/20
+ogni parola  + altre, mai stessa fonte  solo frequenza          86         11       88%   7/20
+ogni parola  + altre, mai stessa fonte  contesto               202         82       71%   0/20
+una su tre   locuzioni                  solo frequenza          45          6       88%   8/20
+una su tre   locuzioni                  contesto                85         70       55%   0/20
+una su tre   + altre frasi vere         solo frequenza          49         12       81%   0/20
+una su tre   + altre frasi vere         contesto                95         68       58%   0/20
+una su tre   + altre, mai stessa fonte  solo frequenza          28          4       86%   6/20
+una su tre   + altre, mai stessa fonte  contesto                68         78       47%   0/20
+```
+
 Che cosa se ne ricava:
 
-1. **Il contesto non passa la regola.** Già sulle locuzioni nessuna scelta delle
-   soglie arriva a nove su dieci: la migliore si ferma all'85%. Sulle frasi
-   vere è peggio: 69% nella prima prova, e nella seconda aggiunge tante
-   risposte sbagliate quante giuste.
-2. **Il motivo è il materiale.** Delle 260 coppie di parole di fila nelle frasi
-   vere, solo 16 compaiono nelle locuzioni. Delle altre il modello non sa
-   niente, e finisce per fidarsi della parola più comune.
-3. **La sola frequenza la regola la passa, di misura**, con un guadagno piccolo: 3-5 punti
-   in più di giuste nella prima prova e 1-2 nella seconda, quasi senza sbagliate
-   in più (la forchetta, 95 volte su 100, ripescando le frasi). Vale per poche
-   parole, 23 in tutto e soprattutto corte e comuni (`un`, `la`, `andàr`,
-   `con`). È spenta anche questa: è sempre una scommessa sulla parola comune,
-   e accenderla è una scelta di chi tiene il progetto.
-4. **Che cosa la riaprirebbe**: ferrarese in frasi, non in locuzioni, con una
+1. **Il contesto non passa la regola, mai.** Già sulle locuzioni nessuna scelta
+   delle soglie arriva a nove su dieci: la migliore si ferma all'85%. Sulle
+   frasi vere scende al 74%, e quando gli errori sono pochi sbaglia quasi una
+   volta su due. Nessun seme e nessun materiale lo fa passare.
+2. **Il materiale è poco, e aggiungerne un po' non basta.** Delle 260 coppie di
+   parole di fila nelle frasi vere, solo 16 compaiono nelle locuzioni. Delle
+   altre il modello non sa niente, e si fida della parola più comune. Con le
+   altre frasi vere guadagna due o tre punti su cento.
+3. **Non passa nemmeno la sola frequenza.** La versione 0.5 diceva «di misura»,
+   ma era un seme fortunato (133 giuste e 11 sbagliate): in media è 88 su
+   cento, e passa in 5 semi su 20. Il guadagno resta piccolo e costa poco,
+   quindi accenderla è una scelta di chi tiene il progetto. Oggi è spenta.
+4. **Le parole che mancano ingannano il contesto.** Nella seconda prova 49
+   delle 75 sbagliate aggiunte sono parole che il lessico non ha: chi parla le
+   dice bene, il vincolo da solo si astiene, il contesto ne sceglie un'altra.
+   Prima di riprovarlo conviene aggiungere le parole comuni che mancano, una
+   per una.
+5. **Che cosa lo riaprirebbe**: ferrarese in frasi, non in locuzioni, con una
    licenza che permetta di usarlo; oppure il primo audio.
    `prove/misura_ascolto.py` conta già le due scelte accanto al vincolo.
 
-Le frasi vere sono in parte del Ferri come le locuzioni, e molte sono modi di
-dire: sul parlato di tutti i giorni il contesto potrebbe rendere ancora meno.
-Con un altro seme (7) le percentuali si spostano al massimo di due punti e il
-contesto continua a non passare. La sola frequenza invece aggiunge 124 giuste e
-20 sbagliate, cioè 86 su cento: sulle frasi vere è al limite della regola, non
-sopra con sicurezza.
+Le frasi vere sono 80, e molte sono modi di dire: sul parlato di tutti i giorni
+il contesto potrebbe rendere ancora meno.
 
 ## Cosa serve davvero, in ordine
 
@@ -372,6 +395,8 @@ PYTHONPATH=sorgenti python3 prove/misura_vincolo.py
 python3 prove/test_contesto.py
 PYTHONPATH=sorgenti python3 prove/misura_contesto.py
 PYTHONPATH=sorgenti python3 prove/misura_contesto.py --scegli
+# la stessa misura con venti semi e tre materiali (un minuto)
+PYTHONPATH=sorgenti python3 prove/misura_contesto.py --ripeti
 
 # la misura con audio vero: oggi dice che non ha niente da misurare
 PYTHONPATH=sorgenti python3 prove/misura_ascolto.py ASCOLTI.jsonl

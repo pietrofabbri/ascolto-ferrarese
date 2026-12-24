@@ -110,6 +110,55 @@ class TestLaMisura(unittest.TestCase):
                               ("ac", False), ("abcdef", True)):
             self.assertEqual(misura.ripete(tuple(pezzo), frase), atteso, pezzo)
 
+    def test_si_misura_sempre_su_frasi_mai_viste(self):
+        """In ogni parte di `--ripeti`, e ogni frase vera una volta sola."""
+        con_fonte = misura.frasi_con_fonte(self.fratello)
+        for nome, parti in misura.materiali(self.fratello):
+            self.assertEqual(sorted(f for m, _ in parti for f in m),
+                             sorted(self.vere), nome)
+            for misurate, impara in parti:
+                self.assertGreater(len(impara), 100)
+                self.assertFalse(any(misura.ripete(f, m) for f in impara
+                                     for m in misurate), nome)
+        # Nell'ultimo materiale chi misura il Ferri non ha letto il Ferri.
+        misurate, impara = next(p for p in parti if set(p[0]) == {
+            f for da, f in con_fonte if da == "ferri"})
+        tutte = misura.locuzioni(self.fratello, misurate)[0]
+        del_ferri = set(tutte) - set(
+            misura.locuzioni(self.fratello, misurate, "ferri")[0])
+        self.assertGreater(len(del_ferri), 1000)
+        self.assertFalse(del_ferri & set(impara)
+                         - {f for da, f in con_fonte if da != "ferri"})
+
+    def test_ripeti_somma_le_parti_e_cambia_col_seme(self):
+        parti = [([(MAGNA, PAN)], FRASI), ([(AL, CAN)], FRASI)]
+        with mock.patch.object(misura, "materiali",
+                               return_value=[("finto", parti)]):
+            def giri(semi):
+                return misura.ripeti("", Lessico(
+                    [("pan", "/pan/"), ("can", "/kan/"), ("magna", "/maɲa/"),
+                     ("al", "/al/")]), list("ptkmnalɲ"), semi)
+            uno = giri(range(3))
+            self.assertEqual(uno, giri(range(3)))
+            self.assertEqual(len(uno), 4)       # due scelte per due prove
+            self.assertEqual([r[3][1] for r in uno],
+                             [r[3][0] for r in giri([1])])
+
+    def test_una_su_tre_lascia_giuste_le_altre(self):
+        frase = tuple(str(i) for i in range(3000))
+        udita = tuple("x" for _ in frase)
+        (_, mista), = misura.una_su_tre([(frase, udita)], 1)
+        self.assertTrue(all(b in (a, "x") for a, b in zip(frase, mista)))
+        self.assertAlmostEqual(mista.count("x") / 3000, 1 / 3, delta=0.04)
+
+    def test_le_sbagliate_di_parole_che_mancano(self):
+        modello = Contesto(FRASI, 4, peso_da_sola=1, base=0.1)
+        fuori = tuple("dan")            # il lessico non ce l'ha
+        casi = [((MAGNA, fuori), (MAGNA, fuori)), ((MAGNA, CAN), (MAGNA, UDITA)),
+                ((MAGNA, PAN), (MAGNA, UDITA))]
+        self.assertEqual(misura.che_mancano(LESSICO, casi, modello, 0.8),
+                         (2, 1))
+
     def test_la_regola_della_scelta(self):
         prove = [(90, 10, "buona"), (95, 5, "meglio"), (300, 100, "tante"),
                  (10, 0, "poche")]

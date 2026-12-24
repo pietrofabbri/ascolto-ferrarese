@@ -28,7 +28,8 @@ from .vincolo import suoni
 # Scelti da `prove/misura_contesto.py --scegli` su locuzioni tenute da parte,
 # mai sulle frasi vere, che servono solo a misurare. Con le coppie nessuna
 # scelta arriva a nove risposte aggiunte giuste su dieci, la regola fissata
-# prima: questa e' la piu' precisa. La sola frequenza ci arriva.
+# prima: questa e' la piu' precisa. La sola frequenza ci arriva sulle
+# locuzioni, ma non in modo stabile sulle frasi vere (`--ripeti`).
 PESO_DA_SOLA = 25.0
 BASE = 1.0
 SICUREZZA = 0.95
