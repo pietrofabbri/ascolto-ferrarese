@@ -1,0 +1,45 @@
+AGGIUNTA AL MODELLO DI CONSENSO: ASCOLTO DA PARTE DI UN PROGRAMMA
+Progetto «I cinque duchi» — ascolto ferrarese
+=================================================================
+
+BOZZA: da rileggere da parte di Pietro prima di usarla con qualcuno.
+Si legge ad alta voce e si firma INSIEME a «modello-consenso.txt» del
+traduttore, che resta valido per tutto il resto.
+
+
+CHE COSA CHIEDO IN PIÙ
+----------------------
+Vorrei far ascoltare questa registrazione a un programma che trasforma la
+voce in testo, per contare quante parole ferraresi capisce e quante ne
+sbaglia.
+
+  - Il programma gira sul mio computer. La registrazione non viene mandata
+    a nessuna azienda e a nessun sito.
+  - La registrazione NON serve ad addestrare il programma, né a imitare o
+    ricostruire la sua voce.
+  - Pubblico i numeri («su cento parole ne ha capite tante»). Pubblico anche
+    le parole che ha detto, scritte, solo se sceglie la seconda casella.
+
+
+CHE COSA SCEGLIE
+----------------
+  [ ] sì, la registrazione può essere usata per questa misura
+  [ ] sì, e la trascrizione può essere pubblicata nel progetto, con il nome
+      che ho scelto nel modello principale
+  [ ] no
+
+Può cambiare idea quando vuole, senza spiegare perché: cancello la
+registrazione e quello che il programma ne ha scritto, e tolgo la
+trascrizione dalla versione corrente del progetto. Le versioni già
+pubblicate possono restare nella storia del repository e nelle copie
+fatte da altri.
+
+
+FIRME
+-----
+Chi parla       Firma  ______________________  Data  ___/___/______
+
+Chi raccoglie   Firma  ______________________  Data  ___/___/______
+
+
+Questo testo è un modello, non un contratto di un avvocato.
