@@ -284,7 +284,9 @@
   function titoloDi(id) { return document.querySelector('#' + id + ' h2').textContent; }
   function vaiA(passo) {
     if (stato.passo === 'benvenuto') segna();
-    stato.passo = passo; salva(); mostra();
+    stato.passo = passo;
+    if (passi.indexOf(passo) >= passi.indexOf('voce')) stato.ultimo = passo;
+    salva(); mostra();
   }
   function sposta(n) { vaiA(passi[Math.max(0, Math.min(passi.length - 1, passi.indexOf(stato.passo) + n))]); }
   function avanti() { sposta(1); }
@@ -497,7 +499,6 @@
     var i = frasi.map(function (f) { return f.id; }).indexOf(id), f = frasi[i];
     var parte = frasi.filter(function (x) { return x.parte === f.parte; }), k = parte.indexOf(f) + 1;
     var dato = stato.frasi[id] || {};
-    stato.ultimo = id;
     var scritto = el('textarea', { id: 'scritto', rows: 2, maxlength: 500, autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false' });
     scritto.value = dato.scritto || '';
     var vai = tasto('Va bene così, avanti', 'avanti', avanti);
