@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import collections
 
-from .vincolo import suoni
+from ascolto.vincolo import suoni
 
 # Scelti da `prove/misura_contesto.py --scegli` su locuzioni tenute da parte,
 # mai sulle frasi vere, che servono solo a misurare. Con le coppie nessuna

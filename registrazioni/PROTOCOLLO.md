@@ -4,6 +4,8 @@ Che cosa serve per la **prima misura con audio vero**: quanto fa finta un modell
 
 La stanza, il telefono, i venti minuti e la pulizia del file sono già in `audio/SESSIONE.md` del traduttore, e valgono uguali. Qui c'è solo quello che cambia.
 
+Se la persona è lontana e registra da sola, si usa la pagina: [come mandarla](COME-MANDARE-LA-PAGINA.md). Raccoglie il consenso e le frasi, non il parlato libero, che resta la parte più utile e si fa di persona.
+
 ## Prima di cominciare
 
 1. **Il consenso, con l'aggiunta.** Il modello del traduttore (`audio/modello-consenso.txt`) parla del gioco, e non dice che la voce verrà fatta ascoltare a un programma. Senza quella riga il consenso non copre questa misura. Si legge e si firma anche [`consenso-aggiunta.txt`](consenso-aggiunta.txt).

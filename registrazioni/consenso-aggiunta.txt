@@ -13,9 +13,13 @@ Vorrei far ascoltare questa registrazione a un programma che trasforma la
 voce in testo, per contare quante parole ferraresi capisce e quante ne
 sbaglia.
 
-  - Il programma gira sul mio computer. La registrazione non viene mandata
-    a nessuna azienda e a nessun sito.
-  - La registrazione NON serve ad addestrare il programma, né a imitare o
+  - Questo programma gira sul mio computer.
+  - Mi piacerebbe far ascoltare la registrazione anche a Claude,
+    un'intelligenza artificiale che mi aiuta nel lavoro. Claude gira sui
+    computer di un'azienda americana, Anthropic: la sua voce arriverebbe lì.
+    Succede solo se sceglie la terza casella. Altrimenti la registrazione
+    non va a nessuna azienda.
+  - La registrazione NON serve ad addestrare programmi, né a imitare o
     ricostruire la sua voce.
   - Pubblico i numeri («su cento parole ne ha capite tante»). Pubblico anche
     le parole che ha detto, scritte, solo se sceglie la seconda casella.
@@ -26,10 +30,12 @@ CHE COSA SCEGLIE
   [ ] sì, la registrazione può essere usata per questa misura
   [ ] sì, e la trascrizione può essere pubblicata nel progetto, con il nome
       che ho scelto nel modello principale
+  [ ] sì, e la registrazione può essere mandata anche a Claude
   [ ] no
 
 Può cambiare idea quando vuole, senza spiegare perché: cancello la
-registrazione e quello che il programma ne ha scritto, e tolgo la
+registrazione, anche da Claude, e quello che i programmi ne hanno scritto
+(l'azienda può tenerne una copia ancora per un po'), e tolgo la
 trascrizione dalla versione corrente del progetto. Le versioni già
 pubblicate possono restare nella storia del repository e nelle copie
 fatte da altri.
