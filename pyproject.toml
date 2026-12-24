@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ascolto-ferrarese"
-version = "0.4.2"
+version = "0.5.1"
 description = "Pensare un sistema che capisce il ferrarese parlato, e misurare quello che si puo' misurare"
 requires-python = ">=3.9"
 license = { text = "MIT" }
