@@ -63,7 +63,7 @@ async function finoAllaVoce(p, dove) {
   assert.strictEqual(await p.locator('#app input:checked').count(), 1, 'uso interno e gioco non stanno insieme');
   await p.locator('#app').getByText('Si può pubblicare sul sito').click();
   await vedi('usi'); await tocca(p, 'Avanti');
-  await p.locator('#app').getByText('Sì, la registrazione può').click();
+  await p.locator('#app').getByText('Sì, il programma che').click();
   await vedi('programma'); await tocca(p, 'Avanti');
   await tocca(p, 'Avanti');
   assert.match(await p.locator('#app .avviso').first().textContent(), /Tocca una risposta/);

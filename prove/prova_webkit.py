@@ -113,7 +113,7 @@ class Finestra:
         self.tocca("Avanti")
         self.tocca("Si può usare nel videogioco")
         self.tocca("Avanti")
-        self.tocca("Sì, la registrazione può")
+        self.tocca("Sì, il programma che")
         self.tocca("Avanti")
         self.tocca("No, la mia voce")
         self.tocca("Avanti")

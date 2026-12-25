@@ -27,10 +27,13 @@ sbaglia.
 
 CHE COSA SCEGLIE
 ----------------
-  [ ] sì, la registrazione può essere usata per questa misura
-  [ ] sì, e la trascrizione può essere pubblicata nel progetto, con il nome
+Può segnare più di una risposta. Ognuna vale da sola: se ne segna una, le
+altre restano un no.
+
+  [ ] sì, il programma che trasforma la voce in testo la può ascoltare
+  [ ] sì, la trascrizione può essere pubblicata nel progetto, con il nome
       che ho scelto nel modello principale
-  [ ] sì, e la registrazione può essere mandata anche a Claude
+  [ ] sì, la registrazione può essere mandata a Claude
   [ ] no
 
 

@@ -64,6 +64,8 @@ Con i messaggi vocali: salvali in una cartella con il numero della frase come no
 
 ## Che cosa è provato, e che cosa no
 
+Provato il 25/12/2026 su un Android vero: link, microfono, 12 frasi, invio e riapertura del file, tutto a posto. Da quella prova è nata una correzione: la pagina ora chiede al telefono di non togliere il rumore, perché può mangiarsi le consonanti finali.
+
 Provato il 24/12/2026 con dei simulatori, e a posto. La voce è sintetica: serve a muovere il microfono, non è ferrarese.
 
 - **Microfono:** voce normale, quasi muta, bassa, troppo forte, con un rumore forte. La pagina avvisa e propone di rifarla.
