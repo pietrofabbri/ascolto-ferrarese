@@ -69,6 +69,7 @@
   .frase { font-size: min(1.75rem, 11vw); }
   .registra, .ferma { font-size: min(1.6rem, 13vw); }
   button, .bottone { padding-left: min(1rem, 3vw); padding-right: min(1rem, 3vw); }
+  summary { min-height: 3rem; padding: .7rem 0; cursor: pointer; text-decoration: underline; }
   [hidden] { display: none !important; }
   #app { display: none; }
   .js #app { display: block; }
@@ -96,69 +97,27 @@
   </div>
   <h2>Come si fa</h2>
   <ol>
-    <li>Leggi qui sotto a che cosa serve la tua voce.</li>
-    <li>Torna su WhatsApp, nella chat di chi ti ha mandato questo foglio. Manda un messaggio vocale e di': come vuoi essere chiamata o chiamato, in che paese sei, di dove è il tuo ferrarese, che hai più di 18 anni, e quali numeri scegli in ognuna delle tre domande. Per esempio: «sono d'accordo con l'1, con il 4 e con il 9».</li>
+    <li>Leggi qui sotto a che cosa serve.</li>
+    <li>Torna su WhatsApp, nella chat di chi ti ha mandato questo foglio. Manda un messaggio vocale e di': «ho più di 18 anni, ho letto e sono d'accordo».</li>
     <li>Poi manda un messaggio vocale per ogni frase. Prima di' il numero, poi la frase come la diresti tu in ferrarese.</li>
     <li>Se una frase non la sai, passa a quella dopo. Puoi fermarti quando vuoi.</li>
   </ol>
 
-  <section id="t-perche">
-    <h2>A che cosa serve la tua voce</h2>
-    <p>Chi ti ha mandato questa pagina raccoglie registrazioni di ferrarese parlato, per un videogioco che si chiama «I cinque duchi». Il gioco serve a imparare la lingua, e a far sentire la voce vera di chi la parla.</p>
-    <p>Non devi iscriverti a niente. Nessun sito raccoglie i tuoi dati.</p>
-    <p>Le voci che vengono pubblicate stanno dentro il gioco. Chiunque può scaricarlo.</p>
-  </section>
-
-  <section id="t-usi">
-    <h2>Che cosa si può fare con la tua voce?</h2>
-    <p>Scegli tu. Puoi segnare più di una risposta.</p>
-    <ol>
-      <li data-valore="gioco">Si può usare nel videogioco, anche da altri che scaricano il gioco.</li>
-      <li data-valore="sito">Si può pubblicare sul sito del progetto, insieme al testo, dicendo da chi viene.</li>
-      <li data-valore="interno" data-solo="1">Solo uso interno del progetto: la registrazione <b>non</b> viene pubblicata.</li>
-    </ol>
-  </section>
-
-  <section id="t-programma">
-    <h2>La può ascoltare un programma?</h2>
-    <p>Vorrei anche far ascoltare la registrazione a un programma che trasforma la voce in testo. Serve a contare quante parole ferraresi capisce e quante ne sbaglia.</p>
-    <ul>
-      <li>Questo programma gira sul computer di chi raccoglie le voci.</li>
-      <li>Mi piacerebbe far ascoltare la registrazione anche a <b>Claude</b>, un'intelligenza artificiale che aiuta nel lavoro. Claude gira sui computer di un'azienda americana, Anthropic: la tua voce arriverebbe lì. Succede solo se lo scegli tu, qui sotto. Altrimenti la registrazione non va a nessuna azienda.</li>
-      <li><b>Non</b> serve ad addestrare programmi, né a imitare la tua voce. Per quello c'è una domanda a parte, dopo questa.</li>
-      <li>Si pubblicano i numeri: «su cento parole ne ha capite tante». Le parole che hai detto, scritte, si pubblicano solo se lo scegli tu, qui sotto.</li>
-    </ul>
-    <p>Puoi segnare più di una risposta. <b>Ognuna vale da sola:</b> se ne segni una, le altre restano un no.</p>
-    <ol start="4">
-      <li data-valore="misura">Sì, il programma che trasforma la voce in testo la può ascoltare.</li>
-      <li data-valore="trascrizione">Sì, quello che dico si può pubblicare scritto, con il nome che ho scelto.</li>
-      <li data-valore="claude">Sì, la registrazione può essere mandata a Claude.</li>
-      <li data-valore="no" data-solo="1">No.</li>
-    </ol>
-  </section>
-
-  <section id="t-imita">
-    <h2>Un programma può imparare la tua voce?</h2>
-    <p>Tu registri poche parole, e in ferrarese ce ne sono migliaia. Un programma può imparare come suona la tua voce e dire anche le altre.</p>
-    <ul>
-      <li>Sarebbero parole che <b>non hai detto tu</b>. Dove si sentono ci sarà sempre scritto «voce artificiale».</li>
-      <li>Serve solo per dire parole e frasi in ferrarese nel gioco e nel traduttore. Non si usa per altro, e mai per far credere che stai parlando tu.</li>
-      <li>Il programma gira sul computer di chi raccoglie le voci. La voce artificiale non si dà a nessun altro.</li>
-      <li>Quello che dice può essere sentito e scaricato da chiunque usi il gioco o il traduttore.</li>
-      <li>Puoi dire di no, e tutto il resto va bene lo stesso.</li>
-    </ul>
-    <ol start="8">
-      <li data-valore="no" data-solo="1">No, la mia voce non si imita.</li>
-      <li data-valore="si" data-solo="1">Sì, un programma può imparare la mia voce, solo per dire parole e frasi in ferrarese.</li>
-    </ol>
-  </section>
-
-  <section id="t-ripensarci">
-    <h2>Puoi sempre cambiare idea</h2>
-    <p>Puoi dire «basta» quando vuoi, anche dopo, e non devi spiegare perché. Basta dirlo a chi ti ha mandato questa pagina. Non ci sono conseguenze.</p>
-    <p>Le tue registrazioni vengono cancellate, insieme a quello che i programmi ne hanno scritto. Il gioco smette di usarle. Se un programma ha imparato la tua voce, si cancella anche la voce artificiale, con quello che ha detto.</p>
-    <p>Se le hai lasciate mandare a Claude, si cancellano anche da lì. L'azienda può però tenerne una copia ancora per un po'.</p>
-    <p>Una cosa sola non si può promettere: se qualcosa è già stato pubblicato, qualche copia può restare nella storia del progetto o da chi l'ha scaricata.</p>
+  <section id="t-accordo">
+    <h2>A che cosa serve</h2>
+    <p>Serve solo a imparare come si pronuncia il ferrarese, per un videogioco e un traduttore. <b>La tua voce non si pubblica e non si imita.</b></p>
+    <p>La ascolta chi ti ha mandato la pagina, anche con l'aiuto di Claude, un'intelligenza artificiale di un'azienda americana. Se cambi idea basta dirlo, e le registrazioni si cancellano.</p>
+    <details>
+      <summary>Voglio saperne di più</summary>
+      <ul>
+        <li>La voce resta sul tuo telefono finché non la mandi tu.</li>
+        <li>Le parole che dici si possono pubblicare scritte, senza il tuo nome.</li>
+        <li>La può ascoltare anche un programma che trasforma la voce in testo, sul computer di chi ti ha mandato la pagina.</li>
+        <li>La tua voce non serve ad addestrare programmi.</li>
+        <li>L'azienda di Claude si chiama Anthropic. Se chiedi di cancellare, può tenerne una copia ancora per un po'.</li>
+        <li>Quello che si è già imparato sulla pronuncia resta.</li>
+      </ul>
+    </details>
   </section>
 
   <h2>Le frasi</h2>
@@ -233,20 +192,14 @@
 (function () {
   'use strict';
   /* ---------- Quello che la pagina sa, letto dal foglio ---------- */
-  var FORMATO = 'registrazioni-ferrarese', VERSIONE = 1, TESTO_CONSENSO = '2026-12-25-b';
+  var FORMATO = 'registrazioni-ferrarese', VERSIONE = 1, TESTO_CONSENSO = '2026-12-25-c';
+  // Una schermata e un tasto solo (Pietro, 25/12/2026): serve la pronuncia, non la voce.
+  var SCELTE = { usi: ['interno'], programma: ['misura', 'trascrizione', 'claude'], imita: ['no'] };
   var MAX_SECONDI = 60, MAX_FILE = 6e6, MAX_TOTALE = 30e6;
   var frasi = [].map.call(document.querySelectorAll('#frasi li'), function (li) {
     return { id: li.getAttribute('data-id'), parte: li.getAttribute('data-parte'), testo: li.textContent };
   });
-  var VARIETA = [
-    ['cittadino', 'Ferrara città', 'dentro le mura'],
-    ['centrale', 'Intorno a Ferrara', 'le frazioni, Copparo, Portomaggiore, Voghiera'],
-    ['occidentale', 'Verso Bondeno', 'Bondeno, Vigarano Mainarda, Sermide'],
-    ['orientale', 'Verso il mare', 'Codigoro, Comacchio, Lagosanto, Goro'],
-    ['transpadano', 'Di là dal Po', 'Occhiobello, Stienta, Canaro, Castelmassa'],
-    ['', 'Non lo so', '']
-  ];
-  var passi = ['benvenuto', 'perche', 'usi', 'programma', 'imita', 'chi', 'dove', 'ripensarci', 'voce'];
+  var passi = ['benvenuto'];
   frasi.forEach(function (f, i) {
     if (i && f.parte !== frasi[i - 1].parte) passi.push('pausa-' + f.parte);
     passi.push(f.id);
@@ -254,8 +207,7 @@
   passi.push('fine');
 
   function nuovo() {
-    return { passo: 'benvenuto', consenso: { usi: [], programma: [], imita: [], adulto: false, accordo: '' },
-             persona: { voce: '', luogo: '', varieta: null }, frasi: {}, voce: {}, mandato: '' };
+    return { passo: 'benvenuto', consenso: { testo: '', accordo: '' }, frasi: {}, mandato: '' };
   }
   var stato = nuovo();
   var app = document.getElementById('app');
@@ -329,14 +281,14 @@
     if (!base) return Promise.resolve(undefined);
     return conBase('readonly', function (s) { return s.get('stato'); }).catch(function () { return undefined; });
   }
-  function buono(s) { return !!(s && s.consenso && s.persona && s.frasi && s.voce); }
+  function buono(s) { return !!(s && s.consenso && s.frasi); }
   // Se di una frase il telefono ha perso l'audio, la frase torna da fare: una
   // sola che manca non deve impedire di mandare tutte le altre.
   function riscontra() {
     if (!base) return Promise.resolve();
     return conBase('readonly', function (s) { return s.getAllKeys(); }).then(function (chiavi) {
-      ['voce'].concat(Object.keys(stato.frasi)).forEach(function (k) {
-        var d = k === 'voce' ? stato.voce : stato.frasi[k];
+      Object.keys(stato.frasi).forEach(function (k) {
+        var d = stato.frasi[k];
         if (d.tipo && chiavi.indexOf('audio-' + k) < 0 && !(('audio-' + k) in memoria)) senzaAudio(k);
       });
     }).catch(function () {});
@@ -344,7 +296,7 @@
   function senzaAudio(chiave) {
     var d = datoDi(chiave);
     ['tipo', 'durata', 'muta', 'avvisi', 'peso', 'quando'].forEach(function (k) { delete d[k]; });
-    if (chiave !== 'voce' && !d.scritto) delete stato.frasi[chiave];
+    if (!d.scritto) delete stato.frasi[chiave];
   }
   window.addEventListener('beforeunload', function (e) {
     if (occupato || (!salvaQui && quante() && !stato.mandato)) { e.preventDefault(); e.returnValue = ''; }
@@ -382,18 +334,15 @@
     if (Date.now() - cambiata < 350 && e.detail > 0 && app.contains(e.target)) { e.preventDefault(); e.stopPropagation(); }
   }, true);
   function avviso(testo) { return el('p', { 'class': 'avviso', role: 'alert' }, testo); }
-  function copia(id, togliTitolo) {      // i testi del consenso, dal foglio
-    var s = document.getElementById(id).cloneNode(true), h = s.querySelector('h2'), l = s.querySelector('ol');
-    s.removeAttribute('id');
-    if (togliTitolo && h) s.removeChild(h);
-    if (l) s.removeChild(l);
+  function accordo() {      // il testo del consenso, dal foglio: una copia sola
+    var s = document.getElementById('t-accordo').cloneNode(true);
+    s.removeAttribute('id'); s.removeChild(s.querySelector('h2'));
     return s;
   }
-  function titoloDi(id) { return document.querySelector('#' + id + ' h2').textContent; }
   function vaiA(passo) {
     if (stato.passo === 'benvenuto') segna();
     stato.passo = passo;
-    if (passi.indexOf(passo) >= passi.indexOf('voce')) stato.ultimo = passo;
+    if (passi.indexOf(passo) > 0) stato.ultimo = passo;
     salva(); mostra();
   }
   function sposta(n) { vaiA(passi[Math.max(0, Math.min(passi.length - 1, passi.indexOf(stato.passo) + n))]); }
@@ -401,16 +350,8 @@
   function fatta(id) { var f = stato.frasi[id]; return !!(f && (f.tipo || f.scritto)); }
   function quante() { return frasi.filter(function (f) { return fatta(f.id); }).length; }
   function conta(n) { return n === 1 ? 'una frase' : n + ' frasi'; }
-  function mancante() {      // il primo pezzo di consenso che manca, se ce n'è
-    var c = stato.consenso, q = stato.persona;
-    if (!c.usi.length) return 'usi';
-    if (!c.programma.length) return 'programma';
-    if (!c.imita || !c.imita.length) return 'imita';
-    if (!q.voce.trim()) return 'chi';
-    if (!q.luogo.trim() || q.varieta === null) return 'dove';
-    if (!c.adulto || !c.accordo) return 'ripensarci';
-    return '';
-  }
+  // Vale solo per il testo che c'è adesso: se il testo cambia, si richiede.
+  function daccordo() { return !!stato.consenso.accordo && stato.consenso.testo === TESTO_CONSENSO; }
 
   /* ---------- Le schermate ---------- */
   function mostra(messaggio) {
@@ -419,7 +360,7 @@
     var passo = stato.passo, i = passi.indexOf(passo), cose;
     if (i < 0) { passo = stato.passo = 'benvenuto'; i = 0; }
     // Senza consenso non si registra: qualunque cosa succeda, si torna lì.
-    if (i >= passi.indexOf('voce') && mancante()) { passo = stato.passo = mancante(); }
+    if (i > 0 && !daccordo()) passo = stato.passo = 'benvenuto';
     cose = (schermate[passo] || frase)(passo);
     schermo([messaggio ? avviso(messaggio) : null,
       !salvaQui && passo !== 'benvenuto' && passo !== 'fine' && quante()
@@ -429,34 +370,6 @@
   }
   function titolo(t) { return el('h1', {}, t); }
 
-  function scelte(id, chiave) {
-    var gruppo = el('div', { role: 'group', 'aria-label': titoloDi(id) });
-    [].forEach.call(document.querySelectorAll('#' + id + ' ol li'), function (li) {
-      var v = li.getAttribute('data-valore'), solo = li.hasAttribute('data-solo');
-      var casella = el('input', { type: 'checkbox', value: v, 'data-solo': solo });
-      casella.checked = stato.consenso[chiave].indexOf(v) >= 0;
-      casella.addEventListener('change', function () {
-        if (casella.checked) [].forEach.call(gruppo.querySelectorAll('input'), function (altra) {
-          // «Solo uso interno» e «No» non stanno insieme alle altre risposte.
-          if (altra !== casella && (solo || altra.hasAttribute('data-solo'))) altra.checked = false;
-        });
-        stato.consenso[chiave] = [].filter.call(gruppo.querySelectorAll('input'), function (c) { return c.checked; })
-          .map(function (c) { return c.value; });
-        stato.consenso.accordo = '';     // cambiata una scelta, si riconferma
-        salva();
-      });
-      var testo = el('span');
-      [].forEach.call(li.childNodes, function (n) { testo.appendChild(n.cloneNode(true)); });
-      gruppo.appendChild(el('label', { 'class': 'scelta' }, [casella, testo]));
-    });
-    return gruppo;
-  }
-  function campo(id, etichetta, aiuto, valore, cambia) {
-    var c = el('input', { type: 'text', id: id, autocomplete: 'off', maxlength: 80 });
-    c.value = valore;
-    c.addEventListener('input', function () { cambia(c.value); salva(); });
-    return el('div', {}, [el('label', { 'class': 'campo', 'for': id }, etichetta), aiuto && p(aiuto, 'aiuto'), c]);
-  }
   function vocali() { segna(); document.documentElement.className = ''; window.scrollTo(0, 0); }
   function rinuncia() {
     return tasto('Non voglio continuare', 'piano', function () {
@@ -477,114 +390,27 @@
 
   var schermate = {
     benvenuto: function () {
-      var gia = quante() || stato.consenso.usi.length;
+      var gia = quante(), ok = daccordo();
+      function via() {
+        if (!daccordo()) stato.consenso = { testo: TESTO_CONSENSO, accordo: new Date().toISOString() };
+        vaiA(passi.indexOf(stato.ultimo) > 0 ? stato.ultimo : passi[1]);
+      }
       return [
         titolo('Il ferrarese detto da te'),
-        p('Ti faccio vedere una frase in italiano. Tu la dici in ferrarese, come la diresti a casa.'),
-        p('Non è un esame: non ci sono risposte sbagliate. Le prime frasi sono 12 e bastano pochi minuti. Poi, se vuoi, ce ne sono altre.'),
-        p('Prima ti spiego a che cosa serve, e scegli tu.'),
-        p('La tua voce resta sul tuo telefono finché non la mandi tu.'),
+        gia ? el('p', { 'class': 'bene' }, 'Avevi già cominciato: hai fatto ' + conta(gia) + '.')
+            : p('Ti faccio vedere una frase in italiano, e tu la dici in ferrarese, come a casa. Bastano pochi minuti.'),
         dentroApp ? el('div', { 'class': 'avviso' }, [
           p('La pagina si è aperta dentro un\'altra app. Qui il microfono può non andare, e il file può non salvarsi.'),
           p('Prima di cominciare, tocca i tre puntini o il simbolo in alto e scegli «Apri nel browser», «Apri in Chrome» o «Apri in Safari».')]) : null,
         microfono || dentroApp ? null : el('div', { 'class': 'avviso' }, [
           p('Da qui la pagina non può usare il microfono. Se l\'hai aperta con un indirizzo «https», prova ad aprirla con Chrome o con Safari.'),
           p('Oppure puoi andare avanti e registrare con l\'app del telefono, o rispondere con i messaggi vocali.')]),
-        gia ? el('p', { 'class': 'bene' }, 'Avevi già cominciato' + (quante() ? ': hai fatto ' + conta(quante()) : '') + '.') : null,
-        gia ? tasto('Continua da dove eri', 'avanti', function () {
-                vaiA(mancante() || (passi.indexOf(stato.ultimo) > 0 ? stato.ultimo : 'voce'));
-              })
-            : tasto('Cominciamo', 'avanti', avanti),
-        gia ? tasto('Rileggi dall\'inizio', '', avanti) : null,
+        accordo(),
+        ok ? null : p('Toccando il tasto dici che sei d\'accordo e che hai più di 18 anni.', 'aiuto'),
+        tasto(ok ? 'Continua da dove eri' : 'Va bene, cominciamo', 'avanti', via),
         microfono && !dentroApp ? null : tasto('Preferisco i messaggi vocali', '', vocali),
         gia ? rinuncia() : null
       ];
-    },
-    perche: function () {
-      return [titolo(titoloDi('t-perche')), copia('t-perche', true), tasto('Avanti', 'avanti', avanti), rinuncia()];
-    },
-    usi: function () {
-      return [titolo(titoloDi('t-usi')), copia('t-usi', true), scelte('t-usi', 'usi'),
-        tasto('Avanti', 'avanti', function () {
-          if (stato.consenso.usi.length) avanti(); else mostra('Tocca almeno una risposta.');
-        }), rinuncia()];
-    },
-    imita: function () {
-      // Chi aveva cominciato con la pagina di prima non ha ancora questa risposta.
-      stato.consenso.imita = stato.consenso.imita || [];
-      return [titolo(titoloDi('t-imita')), copia('t-imita', true), scelte('t-imita', 'imita'),
-        tasto('Avanti', 'avanti', function () {
-          if (stato.consenso.imita.length) avanti(); else mostra('Tocca una risposta.');
-        }), rinuncia()];
-    },
-    programma: function () {
-      return [titolo(titoloDi('t-programma')), copia('t-programma', true), scelte('t-programma', 'programma'),
-        tasto('Avanti', 'avanti', function () {
-          if (stato.consenso.programma.length) avanti(); else mostra('Tocca almeno una risposta.');
-        }), rinuncia()];
-    },
-    chi: function () {
-      return [titolo('Che nome scriviamo?'),
-        p('È il nome che comparirà accanto alla tua voce. Non serve quello vero: va bene un soprannome, oppure «una voce di Bondeno».'),
-        campo('nome', 'Il nome da scrivere', '', stato.persona.voce, function (v) { stato.persona.voce = v; }),
-        tasto('Avanti', 'avanti', function () {
-          if (stato.persona.voce.trim()) avanti(); else mostra('Scrivi un nome, anche inventato.');
-        })];
-    },
-    dove: function () {
-      var gruppo = el('div', { role: 'radiogroup', 'aria-label': 'Di dove è il tuo ferrarese?' });
-      VARIETA.forEach(function (v) {
-        var r = el('input', { type: 'radio', name: 'varieta', value: v[0] });
-        r.checked = stato.persona.varieta === v[0];
-        r.addEventListener('change', function () { stato.persona.varieta = v[0]; salva(); });
-        gruppo.appendChild(el('label', { 'class': 'scelta' }, [r, el('span', {}, [el('b', {}, v[1]), v[2] ? ': ' + v[2] : ''])]));
-      });
-      return [titolo('Dove'),
-        campo('luogo', 'In che paese o città sei adesso?', 'Basta il nome del paese, non l\'indirizzo.',
-              stato.persona.luogo, function (v) { stato.persona.luogo = v; }),
-        el('p', {}, el('b', {}, 'Di dove è il tuo ferrarese?')), gruppo,
-        tasto('Avanti', 'avanti', function () {
-          if (!stato.persona.luogo.trim()) mostra('Scrivi il paese dove sei adesso.');
-          else if (stato.persona.varieta === null) mostra('Tocca di dove è il tuo ferrarese. Va bene anche «Non lo so».');
-          else avanti();
-        })];
-    },
-    ripensarci: function () {
-      var adulto = el('input', { type: 'checkbox', id: 'adulto' }), accordo = el('input', { type: 'checkbox', id: 'accordo' });
-      adulto.checked = stato.consenso.adulto;
-      accordo.checked = !!stato.consenso.accordo;
-      adulto.addEventListener('change', function () { stato.consenso.adulto = adulto.checked; salva(); });
-      accordo.addEventListener('change', function () {
-        stato.consenso.accordo = accordo.checked ? new Date().toISOString() : ''; salva();
-      });
-      var riassunto = el('ul');
-      ['usi', 'programma', 'imita'].forEach(function (k) {
-        [].forEach.call(document.querySelectorAll('#t-' + k + ' ol li'), function (li) {
-          if (stato.consenso[k].indexOf(li.getAttribute('data-valore')) >= 0)
-            riassunto.appendChild(el('li', {}, (k === 'programma' && li.getAttribute('data-valore') === 'no')
-              ? 'Nessun programma la può ascoltare.' : li.textContent));
-        });
-      });
-      return [titolo(titoloDi('t-ripensarci')), copia('t-ripensarci', true),
-        el('p', {}, el('b', {}, 'Hai scelto così:')), riassunto,
-        el('label', { 'class': 'scelta' }, [adulto, el('span', {}, 'Ho più di 18 anni.')]),
-        el('label', { 'class': 'scelta' }, [accordo, el('span', {}, 'Ho letto, e sono d\'accordo con quello che ho scelto.')]),
-        tasto('Avanti', 'avanti', function () {
-          if (!stato.consenso.adulto) mostra('Per ora si raccolgono solo voci di persone adulte. Se hai più di 18 anni, tocca la prima casella.');
-          else if (!stato.consenso.accordo) mostra('Se sei d\'accordo, tocca anche la seconda casella.');
-          else avanti();
-        }), rinuncia()];
-    },
-    voce: function () {
-      if (stato.voce.tipo) return [titolo('La prova è fatta'),
-        p('Riascolta. Se ti senti bene, vai avanti.')].concat(registratore('voce', stato.voce, 'Avanti, alle frasi'));
-      return [titolo('Una prova, prima di cominciare'),
-        p('Mettiti in un posto tranquillo, senza televisione. Tieni il telefono a mezzo metro dalla bocca.'),
-        microfono && !usaApp ? p('Se il telefono chiede di usare il microfono, tocca «Consenti».') : null,
-        p('Premi il tasto rosso e di\' queste parole:'),
-        el('p', { 'class': 'frase' }, 'Ho capito, e sono d\'accordo.')]
-        .concat(registratore('voce', stato.voce, ''))
-        .concat(tasto('Non ci riesco, vai avanti', 'piano', avanti));
     },
     'pausa-P': function () { return pausa('Le prime sono finite!', 'Oppure ci sono 12 parole. Prima dici la parola da sola, poi una frase corta con quella parola: così si sente come cambia.', 'Continuo con le parole'); },
     'pausa-B': function () { return pausa('Anche le parole sono finite!', 'Oppure ci sono altre 25 frasi: sono modi di dire. Ti chiedo se li conosci e come si dicono da te. Non serve finirli.', 'Continuo con i modi di dire'); },
@@ -644,7 +470,8 @@
       p({ A: 'Frase ', P: 'Parola ', B: 'Modo di dire ' }[f.parte] + k + ' di ' + n + (f.parte === 'P' ? (dentro ? ', in una frase' : ', da sola') : ''), 'dove'),
       el('div', { 'class': 'barra', 'aria-hidden': 'true' }, barra((parte.indexOf(f) + 1) / parte.length)),
       titolo(modo ? 'Lo conosci? Come si dice da te?' : f.parte === 'A' ? 'Come la diresti in ferrarese?' : dentro ? 'E dentro una frase?' : 'Come si dice questa parola?'),
-      el('p', { 'class': 'frase' }, f.testo)]
+      el('p', { 'class': 'frase' }, f.testo),
+      i === 0 && !dato.tipo ? p('Mettiti in un posto tranquillo, con il telefono a mezzo metro dalla bocca.' + (microfono && !usaApp ? ' Se chiede il microfono, tocca «Consenti».' : ''), 'aiuto') : null]
       .concat(registratore(id, dato, 'Va bene, avanti'))
       .concat([
         fatta(id) ? null : tasto(modo ? 'Non lo conosco, salta' : 'Salta questa', '', function () {
@@ -693,7 +520,7 @@
     if (alto < 0.06) return 'bassa';
     return '';
   }
-  function datoDi(chiave) { return chiave === 'voce' ? stato.voce : (stato.frasi[chiave] = stato.frasi[chiave] || {}); }
+  function datoDi(chiave) { return (stato.frasi[chiave] = stato.frasi[chiave] || {}); }
   function rifai(chiave) {
     senzaAudio(chiave);
     stato.mandato = '';
@@ -716,12 +543,12 @@
     return el('label', { 'class': 'bottone' + (subito ? ' registra' : '') }, [testo, i]);
   }
   function peso() {
-    var t = stato.voce.peso || 0, k;
+    var t = 0, k;
     for (k in stato.frasi) t += stato.frasi[k].peso || 0;
     return t;
   }
   function tieni(chiave, blob, tipo, durata, avvisi) {
-    var prima = (chiave === 'voce' ? stato.voce : stato.frasi[chiave] || {}).peso || 0;
+    var prima = (stato.frasi[chiave] || {}).peso || 0;
     if (peso() - prima + blob.size > MAX_TOTALE)
       return mostra('Per un file solo basta così. Manda quello che hai fatto.');
     var r = new FileReader();
@@ -830,12 +657,12 @@
     ]);
   }
   function schermoRegistra(chiave, r, flusso) {
-    var testo = chiave === 'voce' ? 'Ho capito, e sono d\'accordo.' : frasi.filter(function (f) { return f.id === chiave; })[0].testo;
+    var testo = frasi.filter(function (f) { return f.id === chiave; })[0].testo;
     var tempo = p('0 secondi', 'dove'), ago = el('i');
     schermo([titolo('Parla adesso'), el('p', { 'class': 'frase' }, testo),
      el('div', { 'class': 'livello', 'aria-hidden': 'true' }, ago),
      tasto(segno('■', 'Ho finito'), 'ferma', function () { r.ferma(); }), tempo,
-     chiave === 'voce' ? null : p('Se vuoi, dilla due volte.', 'aiuto')
+     p('Se vuoi, dilla due volte.', 'aiuto')
     ]);
     var analisi, dati;
     try {
@@ -933,24 +760,22 @@
     });
   }
   function prepara() {
-    var c = stato.consenso, q = stato.persona, tutto = {
+    var c = stato.consenso, tutto = {
       formato: FORMATO, versione: VERSIONE, creato: new Date().toISOString(),
-      consenso: { testo: TESTO_CONSENSO, usi: c.usi, programma: c.programma, imita: c.imita, adulto: c.adulto, accordo: c.accordo },
-      persona: { voce: q.voce.trim(), luogo: q.luogo.trim(), varieta: q.varieta || '' }, frasi: []
+      consenso: { testo: c.testo, come: 'tasto', usi: SCELTE.usi, programma: SCELTE.programma, imita: SCELTE.imita, adulto: true, accordo: c.accordo, voce: null },
+      // Nome, paese e varietà li mette chi riapre il file: conosce chi parla.
+      persona: { voce: '', luogo: '', varieta: '' }, frasi: []
     };
     persi = 0;
-    return conAudio('voce', stato.voce, {}).then(function (v) {
-      tutto.consenso.voce = v.audio || null;
-      // Una alla volta: i telefoni vecchi hanno poca memoria.
-      return frasi.reduce(function (catena, f) {
-        return catena.then(function () {
-          var d = stato.frasi[f.id];
-          if (!d) return;
-          return conAudio(f.id, d, { id: f.id, scritto: d.scritto || '', saltata: !!d.saltata })
-            .then(function (r) { if (r.audio || r.scritto || r.saltata) tutto.frasi.push(r); });
-        });
-      }, Promise.resolve());
-    }).then(function () {
+    // Una alla volta: i telefoni vecchi hanno poca memoria.
+    return frasi.reduce(function (catena, f) {
+      return catena.then(function () {
+        var d = stato.frasi[f.id];
+        if (!d) return;
+        return conAudio(f.id, d, { id: f.id, scritto: d.scritto || '', saltata: !!d.saltata })
+          .then(function (r) { if (r.audio || r.scritto || r.saltata) tutto.frasi.push(r); });
+      });
+    }, Promise.resolve()).then(function () {
       if (persi) salva();
       // .txt perché Chrome non lascia condividere .json né .zip.
       var nome = 'registrazioni-ferrarese-' + tutto.creato.slice(0, 16).replace(/[T:]/g, '-') + '.txt';

@@ -12,7 +12,9 @@
 | **2. File** | `pagina.html` come documento | se il microfono manca, la pagina fa registrare con l'app del telefono; se non può ricordare, avvisa di non chiuderla |
 | **3. Messaggi vocali** | il file, o niente | se la pagina non gira, il file mostra lo stesso le frasi numerate e spiega come rispondere con i vocali |
 
-**L'indirizzo oggi non esiste: la pagina non è pubblicata, e lo decide Pietro.** Il modo più semplice è unire questo branch e attivare GitHub Pages sulla repo (Settings, Pages, branch `main`, cartella `/`). L'indirizzo diventa `https://pietrofabbri.github.io/ascolto-ferrarese/registrazioni/pagina.html`. Chiunque lo conosca può aprire la pagina, ma nessuno può vedere le registrazioni di un altro: restano sul telefono di chi le fa. GitHub, come ogni sito, vede che qualcuno ha aperto la pagina.
+**L'indirizzo è `https://pietrofabbri.github.io/ascolto-ferrarese/registrazioni/pagina.html`.** Chiunque lo conosca può aprire la pagina, ma nessuno può vedere le registrazioni di un altro: restano sul telefono di chi le fa. GitHub, come ogni sito, vede che qualcuno ha aperto la pagina.
+
+**Una schermata sola, poi le frasi** (deciso da Pietro il 25/12/2026). La persona legge a che cosa serve, tocca «Va bene, cominciamo» e registra. Non sceglie e non scrive niente: nome, paese e varietà li mette chi riapre il file.
 
 ## Prima di mandarla
 
@@ -32,7 +34,7 @@ Il resto è già provato con dei simulatori (vedi in fondo). Con un telefono ver
 
 Se il file torna solo dopo qualche giorno non è un problema, ma meglio non aspettare più di una settimana: Safari può cancellare i dati di una pagina che non si usa da sette giorni.
 
-**Se la pagina non funziona**, si passa ai vocali: «Lascia stare la pagina. Ti scrivo una frase alla volta e tu mi rispondi con un vocale». Il primo vocale è il consenso: si leggono le scelte e la persona dice quali vuole.
+**Se la pagina non funziona**, si passa ai vocali: «Lascia stare la pagina. Ti scrivo una frase alla volta e tu mi rispondi con un vocale». Il primo vocale è il consenso: si legge il testo della prima schermata e la persona dice che ha più di 18 anni e che è d'accordo.
 
 ## Quando torna il file
 
@@ -40,14 +42,14 @@ Se il file torna solo dopo qualche giorno non è un problema, ma meglio non aspe
 2. Aprilo dalla cartella di questa repo:
 
    ```bash
-   python3 registrazioni/apri_registrazioni.py ~/Downloads/registrazioni-ferrarese-….txt
+   python3 registrazioni/apri_registrazioni.py ~/Downloads/registrazioni-ferrarese-….txt --luogo Villanova --varieta centrale
    ```
 
    Serve `ffmpeg` per avere gli mp3; senza, restano i formati del telefono.
    Se la persona l'ha mandato più volte, dai al programma tutti i file insieme: vale il più recente, che contiene anche le frasi di prima, e ti dice che cosa è cambiato. Se un audio è arrivato rotto, il programma si ferma e dice quale: fai rimandare il file, oppure apri gli altri con `--lascia-i-rovinati`.
 3. Guarda la cartella nuova in `~/registrazioni-ferrarese/`. `LEGGIMI.txt` dice che cosa ha scelto la persona e che cosa manca, con gli audio da riascoltare per primi (quasi muti, troppo forti, interrotti); `audio/` ha un file per frase; `audio.jsonl` ha le righe nel formato del traduttore.
-4. Riascolta `grezzi/consenso`: ci dev'essere la voce che dice di sì.
-5. Due persone trascrivono, come nel [protocollo](PROTOCOLLO.md). Solo dopo, e solo se la persona l'ha scelto, le righe vanno in `dati/audio.jsonl` del traduttore. Se ci sono già brani, `--primo 14` fa partire i numeri da A0014.
+4. La varietà conta: è di dove è il ferrarese di chi parla (`cittadino`, `centrale`, `occidentale`, `orientale`, `transpadano`). Se non la sai, chiedila. `--voce` serve solo se vuoi un nome diverso da «una voce ferrarese».
+5. Due persone trascrivono, come nel [protocollo](PROTOCOLLO.md). Solo dopo le righe vanno in `dati/audio.jsonl` del traduttore. Se ci sono già brani, `--primo 14` fa partire i numeri da A0014.
 
 Con i messaggi vocali: salvali in una cartella con il numero della frase come nome (`0.opus` è il consenso, `1.opus` la prima frase) e usa `--vocali`. Le opzioni sono in `python3 registrazioni/apri_registrazioni.py --help`.
 
@@ -55,12 +57,13 @@ Con i messaggi vocali: salvali in una cartella con il numero della frase come no
 
 ## Che cosa promette il consenso, e che cosa comporta
 
-- **La voce va a Claude solo se la persona l'ha scelto** (deciso da Pietro il 24/12/2026). `LEGGIMI.txt` lo dice: se c'è la riga «NON si mandano a Claude», gli audio restano sul tuo computer. Vale anche per gli altri servizi: la scelta riguarda Claude e nessun altro.
+- **Serve la pronuncia, non la voce.** La registrazione resta a uso interno: non si pubblica, e non si fa una voce artificiale. Se un giorno servisse una delle due cose, bisogna richiederlo alla persona.
+- **La ascolti tu, un programma di trascrizione sul tuo computer, e Claude.** Nessun altro servizio.
+- **Le trascrizioni si possono pubblicare**, senza il nome.
+- I file fatti con le pagine di prima hanno scelte diverse: `LEGGIMI.txt` dice quali, e valgono quelle.
 - **Prima di mandare un audio a Claude** spegni nelle impostazioni della privacy del tuo account l'uso delle conversazioni per migliorare i modelli: il consenso promette che la voce non serve ad addestrare programmi. Manda il file nella chat, mai in una repository. Se la persona ci ripensa, cancella anche quella conversazione.
-- **La voce artificiale è una domanda a parte** (deciso da Pietro il 25/12/2026): «Un programma può imparare la tua voce?», sì o no. Se è no, o se il file viene da una versione vecchia della pagina, `LEGGIMI.txt` dice che non si fa. Se è sì, vale solo per dire parole e frasi in ferrarese nel gioco e nel traduttore, con un programma che gira sul tuo computer, sempre con scritto «voce artificiale». Se la persona ci ripensa si cancella anche il modello, con tutto quello che ha detto.
 - Nessun brano nasce pubblicabile: il programma scrive sempre `pubblicabile: false`.
-- Il consenso della pagina vale come **verbale**. Se serve quello scritto, si fanno firmare i due fogli (`audio/modello-consenso.txt` del traduttore e [l'aggiunta](consenso-aggiunta.txt)) e si usa `--consenso-scritto`.
-- Chi ha scelto «No» per il programma non entra in `misura_ascolto.py`: la scelta è nella nota di ogni riga.
+- Il consenso della pagina è il tasto toccato: nel manifesto si chiama `dalla pagina`. Se serve quello scritto, si fanno firmare i due fogli (`audio/modello-consenso.txt` del traduttore e [l'aggiunta](consenso-aggiunta.txt)) e si usa `--consenso-scritto`.
 
 ## Che cosa è provato, e che cosa no
 

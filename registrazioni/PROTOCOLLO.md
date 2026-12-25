@@ -4,7 +4,7 @@ Che cosa serve per la **prima misura con audio vero**: quanto fa finta un modell
 
 La stanza, il telefono, i venti minuti e la pulizia del file sono già in `audio/SESSIONE.md` del traduttore, e valgono uguali. Qui c'è solo quello che cambia.
 
-Se la persona è lontana e registra da sola, si usa la pagina: [come mandarla](COME-MANDARE-LA-PAGINA.md). Raccoglie il consenso e le frasi, non il parlato libero, che resta la parte più utile e si fa di persona.
+Se la persona è lontana e registra da sola, si usa la pagina: [come mandarla](COME-MANDARE-LA-PAGINA.md). Il suo consenso è più stretto di quello qui sotto: solo uso interno, niente voce artificiale. Raccoglie le frasi, non il parlato libero, che resta la parte più utile e si fa di persona.
 
 ## Prima di cominciare
 

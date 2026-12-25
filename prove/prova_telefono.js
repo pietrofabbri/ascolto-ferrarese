@@ -58,9 +58,9 @@ async function lancia(suono, opzioni) {
   return browser[chiave];
 }
 // Il consenso gia' dato: la strada per arrivarci la prova `prova_pagina.js`.
-const PRONTO = { passo: 'benvenuto', ultimo: 'F0001', salvato: 1, mandato: '', frasi: {}, voce: {},
-  consenso: { usi: ['gioco'], programma: ['misura'], imita: ['no'], adulto: true, accordo: '2026-12-24T09:00:00.000Z' },
-  persona: { voce: 'prova', luogo: 'Bondeno', varieta: 'occidentale' } };
+const TESTO = /TESTO_CONSENSO = '([^']+)'/.exec(fs.readFileSync(path.join(__dirname, '..', 'registrazioni', 'pagina.html'), 'utf8'))[1];
+const PRONTO = { passo: 'benvenuto', ultimo: 'F0001', salvato: 1, mandato: '', frasi: {},
+  consenso: { testo: TESTO, accordo: '2026-12-25T09:00:00.000Z' } };
 async function apri(suono, o) {
   o = o || {};
   const b = await lancia(suono || 'voce', o.lancio);
@@ -177,12 +177,10 @@ Object.assign(prove, {
   },
   'iPhone: 61 registrazioni in mp4, ognuna torna al suo posto': async () => {
     const brani = [];
-    for (let i = 0; i < 63; i++) {
+    for (let i = 0; i < 62; i++) {
       ff('-f', 'lavfi', '-i', `sine=f=${300 + i * 25}:d=1.2`, '-c:a', 'aac', '-b:a', '64k', f(`i${i}.m4a`)); brani.push(fs.readFileSync(f(`i${i}.m4a`)).toString('base64')); }
     let k = 0;
     const p = await apri('voce', { telefono: IPHONE, prima: comeSafari, con: (c) => c.exposeFunction('brano', () => brani[k++]) });
-    await tocca(p, 'Torna indietro');                             // la prova della voce: brano 0
-    await registra(p, 500); await tocca(p, 'Avanti, alle frasi');
     for (let i = 0; i < 61; i++) {
       await registra(p, 420);
       if (i === 4) { await registra(p, 420, 'Rifalla'); }          // la quinta rifatta: tutte le note dopo salgono di una
@@ -193,10 +191,9 @@ Object.assign(prove, {
     assert.deepStrictEqual(r.righe.map(chi), IDS);
     r.righe.forEach((x, i) => {
       assert.ok(x.file.endsWith('.mp3'), x.file);
-      const attesa = 300 + 25 * (i + 1 + (i >= 4 ? 1 : 0)), vera = nota(path.join(f('iphone'), 'audio', x.file));
+      const attesa = 300 + 25 * (i + (i >= 4 ? 1 : 0)), vera = nota(path.join(f('iphone'), 'audio', x.file));
       assert.ok(Math.abs(attesa - vera) < 9, `${x.riferimento}: ${vera} invece di ${attesa}`);
     });
-    assert.ok(fs.readFileSync(path.join(f('iphone'), 'grezzi', 'consenso.m4a')).equals(Buffer.from(brani[0], 'base64')));
     return p;
   },
   'Android: 61 registrazioni vere in webm, byte per byte, e il peso': async () => {
@@ -342,7 +339,7 @@ Object.assign(prove, {
     const p = await apri('voce', { vuota: 1, indirizzo: u.replace('localhost', 'pagina.test') });
     assert.match(await avvisi(p), /non può usare il microfono/); await scatta(p, 'http');
     await tocca(p, 'Preferisco i messaggi vocali'); assert.strictEqual(await p.locator('#frasi li:visible').count(), 61);
-    await p.goBack(); await p.getByRole('button', { name: 'Cominciamo' }).waitFor();
+    await p.goBack(); await p.getByRole('button', { name: 'Va bene, cominciamo' }).waitFor();
     return p;
   },
   'allegato di Android (content://), origine chiusa davvero': async () => {
@@ -350,13 +347,11 @@ Object.assign(prove, {
     await q.locator('#app h1').waitFor();
     assert.strictEqual(await q.evaluate(() => { try { indexedDB.open('x'); return 'aperto'; } catch (e) { return e.name; } }), 'SecurityError');
     const t = async (x) => { await pausa(370); await q.getByRole('button', { name: x }).click(); await pausa(370); };
-    await t('Cominciamo'); await t('Avanti'); await q.locator('#app').getByText('Solo uso interno').click(); await t('Avanti');
-    await q.locator('#app').getByText('No.', { exact: true }).click(); await t('Avanti'); await q.locator('#app').getByText('No, la mia voce').click(); await t('Avanti'); await q.fill('#nome', 'x'); await t('Avanti');
-    await q.fill('#luogo', 'Goro'); await q.locator('#app').getByText('Verso il mare').click(); await t('Avanti'); await pausa(400); await q.check('#adulto'); await q.check('#accordo'); await t('Avanti');
+    await t('Va bene, cominciamo');
     await t('Registra'); await q.getByText(/Il microfono è chiuso|Non riesco a usare/).waitFor();
     if (await q.getByRole('button', { name: 'Registro con l\'app' }).count()) await t('Registro con l\'app');
     await q.locator('input[type=file]').first().setInputFiles({ name: 'v.wav', mimeType: 'audio/wav', buffer: fs.readFileSync(f('voce.wav')) });
-    await t('Avanti, alle frasi');
+    await t('Va bene, avanti');
     await q.locator('input[type=file]').first().setInputFiles({ name: 'v.wav', mimeType: 'audio/wav', buffer: fs.readFileSync(f('voce.wav')) });
     await q.getByText('Non chiudere questa pagina').waitFor(); await t('Per oggi basta'); await q.getByRole('button', { name: 'Salva il file' }).waitFor();
     return p;
@@ -405,15 +400,12 @@ Object.assign(prove, {
         }
         await scatta(p, '320' + (doppi ? 'x2' : '') + '-' + nome);
       };
-      await guarda('benvenuto'); await tocca(p, 'Cominciamo'); await guarda('perche'); await tocca(p, 'Avanti'); await tocca(p, 'Avanti'); await guarda('usi-avviso');
-      await pausa(400); await p.locator('#app').getByText('Si può usare nel').click(); await tocca(p, 'Avanti'); await guarda('programma'); await pausa(300); await p.locator('#app').getByText('Sì, il programma che').click(); await tocca(p, 'Avanti'); await guarda('imita'); await pausa(300); await p.locator('#app').getByText('No, la mia voce').click(); await tocca(p, 'Avanti');
-      await guarda('chi'); await p.fill('#nome', 'una voce'); await tocca(p, 'Avanti'); await guarda('dove'); await p.fill('#luogo', 'Goro'); await pausa(400); await p.getByText('Verso il mare').click(); await tocca(p, 'Avanti');
-      await guarda('ripensarci'); await pausa(300); await p.check('#adulto'); await p.check('#accordo'); await tocca(p, 'Avanti'); await guarda('voce');
+      await pausa(380); await p.locator('#app summary').click(); await p.locator('#app h1').focus(); await guarda('benvenuto'); await tocca(p, 'Va bene, cominciamo'); await guarda('frase');
       await tocca(p, 'Registra'); await p.getByText('Il microfono è chiuso').waitFor(); await guarda('negato');
       await concedi(p);
       await tocca(p, 'Riprova'); await p.getByText('Parla adesso').waitFor(); await guarda('parla'); await pausa(1200); await tocca(p, 'Ho finito'); await p.getByRole('button', { name: 'Riascolta' }).waitFor(); await guarda('fatta');
-      await tocca(p, 'Avanti, alle frasi'); await guarda('frase');
-      for (let i = 0; i < 12; i++) await tocca(p, 'Salta questa'); await guarda('pausa'); await tocca(p, 'Continuo'); await guarda('parola'); for (let i = 0; i < 24; i++) await tocca(p, 'Salta questa'); await tocca(p, 'Continuo con i modi'); await guarda('modo'); await registra(p); await tocca(p, 'Per oggi basta');
+      await tocca(p, 'Va bene, avanti');
+      for (let i = 0; i < 11; i++) await tocca(p, 'Salta questa'); await guarda('pausa'); await tocca(p, 'Continuo'); await guarda('parola'); for (let i = 0; i < 24; i++) await tocca(p, 'Salta questa'); await tocca(p, 'Continuo con i modi'); await guarda('modo'); await registra(p); await tocca(p, 'Per oggi basta');
       await p.getByRole('button', { name: 'Salva il file' }).waitFor(); 
       await p.evaluate(() => { const t = document.querySelector('#app h1'); document.querySelectorAll('#frasi li').forEach((l) => { const q = document.createElement('p'); q.className = 'frase'; q.textContent = l.textContent; t.after(q); }); });
       await guarda('tutte-le-frasi'); await p.evaluate(() => document.querySelectorAll('#app .frase').forEach((q) => q.remove()));
