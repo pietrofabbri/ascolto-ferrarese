@@ -128,10 +128,11 @@
       <li><b>Non</b> serve ad addestrare programmi, né a imitare la tua voce. Per quello c'è una domanda a parte, dopo questa.</li>
       <li>Si pubblicano i numeri: «su cento parole ne ha capite tante». Le parole che hai detto, scritte, si pubblicano solo se lo scegli tu, qui sotto.</li>
     </ul>
+    <p>Puoi segnare più di una risposta. <b>Ognuna vale da sola:</b> se ne segni una, le altre restano un no.</p>
     <ol start="4">
-      <li data-valore="misura">Sì, la registrazione può essere usata per questa misura.</li>
-      <li data-valore="trascrizione">Sì, e quello che dico si può pubblicare scritto, con il nome che ho scelto.</li>
-      <li data-valore="claude">Sì, e la registrazione può essere mandata anche a Claude.</li>
+      <li data-valore="misura">Sì, il programma che trasforma la voce in testo la può ascoltare.</li>
+      <li data-valore="trascrizione">Sì, quello che dico si può pubblicare scritto, con il nome che ho scelto.</li>
+      <li data-valore="claude">Sì, la registrazione può essere mandata a Claude.</li>
       <li data-valore="no" data-solo="1">No.</li>
     </ol>
   </section>
@@ -232,7 +233,7 @@
 (function () {
   'use strict';
   /* ---------- Quello che la pagina sa, letto dal foglio ---------- */
-  var FORMATO = 'registrazioni-ferrarese', VERSIONE = 1, TESTO_CONSENSO = '2026-12-25';
+  var FORMATO = 'registrazioni-ferrarese', VERSIONE = 1, TESTO_CONSENSO = '2026-12-25-b';
   var MAX_SECONDI = 60, MAX_FILE = 6e6, MAX_TOTALE = 30e6;
   var frasi = [].map.call(document.querySelectorAll('#frasi li'), function (li) {
     return { id: li.getAttribute('data-id'), parte: li.getAttribute('data-parte'), testo: li.textContent };
@@ -757,7 +758,10 @@
     schermo([titolo('Un momento…'),
       p('Se il telefono chiede di usare il microfono, tocca «Consenti».'), fermo,
       tasto(segno('‹', 'Torna indietro'), 'piano', function () { occupato = null; mostra(); })]);
-    navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1 } }).then(function (flusso) {
+    navigator.mediaDevices.getUserMedia({ audio: {
+      // La pulizia del rumore del telefono puo' mangiarsi le consonanti in fondo
+      // alla parola: si spegne. Il volume automatico resta, per le voci basse.
+      channelCount: 1, noiseSuppression: false, echoCancellation: false, autoGainControl: true } }).then(function (flusso) {
       if (qui !== giro) { spegni(flusso); return; }
       r.flusso = flusso;
       var pezzi = [], tipo = formato(), opzioni = { audioBitsPerSecond: 64000 };

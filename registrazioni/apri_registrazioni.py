@@ -423,7 +423,7 @@ def racconto(r: dict, righe: list, rotti: list, consenso: str,
     elif "interno" in r["usi"]:
         t.append("- La voce artificiale resta interna: chi parla ha scelto solo "
                  "l'uso interno.")
-    if "no" in r["programma"]:
+    if "misura" not in r["programma"]:
         t.append("- ATTENZIONE: questi brani NON vanno in misura_ascolto.py.")
     return "\n".join(t) + "\n"
 

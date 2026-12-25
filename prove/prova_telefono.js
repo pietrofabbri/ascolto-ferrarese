@@ -406,7 +406,7 @@ Object.assign(prove, {
         await scatta(p, '320' + (doppi ? 'x2' : '') + '-' + nome);
       };
       await guarda('benvenuto'); await tocca(p, 'Cominciamo'); await guarda('perche'); await tocca(p, 'Avanti'); await tocca(p, 'Avanti'); await guarda('usi-avviso');
-      await pausa(400); await p.locator('#app').getByText('Si può usare nel').click(); await tocca(p, 'Avanti'); await guarda('programma'); await pausa(300); await p.locator('#app').getByText('Sì, la registrazione').click(); await tocca(p, 'Avanti'); await guarda('imita'); await pausa(300); await p.locator('#app').getByText('No, la mia voce').click(); await tocca(p, 'Avanti');
+      await pausa(400); await p.locator('#app').getByText('Si può usare nel').click(); await tocca(p, 'Avanti'); await guarda('programma'); await pausa(300); await p.locator('#app').getByText('Sì, il programma che').click(); await tocca(p, 'Avanti'); await guarda('imita'); await pausa(300); await p.locator('#app').getByText('No, la mia voce').click(); await tocca(p, 'Avanti');
       await guarda('chi'); await p.fill('#nome', 'una voce'); await tocca(p, 'Avanti'); await guarda('dove'); await p.fill('#luogo', 'Goro'); await pausa(400); await p.getByText('Verso il mare').click(); await tocca(p, 'Avanti');
       await guarda('ripensarci'); await pausa(300); await p.check('#adulto'); await p.check('#accordo'); await tocca(p, 'Avanti'); await guarda('voce');
       await tocca(p, 'Registra'); await p.getByText('Il microfono è chiuso').waitFor(); await guarda('negato');

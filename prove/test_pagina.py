@@ -120,7 +120,7 @@ class LaPagina(unittest.TestCase):
         testo = "".join(re.findall(
             r'<section id="t-\w+">.*?</section>', PAGINA, re.S))
         self.assertEqual(hashlib.sha256(testo.encode()).hexdigest(),
-                         "44b11b80e808df1bb99fb8bf8879abf64e76441df4b43cda4ea5c347d49ef18e")
+                         "d0b896de15d21339bd900f48c611ac48a6e7703256eea0bfaf3ccf52b5c89091")
 
     def test_le_varieta_sono_le_cinque(self):
         elenco = PAGINA[PAGINA.index("var VARIETA"):PAGINA.index("var passi")]
@@ -240,6 +240,17 @@ class IlProgramma(unittest.TestCase):
         with io.open(percorso, "w", encoding="utf-8") as f:
             f.write(json.dumps(d))
         return apri.leggi_file(percorso)
+
+    def test_senza_la_misura_il_foglio_lo_dice(self):
+        # Successo davvero alla prima prova: scelto Claude, e non la misura.
+        for scelte, vietato in ((["claude"], True), (["trascrizione"], True),
+                                (["no"], True), (["misura"], False),
+                                (["misura", "claude"], False)):
+            with self.subTest(scelte):
+                d = arrivato()
+                d["consenso"]["programma"] = scelte
+                r = apri.racconto(self.letto(d), [], [], "verbale")
+                self.assertEqual("NON vanno in misura_ascolto.py" in r, vietato)
 
     def test_la_parola_si_cerca_e_la_sua_frase_no(self):
         d = arrivato()
