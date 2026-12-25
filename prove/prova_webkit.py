@@ -115,6 +115,8 @@ class Finestra:
         self.tocca("Avanti")
         self.tocca("Sì, la registrazione può")
         self.tocca("Avanti")
+        self.tocca("No, la mia voce")
+        self.tocca("Avanti")
         self.scrivi("#nome", "prova")
         self.tocca("Avanti")
         self.scrivi("#luogo", "Goro")

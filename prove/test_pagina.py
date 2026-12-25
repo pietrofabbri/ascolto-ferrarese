@@ -82,12 +82,13 @@ class LaPagina(unittest.TestCase):
         with io.open(os.path.join(RADICE, "registrazioni/SCHEDA-FRASI.md"),
                      encoding="utf-8") as f:
             a, b = f.read().split("## Parte B")
+        a, p = a.split("## Parte P")
         attese = [(i, parte, CORRETTE.get(i, t[0].upper() + t[1:]))
-                  for parte, pezzo in (("A", a), ("B", b))
-                  for i, t in re.findall(r"^\| (F\d{4}) \| (.+?) \|", pezzo,
+                  for parte, pezzo in (("A", a), ("P", p), ("B", b))
+                  for i, t in re.findall(r"^\| ([FV]\d{4,5}f?) \| (.+?) \|", pezzo,
                                          re.M)]
         trovate = re.findall(
-            r'<li data-id="(F\d{4})" data-parte="([AB])">(.+?)</li>', PAGINA)
+            r'<li data-id="([FV]\d+f?)" data-parte="([APB])">(.+?)</li>', PAGINA)
         self.assertEqual(trovate, attese)
 
     def test_chi_parla_non_vede_il_ferrarese(self):
@@ -109,16 +110,17 @@ class LaPagina(unittest.TestCase):
 
     def test_le_scelte_sono_quelle_che_il_programma_conosce(self):
         self.assertEqual(re.findall(r'data-valore="(\w+)"', PAGINA),
-                         list(apri.USI) + list(apri.PROGRAMMA))
+                         list(apri.USI) + list(apri.PROGRAMMA)
+                         + list(apri.IMITA))
 
     def test_il_consenso_approvato_non_cambia(self):
         # Pietro, 24/12/2026: la voce puo' andare anche a Claude, se chi parla
-        # lo sceglie. Se cambia, cambia anche la data
+        # lo sceglie; 25/12/2026: domanda a parte sulla voce artificiale. Se cambia, cambia anche la data
         # in TESTO_CONSENSO, e lo decide lui.
         testo = "".join(re.findall(
             r'<section id="t-\w+">.*?</section>', PAGINA, re.S))
         self.assertEqual(hashlib.sha256(testo.encode()).hexdigest(),
-                         "2bd54de7ae09575bd9b81b6604c82a358023aab5eb8ea9f8d728ccd026ccadaf")
+                         "44b11b80e808df1bb99fb8bf8879abf64e76441df4b43cda4ea5c347d49ef18e")
 
     def test_le_varieta_sono_le_cinque(self):
         elenco = PAGINA[PAGINA.index("var VARIETA"):PAGINA.index("var passi")]
@@ -218,6 +220,38 @@ class IlProgramma(unittest.TestCase):
         self.assertNotIn("NON si mandano a Claude", self.detto.getvalue())
         self.assertIn("programma: misura, claude", self.righe()[0]["nota"])
 
+    def test_la_voce_artificiale_solo_se_la_sceglie(self):
+        for scelta, detto in ((None, "NON si fa nessuna voce"),
+                              (["no"], "NON si fa nessuna voce"),
+                              (["boh"], "NON si fa nessuna voce"),
+                              (["no", "si"], "NON si fa nessuna voce"),
+                              (["si"], "si', solo per dire parole")):
+            with self.subTest(scelta):
+                d = arrivato()
+                if scelta is not None:
+                    d["consenso"]["imita"] = scelta
+                r = apri.racconto(self.letto(d), [], [], "verbale")
+                self.assertIn(detto, r)
+                self.assertEqual("NON si fa nessuna voce" in r,
+                                 scelta != ["si"])
+
+    def letto(self, d):
+        percorso = os.path.join(self.dove, "x.txt")
+        with io.open(percorso, "w", encoding="utf-8") as f:
+            f.write(json.dumps(d))
+        return apri.leggi_file(percorso)
+
+    def test_la_parola_si_cerca_e_la_sua_frase_no(self):
+        d = arrivato()
+        d["frasi"] = [{"id": i, "scritto": "", "saltata": False,
+                       "audio": brano()} for i in ("V0019", "V0019f")]
+        self.assertEqual(self.apri(d), 0)
+        a, b = self.righe()
+        self.assertEqual((a["riferimento"], a["italiano"]), ("V0019", "Pane"))
+        self.assertEqual((b["riferimento"], b["italiano"]),
+                         ("", "Compra il pane"))
+        self.assertIn("contiene la voce V0019", b["nota"])
+
     def test_quello_che_non_si_apre(self):
         senza = arrivato()
         senza["consenso"]["accordo"] = ""
@@ -311,7 +345,7 @@ class IlProgramma(unittest.TestCase):
     def test_i_messaggi_vocali(self):
         c = os.path.join(self.dove, "vocali")
         os.mkdir(c)
-        for n in ("0", "2", "13"):
+        for n in ("0", "2", "37"):
             with open(os.path.join(c, n + ".wav"), "wb") as f:
                 f.write(fischio())
         self.assertEqual(self.lancia(

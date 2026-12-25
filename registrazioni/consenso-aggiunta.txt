@@ -20,7 +20,7 @@ sbaglia.
     Succede solo se sceglie la terza casella. Altrimenti la registrazione
     non va a nessuna azienda.
   - La registrazione NON serve ad addestrare programmi, né a imitare o
-    ricostruire la sua voce.
+    ricostruire la sua voce, se non lo sceglie nella domanda qui sotto.
   - Pubblico i numeri («su cento parole ne ha capite tante»). Pubblico anche
     le parole che ha detto, scritte, solo se sceglie la seconda casella.
 
@@ -33,9 +33,35 @@ CHE COSA SCEGLIE
   [ ] sì, e la registrazione può essere mandata anche a Claude
   [ ] no
 
+
+UN PROGRAMMA PUÒ IMPARARE LA SUA VOCE?
+--------------------------------------
+Lei registra poche parole, e in ferrarese ce ne sono migliaia. Un programma
+può imparare come suona la sua voce e dire anche le altre.
+
+  - Sarebbero parole che NON ha detto lei. Dove si sentono ci sarà sempre
+    scritto «voce artificiale».
+  - Serve solo per dire parole e frasi in ferrarese nel gioco e nel
+    traduttore. Non si usa per altro, e mai per far credere che stia
+    parlando lei.
+  - Il programma gira sul mio computer. La voce artificiale non la do a
+    nessun altro.
+  - Quello che dice può essere sentito e scaricato da chiunque usi il gioco
+    o il traduttore.
+  - Può dire di no, e tutto il resto va bene lo stesso.
+
+  [ ] no, la mia voce non si imita
+  [ ] sì, un programma può imparare la mia voce, solo per dire parole e
+      frasi in ferrarese
+
+
+SE CAMBIA IDEA
+--------------
+
 Può cambiare idea quando vuole, senza spiegare perché: cancello la
 registrazione, anche da Claude, e quello che i programmi ne hanno scritto
-(l'azienda può tenerne una copia ancora per un po'), e tolgo la
+(l'azienda può tenerne una copia ancora per un po'), tolgo la
+voce artificiale con quello che ha detto, e tolgo la
 trascrizione dalla versione corrente del progetto. Le versioni già
 pubblicate possono restare nella storia del repository e nelle copie
 fatte da altri.
