@@ -108,23 +108,27 @@ class LaPagina(unittest.TestCase):
                         "EventSource", "<iframe", " src=", "@import", "url("):
             self.assertNotIn(vietato, PAGINA)
 
-    def test_le_scelte_sono_quelle_che_il_programma_conosce(self):
-        self.assertEqual(re.findall(r'data-valore="(\w+)"', PAGINA),
-                         list(apri.USI) + list(apri.PROGRAMMA)
-                         + list(apri.IMITA))
+    def test_il_tasto_vale_quello_che_dice_il_testo(self):
+        # La pagina non fa scegliere: il file deve dire quello che c'e' scritto.
+        scelte = re.search(r"var SCELTE = \{(.+?)\};", PAGINA).group(1)
+        self.assertEqual(
+            {k: re.findall(r"'(\w+)'", v)
+             for k, v in re.findall(r"(\w+): \[(.+?)\]", scelte)},
+            {"usi": ["interno"], "imita": ["no"],
+             "programma": ["misura", "trascrizione", "claude"]})
+        for detto in ("non si pubblica e non si imita", "Claude",
+                      "trasforma la voce in testo", "si possono pubblicare scritte"):
+            self.assertIn(detto, PAGINA)
+        self.assertNotIn("'checkbox'", PAGINA)
 
     def test_il_consenso_approvato_non_cambia(self):
-        # Pietro, 24/12/2026: la voce puo' andare anche a Claude, se chi parla
-        # lo sceglie; 25/12/2026: domanda a parte sulla voce artificiale. Se cambia, cambia anche la data
-        # in TESTO_CONSENSO, e lo decide lui.
+        # Pietro, 25/12/2026: una schermata e un tasto; serve la pronuncia, la voce
+        # non si pubblica e non si imita. Se cambia, cambia anche la data in
+        # TESTO_CONSENSO, e lo decide lui.
         testo = "".join(re.findall(
             r'<section id="t-\w+">.*?</section>', PAGINA, re.S))
         self.assertEqual(hashlib.sha256(testo.encode()).hexdigest(),
-                         "d0b896de15d21339bd900f48c611ac48a6e7703256eea0bfaf3ccf52b5c89091")
-
-    def test_le_varieta_sono_le_cinque(self):
-        elenco = PAGINA[PAGINA.index("var VARIETA"):PAGINA.index("var passi")]
-        self.assertEqual(tuple(re.findall(r"\['(\w+)'", elenco)), apri.VARIETA)
+                         "aa8184363e39d2009d085a70dd466b188e0dd9955e8a77a249e303981425de77")
 
 
 class IlProgramma(unittest.TestCase):
@@ -195,6 +199,26 @@ class IlProgramma(unittest.TestCase):
         self.assertEqual(self.apri(d), 0)
         self.assertEqual({r["consenso"] for r in self.righe()}, {""})
         self.assertIn("foglio firmato", self.detto.getvalue())
+
+    def test_il_tasto_basta_e_il_resto_lo_dice_chi_riapre(self):
+        def dalla_pagina():
+            d = arrivato(persona={"voce": "", "luogo": "", "varieta": ""})
+            d["consenso"].update(come="tasto", voce=None, usi=["interno"],
+                                 imita=["no"])
+            return d
+        self.assertEqual(self.apri(dalla_pagina()), 0)
+        r = self.righe()[0]
+        self.assertEqual((r["consenso"], r["voce"], r["varieta"], r["luogo"]),
+                         ("dalla pagina", "una voce ferrarese", "", "2026"))
+        self.assertIs(r["pubblicabile"], False)
+        self.assertIn("--varieta", self.detto.getvalue())
+        self.assertNotIn("foglio firmato", self.detto.getvalue())
+        self.setUp()
+        self.assertEqual(self.apri(dalla_pagina(), "--varieta", "centrale",
+                                   "--luogo", "Villanova"), 0)
+        r = self.righe()[0]
+        self.assertEqual((r["varieta"], r["luogo"]),
+                         ("centrale", "Villanova, 2026"))
 
     def test_col_foglio_firmato_e_scritto(self):
         self.assertEqual(self.apri(arrivato(), "--consenso-scritto"), 0)

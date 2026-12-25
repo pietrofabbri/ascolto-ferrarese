@@ -31,7 +31,8 @@ Tre cose che questo programma **non** decide:
   pubblicare e' una decisione di chi cura il progetto;
 - `testo` e' sempre vuoto: la trascrizione la fanno due persone. Quello che ha
   scritto chi parla, se l'ha fatto, sta nella nota;
-- `consenso` e' "verbale" solo se c'e' la voce che dice di si'. "scritto" si
+- `consenso` e' "dalla pagina" se la persona ha toccato il tasto, "verbale" se
+  c'e' la voce che dice di si' (vocali, e pagine di prima). "scritto" si
   mette con `--consenso-scritto`, quando si ha in mano il foglio firmato.
 
 Non usa la rete e non ha dipendenze.
@@ -186,6 +187,7 @@ def leggi_file(percorso: str, lascia: bool = False) -> dict:
             "programma": _voci(consenso.get("programma"), PROGRAMMA),
             "imita": _voci(consenso.get("imita"), IMITA) or ["no"],
             "consenso_a_voce": audio(consenso.get("voce"), "consenso"),
+            "col_tasto": consenso.get("come") == "tasto",
             "voce": _testo(persona.get("voce"), 80),
             "luogo": _testo(persona.get("luogo"), 80),
             "varieta": persona.get("varieta")
@@ -301,7 +303,8 @@ def prepara(r: dict, uscita: str, primo: int, scritto: bool) -> list:
     os.makedirs(os.path.join(uscita, "grezzi"))
     os.makedirs(os.path.join(uscita, "audio"))
     consenso = "scritto" if scritto else \
-        "verbale" if r["consenso_a_voce"] else ""
+        "verbale" if r["consenso_a_voce"] else \
+        "dalla pagina" if r.get("col_tasto") else ""
     if r["consenso_a_voce"]:
         with open(os.path.join(uscita, "grezzi",
                                "consenso" + r["consenso_a_voce"][1]), "wb") as f:
@@ -347,7 +350,9 @@ def prepara(r: dict, uscita: str, primo: int, scritto: bool) -> list:
             # deve suonare la frase intera.
             "riferimento": "" if frase["id"].endswith("f") else frase["id"],
             "file": nome, "testo": "",
-            "italiano": scheda[frase["id"]], "voce": r["voce"],
+            "italiano": scheda[frase["id"]],
+            # Il traduttore vuole che si sappia chi parla: basta una voce anonima.
+            "voce": r["voce"] or ("una voce ferrarese" if consenso else ""),
             "luogo": "%s, %s" % (r["luogo"], anno) if r["luogo"] else anno,
             "varieta": r["varieta"], "contesto": "lista di parole",
             "licenza": "solo uso interno", "consenso": consenso,
@@ -366,7 +371,7 @@ def racconto(r: dict, righe: list, rotti: list, consenso: str,
              dubbi: list = ()) -> str:
     scheda = frasi_della_scheda()
     t = ["CHE COSA HA SCELTO CHI PARLA", ""]
-    t.append("Si fa chiamare: %s" % (r["voce"] or "(da chiedere)"))
+    t.append("Si fa chiamare: %s" % (r["voce"] or "(la pagina non lo chiede: --voce)"))
     t.append("Consenso dato il %s" % r["quando"][:10])
     for titolo, scelte, nomi in (("La registrazione", r["usi"], USI),
                                  ("Il programma", r["programma"], PROGRAMMA),
@@ -405,7 +410,9 @@ def racconto(r: dict, righe: list, rotti: list, consenso: str,
                  "dice di si'.")
     if not r["varieta"]:
         t.append("- La varieta' non e' dichiarata: il traduttore ne vuole una "
-                 "delle cinque. Chiederla, non inventarla.")
+                 "delle cinque. Riapri il file aggiungendo per esempio "
+                 "--varieta centrale --luogo Villanova; se non la sai, "
+                 "chiedila, non inventarla.")
     if rotti:
         t.append("- Non convertiti in mp3 (manca ffmpeg, o l'audio non si "
                  "apre), da riascoltare: " + ", ".join(rotti))
@@ -444,10 +451,10 @@ def main(argomenti: list = None) -> int:
                    help="ho in mano il foglio firmato")
     p.add_argument("--vocali", metavar="CARTELLA",
                    help="cartella di messaggi vocali: 0.opus, 1.opus, ...")
-    p.add_argument("--voce", default="", help="con --vocali: come vuole essere citata")
-    p.add_argument("--luogo", default="", help="con --vocali: dove ha registrato")
+    p.add_argument("--voce", default="", help="come citare chi parla")
+    p.add_argument("--luogo", default="", help="il paese di chi parla")
     p.add_argument("--varieta", default="", choices=VARIETA + ("",),
-                   help="con --vocali")
+                   help="di dove e' il suo ferrarese")
     p.add_argument("--usi", nargs="+", default=[], choices=list(USI),
                    help="con --vocali: le scelte dette a voce")
     p.add_argument("--programma", nargs="+", default=[], choices=list(PROGRAMMA),
@@ -463,6 +470,9 @@ def main(argomenti: list = None) -> int:
         r = leggi_insieme(a.file, a.lascia_i_rovinati) if a.file else leggi_vocali(
             a.vocali, a.voce, a.luogo, a.varieta, a.usi, a.programma,
             a.imita)
+        if a.file:      # la pagina non li chiede: li sa chi riapre il file
+            for campo in ("voce", "luogo", "varieta"):
+                r[campo] = _testo(getattr(a, campo), 80) or r[campo]
         uscita = os.path.abspath(a.uscita or os.path.join(
             os.path.expanduser("~"), "registrazioni-ferrarese",
             datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S")))

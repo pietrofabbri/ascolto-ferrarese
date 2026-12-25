@@ -102,30 +102,9 @@ class Finestra:
         assert e, "manca il tasto «%s»" % testo
         self.chiedi("POST", "%s/element/%s/click" % (self.s, list(e.values())[0]), {})
 
-    def scrivi(self, scelta, testo):
-        e = self.chiedi("POST", self.s + "/element",
-                        {"using": "css selector", "value": scelta})
-        self.chiedi("POST", "%s/element/%s/value" % (self.s, list(e.values())[0]),
-                    {"text": testo})
-
     def consenso(self):
-        self.tocca("Cominciamo")
-        self.tocca("Avanti")
-        self.tocca("Si può usare nel videogioco")
-        self.tocca("Avanti")
-        self.tocca("Sì, il programma che")
-        self.tocca("Avanti")
-        self.tocca("No, la mia voce")
-        self.tocca("Avanti")
-        self.scrivi("#nome", "prova")
-        self.tocca("Avanti")
-        self.scrivi("#luogo", "Goro")
-        self.tocca("Verso il mare")
-        self.tocca("Avanti")
-        self.tocca("Ho più di 18 anni")
-        self.tocca("Ho letto, e sono")
-        self.tocca("Avanti")
-        self.aspetta("Una prova, prima di cominciare")
+        self.tocca("Va bene, cominciamo")
+        self.aspetta("Frase 1 di 12")
 
 
 # Il file che la pagina ha preparato, preso mentre lo salva.
@@ -152,7 +131,7 @@ def apri(testo, temp, nome):
 def com_e(w, u, temp, brani):
     """MediaRecorder non va: si passa all'app del telefono, senza bloccarsi."""
     w.vai(u + "/vera")
-    w.aspetta("Cominciamo")
+    w.aspetta("Va bene, cominciamo")
     w.consenso()
     w.tocca("Registra")
     w.aspetta("Registra con l'app del telefono")
@@ -161,19 +140,17 @@ def com_e(w, u, temp, brani):
 
 def come_safari(w, u, temp, brani):
     w.vai(u + "/safari")
-    w.aspetta("Avevi già cominciato")
     w.tocca("Continua da dove eri")
-    for i in range(4):
-        if i:
-            w.aspetta("Frase %d di 12" % i)
+    for i in range(3):
+        w.aspetta("Frase %d di 12" % (i + 1))
         w.tocca("Registra")
         w.aspetta("Parla adesso")
         time.sleep(0.8)
         w.tocca("Ho finito")
         visto = w.aspetta("Registrata")
         assert "fermata da sola" not in visto and "quasi niente" not in visto, visto
-        if i < 3:
-            w.tocca("Avanti" if i == 0 else "Va bene, avanti")
+        if i < 2:
+            w.tocca("Va bene, avanti")
     w.tocca("Riascolta")            # qui l'mp4 non si puo' sentire: lo deve dire
     time.sleep(0.6)
     # Chiusa e riaperta: gli audio stanno nell'archivio del motore.
@@ -188,10 +165,8 @@ def come_safari(w, u, temp, brani):
     assert [r["riferimento"] for r in righe] == ["F0001", "F0002", "F0003"]
     for i, r in enumerate(righe):
         with open(os.path.join(uscita, "grezzi", r["id"] + ".m4a"), "rb") as f:
-            assert f.read() == base64.b64decode(brani[i + 1]), r["id"]
+            assert f.read() == base64.b64decode(brani[i]), r["id"]
         assert r["file"].endswith(".mp3") and abs(r["durata"] - 1.2) < 0.2, r
-    with open(os.path.join(uscita, "grezzi", "consenso.m4a"), "rb") as f:
-        assert f.read() == base64.b64decode(brani[0])
 
 
 def main() -> int:
