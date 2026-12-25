@@ -25,6 +25,39 @@ Si dice la frase in italiano e si chiede: «Lei come la direbbe?». Due volte ci
 
 Le ultime sei (da F0056) nella fonte sono del ferrarese centrale: chi è di città può dirle diversamente, ed è un'informazione utile.
 
+## Parte P · Dodici parole, da sole e dentro una frase
+
+Si chiede prima la parola, poi la frase che la contiene: da sola e in mezzo alle altre una parola può suonare in modo diverso. Le parole sono scelte per i suoni che le regole di lettura del traduttore non sanno ancora dire con sicurezza: la `n` finale, la `z`, la `s` fra due vocali, la `g` e la `c` in fondo alla parola.
+
+L'identificativo è quello della voce nel glossario del traduttore; con la `f` in fondo è la frase. Il ferrarese delle frasi non c'è perché **nessuna fonte ce le ha**: si trascrive quello che dice la persona.
+
+| Id | In italiano | Ferrarese della fonte |
+|---|---|---|
+| V0019 | Pane | pan |
+| V0019f | Compra il pane | – |
+| V10023 | Vino | vin |
+| V10023f | Il vino è sulla tavola | – |
+| V18943 | Cento | zént |
+| V18943f | Ha quasi cento anni | – |
+| V16712 | Cipolla | zivóla |
+| V16712f | Taglia la cipolla | – |
+| V16729 | Zucca | zùka |
+| V16729f | I cappellacci con la zucca | – |
+| V0011 | Ragione | rasón |
+| V0011f | Hai ragione tu | – |
+| V18969 | Fuoco | fóg |
+| V18969f | Accendi il fuoco | – |
+| V12580 | Ghiaccio | gaz |
+| V12580f | C'è il ghiaccio per terra | – |
+| V16411 | Vecchio | vèc |
+| V16411f | Mio nonno è vecchio | – |
+| V0001 | Mangiare | magnàr |
+| V0001f | Andiamo a mangiare | – |
+| V16720 | Giovedì | Žòbia |
+| V16720f | Giovedì vado al mercato | – |
+| V19081 | Oggi | iηquó |
+| V19081f | Oggi c'è la nebbia | – |
+
 ## Parte B · Venticinque modi di dire
 
 Si dice il modo di dire in italiano e si chiede: «Lo conosce? Come si dice da lei?». Se non lo conosce si passa oltre, senza suggerire. Non serve finirli.

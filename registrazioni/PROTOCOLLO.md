@@ -19,7 +19,7 @@ Se la persona è lontana e registra da sola, si usa la pagina: [come mandarla](C
 | 0–2 | Consenso, e come la persona vuole essere citata |
 | 2–5 | Parlato libero: un piatto, un posto, la domenica |
 | 5–12 | [Scheda delle frasi](SCHEDA-FRASI.md), parte A |
-| 12–18 | Scheda delle frasi, parte B, fin dove si arriva |
+| 12–18 | Scheda delle frasi, parte P (parole) e poi parte B, fin dove si arriva |
 | 18–20 | Le domande sulla varietà |
 
 **Le frasi non si leggono.** `SESSIONE.md` esclude la lettura ad alta voce, perché chi legge parla in un altro modo. Si dice la frase in italiano e si chiede come la direbbe. Nemmeno questo è parlato spontaneo: per questo i tre minuti liberi si misurano a parte.

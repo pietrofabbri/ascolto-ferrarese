@@ -57,6 +57,7 @@ Con i messaggi vocali: salvali in una cartella con il numero della frase come no
 
 - **La voce va a Claude solo se la persona l'ha scelto** (deciso da Pietro il 24/12/2026). `LEGGIMI.txt` lo dice: se c'è la riga «NON si mandano a Claude», gli audio restano sul tuo computer. Vale anche per gli altri servizi: la scelta riguarda Claude e nessun altro.
 - **Prima di mandare un audio a Claude** spegni nelle impostazioni della privacy del tuo account l'uso delle conversazioni per migliorare i modelli: il consenso promette che la voce non serve ad addestrare programmi. Manda il file nella chat, mai in una repository. Se la persona ci ripensa, cancella anche quella conversazione.
+- **La voce artificiale è una domanda a parte** (deciso da Pietro il 25/12/2026): «Un programma può imparare la tua voce?», sì o no. Se è no, o se il file viene da una versione vecchia della pagina, `LEGGIMI.txt` dice che non si fa. Se è sì, vale solo per dire parole e frasi in ferrarese nel gioco e nel traduttore, con un programma che gira sul tuo computer, sempre con scritto «voce artificiale». Se la persona ci ripensa si cancella anche il modello, con tutto quello che ha detto.
 - Nessun brano nasce pubblicabile: il programma scrive sempre `pubblicabile: false`.
 - Il consenso della pagina vale come **verbale**. Se serve quello scritto, si fanno firmare i due fogli (`audio/modello-consenso.txt` del traduttore e [l'aggiunta](consenso-aggiunta.txt)) e si usa `--consenso-scritto`.
 - Chi ha scelto «No» per il programma non entra in `misura_ascolto.py`: la scelta è nella nota di ogni riga.
@@ -67,7 +68,7 @@ Provato il 24/12/2026 con dei simulatori, e a posto. La voce è sintetica: serve
 
 - **Microfono:** voce normale, quasi muta, bassa, troppo forte, con un rumore forte. La pagina avvisa e propone di rifarla.
 - **Permesso:** negato, negato ancora, poi concesso; e la domanda che non compare mai.
-- **Le 37 frasi**, su un finto Android (webm) e un finto iPhone (mp4): ogni audio torna sotto la sua frase, identico byte per byte. Anche con una frase rifatta, saltata, o saltata e poi ripresa.
+- **Tutte le 61 registrazioni** (12 frasi, 12 parole ognuna con la sua frase, 25 modi di dire), su un finto Android (webm) e un finto iPhone (mp4): ogni audio torna sotto la sua frase, identico byte per byte. Anche con una frase rifatta, saltata, o saltata e poi ripresa.
 - **Interruzioni:** telefonata (pagina nascosta, microfono che tace o che viene tolto), pagina ricaricata o aperta due volte, memoria piena, un audio perso dal telefono, tocchi doppi.
 - **Invio:** condivisione assente, annullata, rifiutata o senza risposta.
 - **Come si apre:** indirizzo `https`, `http`, file, allegato in un'area chiusa come il `content://` di Android, dentro un'altra app.
@@ -90,4 +91,4 @@ xvfb-run -a python3 prove/prova_webkit.py
 - come si apre `pagina.html` allegata, che cambia da telefono a telefono;
 - che l'app di registrazione rimandi l'audio alla pagina: su iPhone può proporre un video, e la pagina lo rifiuta.
 
-**Il peso.** Misurato: circa 10 KB per ogni secondo registrato. Tutte e 37 le frasi, a cinque secondi l'una, stanno sui 2 MB; il file più grande che la pagina prepara è di circa 40 MB. WhatsApp accetta file fino a 2 GB ([annuncio ufficiale, maggio 2022](https://blog.whatsapp.com/reactions-2gb-file-sharing-512-groups); prima il limite era 100 MB). Un iPhone può registrare un po' più pesante. Ogni registrazione si ferma da sola dopo un minuto.
+**Il peso.** Misurato: circa 10 KB per ogni secondo registrato. Tutte e 61, a cinque secondi l'una, stanno sui 2 MB; il file più grande che la pagina prepara è di circa 40 MB. WhatsApp accetta file fino a 2 GB ([annuncio ufficiale, maggio 2022](https://blog.whatsapp.com/reactions-2gb-file-sharing-512-groups); prima il limite era 100 MB). Un iPhone può registrare un po' più pesante. Ogni registrazione si ferma da sola dopo un minuto.

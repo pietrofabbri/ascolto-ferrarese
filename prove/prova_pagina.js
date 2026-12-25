@@ -66,6 +66,11 @@ async function finoAllaVoce(p, dove) {
   await p.locator('#app').getByText('Sì, la registrazione può').click();
   await vedi('programma'); await tocca(p, 'Avanti');
   await tocca(p, 'Avanti');
+  assert.match(await p.locator('#app .avviso').first().textContent(), /Tocca una risposta/);
+  await p.locator('#app').getByText('Sì, un programma può').click(); await p.locator('#app').getByText('No, la mia voce').click();
+  assert.strictEqual(await p.locator('#app input:checked').count(), 1, 'sì e no non stanno insieme');
+  await vedi('imita'); await tocca(p, 'Avanti');
+  await tocca(p, 'Avanti');
   assert.strictEqual(await titolo(p), 'Che nome scriviamo?');
   await p.fill('#nome', 'una voce di prova'); await vedi('chi'); await tocca(p, 'Avanti');
   await p.fill('#luogo', 'Bondeno');
@@ -104,18 +109,24 @@ const prove = {
     await tocca(p, 'Va bene, avanti');
     await tocca(p, 'Voglio anche scriverla'); await p.fill('#scritto', "a n'agh ved brisa"); await tocca(p, 'Va bene così');
     for (let i = 3; i <= 12; i++) await tocca(p, 'Salta questa');
-    await largo(p, '390-pausa'); await tocca(p, 'Continuo');
+    await largo(p, '390-pausa'); await tocca(p, 'Continuo con le parole');
+    assert.match(await p.locator('.dove').textContent(), /Parola 1 di 12, da sola/); await largo(p, '390-parola'); await registra(p); await tocca(p, 'Va bene, avanti');
+    assert.match(await p.locator('.dove').textContent(), /Parola 1 di 12, in una frase/); await largo(p, '390-parola-frase'); await registra(p); await tocca(p, 'Va bene, avanti');
+    assert.match(await p.locator('.dove').textContent(), /Parola 2 di 12, da sola/);
+    for (let i = 3; i <= 24; i++) await tocca(p, 'Salta questa');
+    await tocca(p, 'Continuo con i modi');
     await largo(p, '390-modo'); await registra(p); await tocca(p, 'Per oggi basta');
     await p.getByRole('button', { name: 'Salva il file' }).waitFor(); await largo(p, '390-fine');
     const [d] = await Promise.all([p.waitForEvent('download'), tocca(p, 'Salva il file')]);
     const file = path.join(temp, 'giro.txt'); await d.saveAs(file); await largo(p, '390-salvato');
     const uscita = path.join(temp, 'giro'), detto = apriFile(file, uscita), r = righe(uscita);
-    assert.deepStrictEqual(r.map((x) => x.riferimento), ['F0001', 'F0021']);
+    assert.deepStrictEqual(r.map((x) => x.riferimento), ['F0001', 'V0019', '', 'F0021']);
     assert.ok(r[0].durata > 1.8 && r[0].durata < 4, 'durata ' + r[0].durata);
     assert.ok(r.every((x) => x.file.endsWith('.mp3') && x.consenso === 'verbale' && x.varieta === 'occidentale'));
     assert.match(detto, /F0002 {2}non ci vedo niente {2}-> {2}a n'agh ved brisa/);
     assert.match(detto, /Saltate.*F0061/);
-    assert.match(r[0].nota, /uso scelto: gioco, sito; programma: misura/);
+    assert.match(r[0].nota, /uso scelto: gioco, sito; programma: misura; voce artificiale: no/);
+    assert.match(detto, /NON si fa nessuna voce/);
     await p.context().close();
   },
   'chiusa a metà e riaperta: si continua, e poi si cancella': async (b, u) => {
@@ -205,7 +216,7 @@ const prove = {
   'senza JavaScript, e su un telefono troppo vecchio': async (b, u) => {
     const p = await apri(b, { javaScriptEnabled: false }, u);
     assert.ok(await p.locator('#foglio').isVisible());
-    assert.strictEqual(await p.locator('#frasi li:visible').count(), 37);
+    assert.strictEqual(await p.locator('#frasi li:visible').count(), 61);
     if (foto) await p.screenshot({ path: path.join(foto, 'foglio.png'), fullPage: true });
     await p.context().close();
     const q = await apri(b, {}, u, () => { delete window.Promise; });

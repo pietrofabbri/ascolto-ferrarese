@@ -59,6 +59,10 @@ PROGRAMMA = {"misura": "si', per la misura",
              "trascrizione": "si', e la trascrizione si puo' pubblicare",
              "claude": "si', e la registrazione si puo' mandare a Claude",
              "no": "NO: nessun programma la puo' ascoltare"}
+# Domanda a parte (Pietro, 25/12/2026). I file di prima non ce l'hanno: vale no.
+IMITA = {"no": "NO: la voce non si imita",
+         "si": "si', solo per dire parole e frasi in ferrarese nel gioco e nel "
+               "traduttore, sempre con scritto «voce artificiale»"}
 AVVISI = {"interrotta": "si e' fermata da sola, forse per una telefonata",
           "lunga": "fermata dopo un minuto", "muta": "quasi muta",
           "bassa": "voce bassa", "forte": "voce troppo forte, puo' gracchiare",
@@ -83,7 +87,7 @@ class Rovinato(Errore):
 def frasi_della_scheda() -> dict:
     """Id -> italiano, nell'ordine della scheda (che e' quello della pagina)."""
     with open(os.path.join(QUI, "SCHEDA-FRASI.md"), encoding="utf-8") as f:
-        return dict(re.findall(r"^\| (F\d{4}) \| (.+?) \|", f.read(), re.M))
+        return dict(re.findall(r"^\| (F\d{4}|V\d{4,5}f?) \| (.+?) \|", f.read(), re.M))
 
 
 def in_un_repository(cartella: str) -> bool:
@@ -180,6 +184,7 @@ def leggi_file(percorso: str, lascia: bool = False) -> dict:
             "quando": _testo(consenso["accordo"], 40),
             "usi": _voci(consenso.get("usi"), USI),
             "programma": _voci(consenso.get("programma"), PROGRAMMA),
+            "imita": _voci(consenso.get("imita"), IMITA) or ["no"],
             "consenso_a_voce": audio(consenso.get("voce"), "consenso"),
             "voce": _testo(persona.get("voce"), 80),
             "luogo": _testo(persona.get("luogo"), 80),
@@ -199,7 +204,7 @@ def leggi_insieme(percorsi: list, lascia: bool = False) -> dict:
     ultimo = letti[-1]
     for r in letti[:-1]:
         if any(r[k] != ultimo[k] for k in ("quando", "voce", "luogo",
-                                           "varieta", "usi", "programma")):
+                                           "varieta", "usi", "programma", "imita")):
             raise Errore("i file non sono dello stesso giro: cambia la persona, "
                          "o le scelte del consenso. Aprili uno alla volta; se "
                          "la persona e' la stessa, valgono le scelte del piu' "
@@ -214,7 +219,7 @@ def leggi_insieme(percorsi: list, lascia: bool = False) -> dict:
 
 
 def leggi_vocali(cartella: str, voce: str, luogo: str, varieta: str,
-                 usi: list, programma: list) -> dict:
+                 usi: list, programma: list, imita: str = "no") -> dict:
     """I messaggi vocali: il numero nel nome e' quello della frase."""
     scheda, frasi, consenso, presi = list(frasi_della_scheda()), [], None, {}
     try:
@@ -243,7 +248,8 @@ def leggi_vocali(cartella: str, voce: str, luogo: str, varieta: str,
         raise Errore("nella cartella non c'e' nessuna frase.")
     frasi.sort(key=lambda f: scheda.index(f["id"]))
     return {"quando": datetime.date.today().isoformat(), "usi": usi,
-            "programma": programma, "consenso_a_voce": consenso,
+            "programma": programma, "imita": [imita],
+            "consenso_a_voce": consenso,
             "voce": _testo(voce, 80), "luogo": _testo(luogo, 80),
             "varieta": varieta, "frasi": frasi}
 
@@ -321,6 +327,9 @@ def prepara(r: dict, uscita: str, primo: int, scritto: bool) -> list:
         nota += "; uso scelto: %s; programma: %s" % (
             ", ".join(r["usi"]) or "non detto",
             ", ".join(r["programma"]) or "non detto")
+        nota += "; voce artificiale: %s" % r["imita"][0]
+        if frase["id"].endswith("f"):
+            nota += "; contiene la voce %s" % frase["id"][:-1]
         if frase["scritto"]:
             nota += "; chi parla la scrive: «%s»" % frase["scritto"]
         vera = secondi(os.path.join(uscita, "audio", nome))
@@ -333,7 +342,11 @@ def prepara(r: dict, uscita: str, primo: int, scritto: bool) -> list:
         if dubbio:
             dubbi.append("%s (%s): %s" % (ident, frase["id"], ", ".join(dubbio)))
         righe.append({
-            "id": ident, "riferimento": frase["id"], "file": nome, "testo": "",
+            "id": ident,
+            # Una frase con dentro la parola non e' la parola: cercandola, non
+            # deve suonare la frase intera.
+            "riferimento": "" if frase["id"].endswith("f") else frase["id"],
+            "file": nome, "testo": "",
             "italiano": scheda[frase["id"]], "voce": r["voce"],
             "luogo": "%s, %s" % (r["luogo"], anno) if r["luogo"] else anno,
             "varieta": r["varieta"], "contesto": "lista di parole",
@@ -356,7 +369,8 @@ def racconto(r: dict, righe: list, rotti: list, consenso: str,
     t.append("Si fa chiamare: %s" % (r["voce"] or "(da chiedere)"))
     t.append("Consenso dato il %s" % r["quando"][:10])
     for titolo, scelte, nomi in (("La registrazione", r["usi"], USI),
-                                 ("Il programma", r["programma"], PROGRAMMA)):
+                                 ("Il programma", r["programma"], PROGRAMMA),
+                                 ("La voce artificiale", r["imita"], IMITA)):
         t.append("%s: %s" % (titolo, "; ".join(nomi[s] for s in scelte)
                              or "NON DETTO: va chiesto prima di usarla"))
     t += ["", "CHE COSA C'E'", "", "Brani: %d" % len(righe)]
@@ -403,6 +417,12 @@ def racconto(r: dict, righe: list, rotti: list, consenso: str,
     if "claude" not in r["programma"]:
         t.append("- ATTENZIONE: questi audio NON si mandano a Claude ne' ad altre "
                  "aziende: chi parla non l'ha scelto.")
+    if r["imita"] != ["si"]:
+        t.append("- ATTENZIONE: con questi audio NON si fa nessuna voce "
+                 "artificiale: chi parla non l'ha scelto.")
+    elif "interno" in r["usi"]:
+        t.append("- La voce artificiale resta interna: chi parla ha scelto solo "
+                 "l'uso interno.")
     if "no" in r["programma"]:
         t.append("- ATTENZIONE: questi brani NON vanno in misura_ascolto.py.")
     return "\n".join(t) + "\n"
@@ -432,6 +452,8 @@ def main(argomenti: list = None) -> int:
                    help="con --vocali: le scelte dette a voce")
     p.add_argument("--programma", nargs="+", default=[], choices=list(PROGRAMMA),
                    help="con --vocali: le scelte dette a voce")
+    p.add_argument("--imita", default="no", choices=list(IMITA),
+                   help="con --vocali: un programma puo' imparare la voce?")
     a = p.parse_args(argomenti)
     if bool(a.file) == bool(a.vocali):
         p.error("serve il file .txt, oppure --vocali CARTELLA")
@@ -439,7 +461,8 @@ def main(argomenti: list = None) -> int:
         p.error("--primo va da 1 a 9900")
     try:
         r = leggi_insieme(a.file, a.lascia_i_rovinati) if a.file else leggi_vocali(
-            a.vocali, a.voce, a.luogo, a.varieta, a.usi, a.programma)
+            a.vocali, a.voce, a.luogo, a.varieta, a.usi, a.programma,
+            a.imita)
         uscita = os.path.abspath(a.uscita or os.path.join(
             os.path.expanduser("~"), "registrazioni-ferrarese",
             datetime.datetime.now().strftime("%Y-%m-%d-%H%M%S")))
