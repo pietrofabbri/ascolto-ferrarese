@@ -66,6 +66,11 @@ fare a un dialetto. Meglio una frase con tre parole fuori e un «non l'ho
 capito» che una frase intera, per metà giusta e per metà inventata, che
 nessuno ha detto e che suona come se l'avesse detto.
 
+**Dal 2026-12-27 il passo (1) c'è**: [`strumenti/fonetica/`](strumenti/fonetica/README.md)
+trascrive una voce in alfabeto fonetico, sul computer di chi registra. Sulle
+parole di 94 lingue sbaglia 22 suoni su cento; sul ferrarese non si sa ancora,
+perché manca una voce ferrarese. Di quali suoni fidarsi: [`MISURE.md`](strumenti/fonetica/MISURE.md).
+
 ## Il primo passo, fatto: il cammino inverso è misurabile
 
 Perché il passo 2 funzioni serve una mappa **dal suono alla nostra grafia**.

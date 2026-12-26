@@ -51,6 +51,11 @@ e ha imparato il modo di parlare di chi ha registrato per primo. Se un giorno si
 prova, si confronta col generico e si pubblica il confronto, anche se il
 fine-tuned perde.
 
+Dal 2026-12-27 il modello c'e': sta in `strumenti/fonetica/`, fuori da
+`sorgenti/` e dal percorso di default, e gira solo sul computer di chi ha le
+registrazioni. Chi ne cambia uno rifa' le misure di
+`strumenti/fonetica/MISURE.md` e le riporta li', nello stesso commit.
+
 ## Sul vincolo di lessico
 
 Il passo che trasforma un suono in una parola ferrarese è l'unico che conosce
