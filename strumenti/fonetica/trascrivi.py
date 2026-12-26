@@ -52,8 +52,8 @@ from ascolto.vincolo import suoni as stringi                     # noqa: E402
 # lettura si propone. I numeri che le motivano sono in `MISURE.md`.
 INCERTO = 0.6
 SICURO = 0.9
-SCARTO = 0.5
-MARGINE = 0.2
+SCARTO = 0.3
+MARGINE = 0.5
 
 
 def senza_doppie(suoni: list) -> list:

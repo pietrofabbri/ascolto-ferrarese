@@ -97,7 +97,7 @@ def main(argomenti: list) -> int:
     for c in COPPIE:
         g, n, gl, nl = coppie[c]
         if n:
-            print("  /%s/ o /%s/   confronto %3.0f%% (%d)   se sicuro %3.0f%% "
+            print("  %-12s confronto %3.0f%% (%d)   se sicuro %3.0f%% "
                   "(%d)   solo libera %3.0f%% (%d)" % (
                       "/%s/ o /%s/" % c, 100 * g / n, n,
                       100 * sicure[c][0] / max(1, sicure[c][1]), sicure[c][1],
