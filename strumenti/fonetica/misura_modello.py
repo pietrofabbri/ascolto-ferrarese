@@ -29,7 +29,8 @@ from ascolto import udito                                        # noqa: E402
 from ascolto.vincolo import distanza                             # noqa: E402
 import modello                                                   # noqa: E402
 
-COPPIE = [("s", "z"), ("e", "ɛ"), ("o", "ɔ")]
+COPPIE = [("s", "z"), ("e", "ɛ"), ("o", "ɔ"), ("s", "ts"), ("z", "dz"),
+          ("s", "θ"), ("z", "ð"), ("s", "ʃ"), ("ts", "tʃ")]
 
 
 def stringi(suoni: list) -> tuple:
@@ -98,9 +99,11 @@ def main(argomenti: list) -> int:
         if n:
             print("  /%s/ o /%s/   confronto %3.0f%% (%d)   se sicuro %3.0f%% "
                   "(%d)   solo libera %3.0f%% (%d)" % (
-                      c[0], c[1], 100 * g / n, n,
+                      "/%s/ o /%s/" % c, 100 * g / n, n,
                       100 * sicure[c][0] / max(1, sicure[c][1]), sicure[c][1],
                       100 * gl / max(1, nl), nl))
+    if "--senza-parole" in argomenti:
+        return 0
     lessico = collections.defaultdict(set)
     for voce, _, _, vero in prove:
         lessico[stringi(vero)].add(voce["id"])
