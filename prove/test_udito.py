@@ -141,6 +141,13 @@ class TestTrascrivi(unittest.TestCase):
         self.assertEqual(e["letture"][0][0], "/kaza/")
         self.assertEqual(e["attendibilita"], "I")
 
+    def test_parola_che_non_si_sa_leggere(self):
+        t = trascrivi.Trascrittore(FintoOrecchio())
+        t.leggi = lambda parola: []
+        e = t.trascrivi(CASA, "lèźar")
+        self.assertEqual((e["diverso"], e["lettura"]), ([], ""))
+        self.assertTrue(any("lettera" in d for d in e["dubbi"]))
+
     def test_silenzio_non_inventa(self):
         e = self.finto().trascrivi(tabella({"<pad>": 9}), "casa")
         self.assertEqual(e["suoni"], [])

@@ -100,7 +100,16 @@ class Trascrittore:
         if self._suona is None:
             import lessico_del_fratello as dati
             legge, _ = dati.moduli(self.fratello)
-            self._suona = lambda forma: dati.suona(legge, forma)
+
+            def suona(forma):
+                # Davanti a una lettera che non conosce (`ź`, `η`) `legge` si
+                # ferma e rende solo l'inizio: `lèźar` diventerebbe /lɛ/. Una
+                # parola letta a meta' non si usa.
+                if any("sconosciuta" in legge.leggi(p)["nota"]
+                       for p in forma.split("qu") if p):
+                    return ""
+                return dati.suona(legge, forma)
+            self._suona = suona
             self._voci = dati.voci
         return self._suona
 
@@ -110,14 +119,18 @@ class Trascrittore:
         fuori = []
         for parola in re.findall(r"[^\W\d_]+(?:'[^\W\d_]+)*'?",
                                  testo.lower().replace("’", "'")):
-            fuori += udito.spezza(suona(parola))
+            ipa = suona(parola)
+            if not ipa:
+                return []
+            fuori += udito.spezza(ipa)
         return senza_doppie(fuori)
 
     def lessico(self) -> dict:
         if self._lessico is None:
             self._dati()
             self._lessico = {}
-            for forma, ipa, _ in self._voci(self.fratello):
+            for forma, _, _ in self._voci(self.fratello):
+                ipa = self._suona(forma)
                 chiave = tuple(udito.semivocali(stringi(ipa)))
                 if chiave:
                     self._lessico.setdefault(chiave, set()).add(forma)
@@ -139,6 +152,11 @@ class Trascrittore:
         if parola:
             letti = self.leggi(parola)
             esito["parola"], esito["letto"] = parola, "/%s/" % "".join(letti)
+            esito["diverso"], esito["letture"], esito["lettura"] = [], [], ""
+            if not letti:
+                esito["dubbi"].append("la parola ha una lettera che le regole "
+                                      "di lettura non conoscono")
+                return esito
             esito["diverso"] = confronto(udito.semivocali(letti),
                                          udito.semivocali(uditi))
             voti = udito.confronta(tabella, self.gruppi, udito.letture(letti),

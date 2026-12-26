@@ -48,6 +48,7 @@ bianch.wav
 
 - **Vocali aperte e chiuse** (/e/ o /ɛ/, /o/ o /ɔ/): ne indovina circa due su tre. Il segno che scrive non prova niente.
 - **/dz/**: la scambia quasi sempre per /z/.
+- **La `r` e la `n` in fondo alla parola**: sulle voci di Parma spesso le perde. Se mancano, non vuol dire che non siano state dette.
 - **L'accento**: il modello non lo segna.
 
 ## Come è fatto

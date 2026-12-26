@@ -51,7 +51,7 @@ Lessico finto: le 1135 trascrizioni diverse del banco. Per ogni parola si prova 
 | 0,8 e 0,2 | 62% | 9% | 22% |
 | 1,2 e 0 | 72% | 19% | 51% |
 
-Si è scelta la più prudente: metà delle volte dice «non l'ho capita», ma quando risponde sbaglia poco. Il lessico vero ha 14 693 suoni diversi, molto più fitto di questo: **con il ferrarese ci si aspettano numeri peggiori**.
+Si è scelta la più prudente: metà delle volte dice «non l'ho capita», ma quando risponde sbaglia poco. Il lessico vero ha 14 629 suoni diversi, molto più fitto di questo: **con il ferrarese ci si aspettano numeri peggiori**.
 
 ## Il formato del telefono
 
@@ -67,7 +67,9 @@ La compressione non fa danni. Rumore di casa, distanza e volume automatico del t
 
 ## Il parmigiano
 
-In corso: prime 10 parole, errore 12%, 6 senza errori.
+Trentadue parole: errore **19%**, 14 parole senza errori. È in linea con le altre lingue.
+
+L'errore che si ripete è alla **fine della parola**: la `r` e la `n` spesso non si sentono. *Cuàtor* esce [kwato], *dman* [dəma], *fär* [fɛ], *fén* [fi]. Non si sa se il parlante le dica deboli o se sia il modello a perderle. Per il ferrarese conta molto, perché gli infiniti finiscono in `-àr`: è la prima cosa da guardare con le voci vere. Fino ad allora una consonante finale «letta, non sentita» non è una prova che non ci sia.
 
 ## Rifare le misure
 
