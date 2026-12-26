@@ -40,12 +40,12 @@ DOPPI = ("tʃ", "dʒ", "ts", "dz")
 NOTI = frozenset("a e ɛ i o ɔ u b d f k g l m n p r t v j w ɲ s z".split()
                  + list(DOPPI))
 
-# Dove la grafia non dice il suono: le letture da mettere a confronto. Sono i
-# dubbi dichiarati in `dati/fonetica.jsonl` del fratello, regole 1 e 6.
-DUBBIE = {
-    "s": ("s", "z"), "z": ("z", "s", "ts", "dz", "θ", "ð"),
-    "e": ("e", "ɛ"), "ɛ": ("ɛ", "e"), "o": ("o", "ɔ"), "ɔ": ("ɔ", "o"),
-}
+# Dove la grafia non dice il suono: le letture da mettere a confronto. E' il
+# dubbio della regola 6 di `dati/fonetica.jsonl` del fratello. Le vocali aperte
+# e chiuse (/e/ e /ɛ/, /o/ e /ɔ/) **non ci sono**: su parole trascritte da
+# fonetisti il modello ne indovina due su tre, troppo poco per proporre
+# qualcosa (`strumenti/fonetica/MISURE.md`).
+DUBBIE = {"s": ("s", "z"), "z": ("z", "s", "ts", "dz", "θ", "ð")}
 
 
 def spezza(ipa: str) -> list:
@@ -145,8 +145,10 @@ def compatibilita(tabella: list, gruppi: dict, suoni: list,
     E' la somma su tutti i modi di distribuire i suoni nel tempo, cioe' la
     regola con cui questi modelli vengono addestrati (CTC). Un segno del
     modello puo' coprire due suoni di fila (`aɪ`), e allora valgono entrambe
-    le strade. `gruppi` viene da `classi`.
+    le strade; lo stesso per le affricate, che un modello scrive /tʃ/ con un
+    segno o con due. `gruppi` viene da `classi`.
     """
+    suoni = [c for s in suoni for c in s]
     n = len(suoni)
     if not n or not tabella:
         return NIENTE
