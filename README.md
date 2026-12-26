@@ -1,7 +1,7 @@
 ---
 titolo: Ascolto ferrarese
-versione: 0.5.1
-data: 2026-12-24
+versione: 0.6.0
+data: 2026-12-26
 autore: progetto «I cinque duchi»
 ---
 
@@ -11,6 +11,10 @@ autore: progetto «I cinque duchi»
 > fratello (file `FRATELLO`).
 
 # Ascolto ferrarese
+
+> **Il sito per raccogliere il ferrarese** (0.6): scrivere, correggere e
+> pronunciare dal telefono, con le risposte che arrivano da sole. È in
+> [`sito/`](sito/README.md).
 
 Un sistema che **capisce** il ferrarese parlato. Non esiste ancora, e questo
 repository dice perché non può esistere ancora, cosa manca, e cosa si può

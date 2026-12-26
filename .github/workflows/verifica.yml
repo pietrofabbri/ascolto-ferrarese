@@ -64,6 +64,7 @@ jobs:
           python3 prove/test_accoppiamento.py
           python3 prove/test_vincolo.py
           python3 prove/test_contesto.py
+          python3 prove/test_sito.py
 
       - name: Il patto con il repository fratello
         # Qui il fallimento e' giusto, e per la stessa ragione del tetto del

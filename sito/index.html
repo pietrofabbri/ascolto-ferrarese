@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il ferrarese di casa</title>
+<!-- L'unico posto con cui la pagina parla è il server della raccolta. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; media-src blob:; img-src 'self' data:; manifest-src 'self'; connect-src https://bqkpaijsrbmxxrybdbpl.supabase.co; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fbf7ef">
+<link rel="icon" href="icona.svg">
+<style>
+  :root { color-scheme: only light; --carta: #fbf7ef; --nero: #1d1a16; --grigio: #5a5248; --bordo: #d8cbb2; --verde: #1f6b45; --rosso: #b3261e; }
+  @supports (font: -apple-system-body) { html { font: -apple-system-body; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--carta); color: var(--nero); font-family: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif;
+         font-size: min(1.25rem, 10vw); line-height: 1.4; overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+  main { max-width: 32rem; margin: 0 auto; padding: .8rem max(1rem, env(safe-area-inset-right)) calc(2rem + env(safe-area-inset-bottom)) max(1rem, env(safe-area-inset-left)); }
+  h1 { font-size: min(1.65rem, 12vw); line-height: 1.2; margin: .3rem 0 .8rem; }
+  h1:focus { outline: none; }
+  p { margin: 0 0 .8rem; }
+  ul { margin: 0 0 .9rem; padding-left: 1.4rem; } li { margin-bottom: .4rem; }
+  button, .bottone { display: block; width: 100%; min-height: 3.4rem; margin: 0 0 .7rem; padding: .6rem 1rem; font: inherit; font-weight: 600;
+         line-height: 1.25; text-align: center; border: 2px solid var(--nero); border-radius: .9rem; background: #fff; color: var(--nero); cursor: pointer; touch-action: manipulation; }
+  button:focus-visible, .bottone:focus-within, input:focus-visible, textarea:focus-visible { outline: 4px solid #2a6fd6; outline-offset: 2px; }
+  .avanti { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .registra { background: var(--rosso); border-color: var(--rosso); color: #fff; }
+  .grande { min-height: 5.2rem; font-size: min(1.5rem, 13vw); }
+  .ferma { background: var(--nero); color: #fff; }
+  .piano { border-color: transparent; background: transparent; text-decoration: underline; font-weight: 400; min-height: 3rem; margin-bottom: .2rem; }
+  button[disabled] { opacity: .5; }
+  .porta { text-align: left; padding: 1rem 1.1rem; min-height: 5.4rem; border-width: 0 0 0 .6rem; border-radius: .5rem .9rem .9rem .5rem; box-shadow: 0 1px 4px #1d1a1633; }
+  .porta b { display: block; font-size: min(1.5rem, 12vw); line-height: 1.2; } .porta span { font-weight: 400; color: var(--grigio); font-size: 1.1rem; }
+  .p1 { border-color: var(--verde); } .p2 { border-color: #b98900; } .p3 { border-color: var(--rosso); }
+  .voce > span { min-width: 0; }
+  .voce { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .8rem; text-align: left; border-color: var(--bordo); }
+  .voce small { flex: none; font-weight: 400; color: var(--grigio); font-size: 1rem; }
+  .voce em { font-style: normal; font-weight: 400; color: var(--grigio); display: block; font-size: 1.05rem; }
+  .foglio { background: #fff; border: 2px solid var(--bordo); border-radius: .9rem; padding: .9rem 1rem; margin: 0 0 .9rem; }
+  .foglio .fe { font-size: min(1.8rem, 12vw); line-height: 1.2; font-weight: 700; margin: 0; }
+  .foglio .it { margin: 0; color: var(--grigio); } .foglio .it + .fe, .foglio .fe + .it { margin-top: .4rem; }
+  .dove, .aiuto { font-size: 1.05rem; color: var(--grigio); } .dove { margin: 0; }
+  .avviso { background: #fff1c9; border: 2px solid #b98900; border-radius: .9rem; padding: .7rem .9rem; margin: 0 0 .9rem; }
+  .bene { background: #e2f3e7; border: 2px solid var(--verde); border-radius: .9rem; padding: .7rem .9rem; margin: 0 0 .9rem; font-weight: 600; }
+  label { display: block; font-weight: 600; margin-bottom: .3rem; }
+  textarea { display: block; width: 100%; font: inherit; font-size: min(1.35rem, 11vw); padding: .7rem; margin: 0 0 .6rem; border: 2px solid #8b8172; border-radius: .7rem; background: #fff; color: inherit; resize: vertical; }
+  .lettere { display: grid; grid-template-columns: repeat(6, 1fr); gap: .35rem; margin: 0 0 1rem; }
+  .lettere button { min-height: 2.9rem; margin: 0; padding: 0; border-width: 1px; border-color: #8b8172; font-weight: 500; }
+  .bottone { position: relative; overflow: hidden; } .bottone input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+  .livello, .barra { height: .6rem; background: #e6ddcc; border-radius: 1rem; overflow: hidden; margin: .3rem 0 .9rem; }
+  .livello { height: 1.2rem; } .livello i { display: block; height: 100%; width: 0; background: var(--rosso); } .barra i { display: block; height: 100%; background: var(--verde); }
+  .testa { display: flex; justify-content: space-between; align-items: center; min-height: 2.8rem; gap: .5rem; }
+  .testa button { width: auto; margin: 0 0 0 -.6rem; padding: 0 .6rem; min-height: 2.8rem; text-decoration: none; font-weight: 600; }
+  #invio { font-size: 1rem; color: var(--grigio); text-align: right; } #invio.fermo { color: #7a4b00; font-weight: 600; }
+  .due { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; }
+  hr { border: 0; border-top: 2px solid #e6ddcc; margin: 1.2rem 0; }
+  summary { min-height: 3rem; padding: .7rem 0; cursor: pointer; text-decoration: underline; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main id="app"><h1>Il ferrarese di casa</h1><p id="vecchio">Un momento…</p></main>
+<noscript><p>Per usare questa pagina serve un telefono con JavaScript acceso.</p></noscript>
+
+<!-- Il testo dell'accordo: una copia sola. Chi lo cambia cambia anche TESTO_ACCORDO. -->
+<template id="t-accordo">
+  <p>Quello che scrivi e che dici serve a insegnare il ferrarese a un traduttore e a un videogioco.</p>
+  <p><b>La tua voce non si pubblica e non si imita.</b> La può ascoltare chi ti ha mandato il link, anche con l'aiuto di Claude, un'intelligenza artificiale di un'azienda americana.</p>
+  <details><summary>Voglio saperne di più</summary>
+    <ul>
+      <li>Parole e registrazioni arrivano da sole in un archivio privato su internet, che sta in Germania. Lo apre solo chi ti ha mandato il link.</li>
+      <li>Le parole si possono pubblicare scritte, senza il tuo nome.</li>
+      <li>La voce la può ascoltare anche un programma che la trasforma in testo o nei segni dei suoni. Non serve ad addestrare programmi.</li>
+      <li>Puoi cancellare una cosa sola, o tutto, quando vuoi. Quello che si è già imparato sulla lingua resta.</li>
+      <li>L'azienda di Claude si chiama Anthropic. L'archivio è di Supabase. Possono tenerne una copia ancora per un po' dopo la cancellazione.</li>
+      <li>Il link è personale: chi ce l'ha può aggiungere cose a tuo nome.</li>
+    </ul>
+  </details>
+</template>
+<script src="domande.js"></script>
+<script src="sito.js"></script>
+</body>
+</html>
