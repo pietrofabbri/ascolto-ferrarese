@@ -115,7 +115,8 @@ class TestUdito(unittest.TestCase):
         self.assertLess(voti[0][0], 0.01)
 
     def test_dubbi(self):
-        self.assertEqual(udito.dubbi(list("kaza")), [])
+        self.assertEqual(udito.dubbi(list("kasa")), [])
+        self.assertIn("/dz/", udito.dubbi(list("kaza"))[0])
         self.assertEqual(len(udito.dubbi(["θ", "a", "θ"])), 1)
 
 

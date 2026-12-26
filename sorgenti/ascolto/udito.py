@@ -44,8 +44,9 @@ NOTI = frozenset("a e ɛ i o ɔ u b d f k g l m n p r t v j w ɲ s z".split()
 # dubbio della regola 6 di `dati/fonetica.jsonl` del fratello. Le vocali aperte
 # e chiuse (/e/ e /ɛ/, /o/ e /ɔ/) **non ci sono**: su parole trascritte da
 # fonetisti il modello ne indovina due su tre, troppo poco per proporre
-# qualcosa (`strumenti/fonetica/MISURE.md`).
-DUBBIE = {"s": ("s", "z"), "z": ("z", "s", "ts", "dz", "θ", "ð")}
+# qualcosa (`strumenti/fonetica/MISURE.md`). Manca anche /dz/: il modello la
+# scambia quasi sempre per /z/, quindi una /z/ sentita puo' essere una /dz/.
+DUBBIE = {"s": ("s", "z"), "z": ("z", "s", "ts", "θ", "ð")}
 
 
 def spezza(ipa: str) -> list:
@@ -212,8 +213,11 @@ def confronta(tabella: list, gruppi: dict, pronunce: list,
 
 def dubbi(suoni: list) -> list:
     """I suoni sentiti che le regole del progetto non sanno scrivere."""
-    return ["/%s/: suono che le regole di lettura non prevedono" % s
-            for s in dict.fromkeys(suoni) if s not in NOTI]
+    fuori = ["/%s/: suono che le regole di lettura non prevedono" % s
+             for s in dict.fromkeys(suoni) if s not in NOTI]
+    if "z" in suoni:
+        fuori.append("/z/: puo' essere una /dz/, il modello non le distingue")
+    return fuori
 
 
 def riconosci(tabella: list, gruppi: dict, uditi: list, lessico: dict,
