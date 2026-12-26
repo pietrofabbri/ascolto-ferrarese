@@ -10,7 +10,8 @@ repository**:
   `python3 -m traduttore.cli correzioni importa FILE --origine "sito"`;
 - `da_guardare.jsonl`: le parole libere senza italiano, le voci senza scritto,
   i «non lo so». Non diventano dati da sole;
-- `voci/`: un file audio per ogni registrazione.
+- `voci/`: un file audio per ogni registrazione, e `voci.jsonl`, che dice di
+  ognuno la parola, la proposta letta e chi parla (per `strumenti/fonetica`).
 
     python3 sito/porta_al_traduttore.py RISPOSTA.json CARTELLA
 
@@ -98,7 +99,9 @@ def scrivi(tutte: list, cartella: str) -> dict:
     with io.open(os.path.join(cartella, "correzioni.jsonl"), "w",
                  encoding="utf-8") as buone, \
             io.open(os.path.join(cartella, "da_guardare.jsonl"), "w",
-                    encoding="utf-8") as altre:
+                    encoding="utf-8") as altre, \
+            io.open(os.path.join(cartella, "voci.jsonl"), "w",
+                    encoding="utf-8") as elenco:
         for r in tutte:
             audio = ""
             if r.get("voce"):
@@ -106,6 +109,14 @@ def scrivi(tutte: list, cartella: str) -> dict:
                 with open(os.path.join(cartella, "voci", audio), "wb") as f:
                     f.write(base64.b64decode(r["voce"]))
                 conti["voci"] += 1
+                elenco.write(json.dumps({
+                    "audio": "voci/" + audio, "id": r["id"],
+                    "esito": r["esito"], "ferrarese": r.get("ferrarese") or "",
+                    "proposta": r.get("proposta") or "",
+                    "italiano": r.get("italiano") or "",
+                    "varieta": r.get("varieta") or "cittadino",
+                    "chi": r["chi"], "data": str(r["data"])[:10],
+                }, ensure_ascii=False) + "\n")
             riga = correzione(r)
             if riga:
                 buone.write(json.dumps(riga, ensure_ascii=False) + "\n")

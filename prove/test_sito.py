@@ -98,6 +98,13 @@ class TestPorta(unittest.TestCase):
             with open(os.path.join(d, "voci", "parlante-1a2b3c4d_P1.webm"),
                       "rb") as f:
                 self.assertEqual(f.read(), b"suono")
+            with io.open(os.path.join(d, "voci.jsonl"), encoding="utf-8") as f:
+                voci = [json.loads(x) for x in f]
+            self.assertEqual([(v["audio"], v["ferrarese"], v["esito"])
+                              for v in voci],
+                             [("voci/parlante-1a2b3c4d_P1.webm", "Témp",
+                               "cambiata"),
+                              ("voci/parlante-1a2b3c4d_P2.webm", "", "detta")])
 
     def test_un_nome_cattivo_non_esce_dalla_cartella(self):
         self.assertEqual(porta.nome_audio(dict(RIGA, id="../../x")),
