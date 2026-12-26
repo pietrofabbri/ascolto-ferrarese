@@ -118,7 +118,7 @@ class Trascrittore:
             self._dati()
             self._lessico = {}
             for forma, ipa, _ in self._voci(self.fratello):
-                chiave = stringi(ipa)
+                chiave = tuple(udito.semivocali(stringi(ipa)))
                 if chiave:
                     self._lessico.setdefault(chiave, set()).add(forma)
         return self._lessico
@@ -139,7 +139,8 @@ class Trascrittore:
         if parola:
             letti = self.leggi(parola)
             esito["parola"], esito["letto"] = parola, "/%s/" % "".join(letti)
-            esito["diverso"] = confronto(letti, uditi)
+            esito["diverso"] = confronto(udito.semivocali(letti),
+                                         udito.semivocali(uditi))
             voti = udito.confronta(tabella, self.gruppi, udito.letture(letti),
                                    self.orecchio.vuoto)
             esito["letture"] = [["/%s/" % "".join(s), p]
@@ -148,7 +149,7 @@ class Trascrittore:
                 voti and voti[0][0] >= SICURO) else ""
         elif self.fratello:
             lessico = self.lessico()
-            chiave = list(stringi("".join(uditi)))
+            chiave = udito.semivocali(stringi("".join(uditi)))
             voti = udito.riconosci(tabella, self.gruppi, chiave, lessico,
                                    self.orecchio.vuoto)
             esito["parole"] = [[sorted(lessico[s]), d] for d, s in voti[:3]

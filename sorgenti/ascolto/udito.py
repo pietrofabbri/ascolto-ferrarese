@@ -105,6 +105,16 @@ def ridotta(segni: list) -> list:
     return fuori
 
 
+def semivocali(suoni: list) -> list:
+    """/i/ e /u/ davanti a un'altra vocale, scritte tutte /j/ e /w/."""
+    fuori = list(suoni)
+    for k in range(len(fuori) - 1):
+        if fuori[k] in "iu" and fuori[k + 1] in "aeɛioɔu" and \
+                fuori[k] != fuori[k + 1]:
+            fuori[k] = {"i": "j", "u": "w"}[fuori[k]]
+    return fuori
+
+
 def _somma(valori) -> float:
     valori = [v for v in valori if v > NIENTE]
     if not valori:
@@ -133,9 +143,10 @@ def libera(tabella: list, simboli: list, vuoto: int = 0) -> list:
 
 
 def _chiave(suoni: list) -> str:
-    """Il nome di un segno che dice piu' suoni: nei dittonghi `aj` e `ai`."""
-    if len(suoni) == 1:
-        return suoni[0]
+    """Il nome di uno o due suoni: /i/ e /j/ valgono uguale, e cosi' /u/ e /w/.
+
+    `biànch` si legge /biank/ e si sente /bjank/: e' la stessa pronuncia.
+    """
     return "".join(suoni).replace("j", "i").replace("w", "u")
 
 

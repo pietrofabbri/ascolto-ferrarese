@@ -114,6 +114,13 @@ class TestUdito(unittest.TestCase):
         self.assertEqual(voti[0][1], tuple("kaza"))
         self.assertLess(voti[0][0], 0.01)
 
+    def test_semivocali(self):
+        self.assertEqual(udito.semivocali(list("biank")), list("bjank"))
+        self.assertEqual(udito.semivocali(list("putin")), list("putin"))
+        self.assertEqual(trascrivi.confronto(
+            udito.semivocali(list("biank")), udito.semivocali(list("bjank"))),
+            [])
+
     def test_dubbi(self):
         self.assertEqual(udito.dubbi(list("kasa")), [])
         self.assertIn("/dz/", udito.dubbi(list("kaza"))[0])
