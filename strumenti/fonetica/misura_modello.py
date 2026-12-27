@@ -67,7 +67,7 @@ def esamina(lavoro: tuple) -> dict:
                     altro = c[1 - c.index(suono)]
                     voti = a.confronta([vero, vero[:k] + [altro] + vero[k + 1:]])
                     if voti:
-                        fuori["coppie"].append((c, voti[0][1] == vero,
+                        fuori["coppie"].append((c, suono, voti[0][1] == vero,
                                                 voti[0][0] >= 0.9))
     if lessico:
         # Le voci del lessico passano da `semivocali`, come nel programma.
@@ -103,13 +103,18 @@ def stampa(nome: str, r: list) -> None:
     print("  in fondo alla parola: " + "   ".join("/%s/ %s (%d)" % (
         s, cento(sum(fini[s]), len(fini[s])), len(fini[s]))
         for s in "rnl" if fini[s]))
+    # Nei due versi, separati: se uno dei due suoni e' raro, il numero unico
+    # nasconde che non lo si sente mai (succede con /dz/).
     for c in COPPIE:
-        voti = [(g, s) for x in r for q, g, s in x["coppie"] if q == c]
-        if voti:
-            sicuri = [g for g, s in voti if s]
-            print("  %-13s giuste %s (%d)   se sicuro %s (%d)" % (
-                "/%s/ o /%s/" % c, cento(sum(g for g, _ in voti), len(voti)),
-                len(voti), cento(sum(sicuri), len(sicuri)), len(sicuri)))
+        for vero in c:
+            voti = [(g, s) for x in r for q, v, g, s in x["coppie"]
+                    if (q, v) == (c, vero)]
+            if voti:
+                sicuri = [g for g, s in voti if s]
+                print("  %-9s detto /%s/: giuste %s (%d)   se sicuro %s (%d)" % (
+                    "%s o %s" % c, vero, cento(sum(g for g, _ in voti),
+                    len(voti)), len(voti), cento(sum(sicuri), len(sicuri)),
+                    len(sicuri)))
     if "voti" not in r[0]:
         return
     for soglia, margine in SOGLIE:

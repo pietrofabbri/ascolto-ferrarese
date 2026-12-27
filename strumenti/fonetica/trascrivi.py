@@ -55,7 +55,7 @@ SICURO = 0.9
 SCARTO = 0.3
 MARGINE = 0.5
 SIMILE = 0.6
-ALTRA = 2.0
+ALTRA = 2.5
 
 
 def confronto(letti: list, uditi: list) -> list:
