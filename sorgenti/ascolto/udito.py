@@ -284,6 +284,19 @@ def differenze(a: list, b: list) -> list:
     return fuori[::-1]
 
 
+def pause(tabella: list, vuoto: int = 0, minima: int = 10) -> list:
+    """Gli istanti a meta' di ogni pausa di almeno `minima` istanti."""
+    fuori, inizio = [], None
+    for t, riga in enumerate(tabella):
+        if max(range(len(riga)), key=riga.__getitem__) == vuoto:
+            inizio = t if inizio is None else inizio
+        else:
+            if inizio and t - inizio >= minima:     # non prima del primo suono
+                fuori.append((inizio + t) // 2)
+            inizio = None
+    return fuori
+
+
 class Ascolto:
     """Un audio sentito da uno o piu' modelli, che decidono insieme.
 
@@ -296,6 +309,9 @@ class Ascolto:
     # Per una sequenza che un modello ritiene impossibile: tanto, ma non
     # infinito, altrimenti un modello solo potrebbe mettere il veto.
     PAVIMENTO = -200.0
+    # Oltre questa durata (istanti da 20 ms) si decide una pausa per volta: il
+    # conto cresce con il quadrato, e un minuto di voce costerebbe minuti.
+    LUNGO = 250
 
     def __init__(self, orecchie: list):
         self.orecchie = [(t, classi(s), larghe(classi(s)), v, p)
@@ -304,7 +320,14 @@ class Ascolto:
         self.da_soli = [senza_doppie(ridotta([x for x, _ in segni]))
                         for segni in self.segni]
         self._voti = {}
-        self.uditi = self.apre(self._insieme())
+        tagli = pause(orecchie[0][0], orecchie[0][2]) \
+            if len(orecchie[0][0]) > self.LUNGO else []
+        if tagli:
+            self.uditi = [s for a, b in zip([0] + tagli, tagli + [None])
+                          for s in Ascolto([(t[a:b], *resto)
+                                            for t, *resto in orecchie]).uditi]
+        else:
+            self.uditi = self.apre(self._insieme())
 
     @property
     def accordo(self) -> bool:

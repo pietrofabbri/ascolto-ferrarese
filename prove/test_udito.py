@@ -148,6 +148,14 @@ class TestUdito(unittest.TestCase):
         self.assertEqual([scala[0][1] for _, _, scala in scelte],
                          ["s", "z"] * 6)
 
+    def test_registrazione_lunga_a_pezzi(self):
+        # Sette secondi con le pause: stesso risultato, una pausa per volta.
+        v = {"<pad>": 9}
+        t = tabella(*([v] * 20 + [{"k": 9}, {"a": 9}, {"z": 9}, {"a": 9}]
+                      + [v] * 80) * 4)
+        self.assertEqual(len(udito.pause(t)), 3)
+        self.assertEqual(ascolto(t, t).uditi, list("kaza") * 4)
+
     def test_due_modelli(self):
         # Il primo perde la `n`, il secondo la sente bene: insieme resta.
         senza = tabella({"p": 9}, {"a": 9}, {"<pad>": 5, "n": 4})
