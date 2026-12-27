@@ -436,7 +436,7 @@ class Ascolto:
         Prima si tengono le `quante` parole piu' vicine a quello che si e'
         sentito, poi per ognuna si torna all'audio.
         """
-        from .vincolo import distanza, suoni as stringi
+        from ascolto.vincolo import distanza, suoni as stringi
         uditi = tuple(semivocali(stringi("".join(
             come_si_scrive(self.uditi)))))
         if not uditi:
