@@ -2,7 +2,13 @@
 
 Da una registrazione di una voce umana all'alfabeto fonetico internazionale (IPA), e da lì alla parola ferrarese. È il passo (1) del [README](../../README.md), con il collegamento al passo (2).
 
-I modelli acustici sono due e decidono insieme: `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (licenza Apache 2.0) e, con meno peso, [MultIPA](https://github.com/ctaguchi/multipa) (codice MIT; per i pesi la licenza non è dichiarata). Sono di altri e **non hanno mai sentito il ferrarese**. La coppia è stata scelta con una misura: vedi [MISURE.md](MISURE.md). Quello che esce è un'ipotesi da far controllare a chi parla.
+I modelli acustici sono tre e decidono insieme:
+
+- `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (Apache 2.0), che conta di più;
+- [`Cnam-LMSSC/wav2vec2-italian-phonemizer`](https://huggingface.co/Cnam-LMSSC/wav2vec2-italian-phonemizer) (MIT), che conosce solo l'italiano;
+- [MultIPA](https://github.com/ctaguchi/multipa) (codice MIT; per i pesi la licenza non è dichiarata), che conta di meno.
+
+Sono di altri e **nessuno ha studiato il ferrarese**. Su voci vere della provincia di Ferrara sbagliano insieme circa 10 suoni su 100: vedi [MISURE.md](MISURE.md). A chi somiglia il ferrarese, e che cosa c'è in rete: [VARIETA.md](VARIETA.md). Quello che esce è un'ipotesi da far controllare a chi parla.
 
 ## Installazione, una volta sola
 
@@ -14,7 +20,7 @@ python3 -m venv ~/orecchio
 ~/orecchio/bin/python strumenti/fonetica/trascrivi.py --scarica
 ```
 
-L'ultima riga scarica i modelli (circa 2,5 GB). Da lì in poi il programma non usa la rete, e **l'audio non lascia il computer**.
+L'ultima riga scarica i modelli (circa 3 GB). Da lì in poi il programma non usa la rete, e **l'audio non lascia il computer**.
 
 ## Uso
 
@@ -30,7 +36,7 @@ $O --elenco CARTELLA/voci.jsonl --json > CARTELLA/sentito.jsonl
 
 ## Che cosa dice
 
-- **sentito**: l'IPA su cui i due modelli si mettono meglio d'accordo, senza correzioni. Accanto c'è scritto se ci erano arrivati tutti e due da soli: succede in tre casi su dieci, e allora la parola è tutta giusta sette volte su dieci, contro meno di una su due in generale.
+- **sentito**: l'IPA su cui i modelli si mettono meglio d'accordo. Accanto c'è scritto se i due principali ci erano arrivati da soli: succede una volta su quattro, e allora la parola è tutta giusta più di otto volte su dieci.
 - **diverso**: dove si sente un suono che la grafia non dice.
 - **lettura**: per ogni `s` e `z` della parola, quale suono va meglio con l'audio. È il dubbio della regola 6 di `dati/fonetica.jsonl` del traduttore.
 - **parola**: se non si è detto quale fosse, la parola del glossario, oppure «non l'ho capita».
@@ -38,9 +44,11 @@ $O --elenco CARTELLA/voci.jsonl --json > CARTELLA/sentito.jsonl
 
 ## Di che cosa non fidarsi
 
-- **Vocali aperte** (/ɛ/, /ɔ/): le scrive quasi sempre chiuse. Il segno che scrive non prova niente.
+- **Vocali aperte e chiuse**: `o` aperta o chiusa è giusta quasi nove volte su dieci, `e` meno di otto, e la `è` aperta spesso le sfugge. È un indizio, non una prova.
+- **/ʃ/**: di solito è la `s` ferrarese, che è arretrata. Per cercare la parola valgono uguale.
 - **/dz/**: la scambia quasi sempre per /z/.
-- **La `r` e la `n` in fondo alla parola**: sulle voci di Parma ne perde due su tre, e il secondo modello non le ha recuperate. Se mancano, non vuol dire che non siano state dette.
+- **La `r` e la `n` in fondo alla parola**: dentro una frase le sente quasi nove volte su dieci. In una parola detta da sola può andare peggio: sulle 12 voci di Parma ne perde otto.
+- **Parole brevi**: sotto i quattro suoni il glossario ha troppe parole simili.
 - **L'accento**: i modelli non lo segnano.
 
 ## Come è fatto

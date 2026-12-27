@@ -48,8 +48,8 @@ NOTI = frozenset("a e ɛ i o ɔ u b d f k g l m n p r t v j w ɲ s z".split()
 # Manca anche /dz/, scambiata quasi sempre per /z/: una /z/ sentita puo' essere
 # una /dz/.
 # Un modello che non ha mai visto un suono non puo' votargli contro: al suo posto
-# giudica il piu' vicino fra quelli che conosce. L'italiano non ha /θ/ e /ð/.
-VICINO = {"θ": "s", "ð": "z"}
+# vale il migliore dei piu' vicini che conosce. L'italiano non ha /θ/ e /ð/.
+VICINO = {"θ": ("s", "z"), "ð": ("z", "s")}
 
 # Di quanto la vocale chiusa deve battere l'aperta per crederci, guardando il
 # solo primo modello. Senza, /ɛ/ e /ɔ/ non uscirebbero quasi mai. Scelte su otto
@@ -349,9 +349,10 @@ class Ascolto:
     def _uno(self, quale: int, suoni, larghi: bool = False) -> float:
         tabella, gruppi, larghi_, vuoto, _ = self.orecchie[quale]
         gruppi = larghi_ if larghi else gruppi
-        return compatibilita(tabella, gruppi, [
-            VICINO[s] if s in VICINO and s not in gruppi else s
-            for s in suoni], vuoto)
+        ignoti = {s for s in suoni if s in VICINO and s not in gruppi}
+        return max(compatibilita(tabella, gruppi, [
+            VICINO[s][k] if s in ignoti else s for s in suoni], vuoto)
+            for k in ((0, 1) if ignoti else (0,)))
 
     def apre(self, suoni) -> list:
         """La stessa pronuncia, con ogni `e` e `o` decisa aperta o chiusa.
