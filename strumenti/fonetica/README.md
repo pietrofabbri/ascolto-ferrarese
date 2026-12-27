@@ -2,7 +2,7 @@
 
 Da una registrazione di una voce umana all'alfabeto fonetico internazionale (IPA), e da lì alla parola ferrarese. È il passo (1) del [README](../../README.md), con il collegamento al passo (2).
 
-Il modello acustico è di altri, `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (licenza Apache 2.0), e **non ha mai sentito il ferrarese**. È stato scelto fra cinque con una misura: vedi [MISURE.md](MISURE.md). Quello che esce è un'ipotesi da far controllare a chi parla.
+I modelli acustici sono due e decidono insieme: `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (licenza Apache 2.0) e, con meno peso, [MultIPA](https://github.com/ctaguchi/multipa) (codice MIT; per i pesi la licenza non è dichiarata). Sono di altri e **non hanno mai sentito il ferrarese**. La coppia è stata scelta con una misura: vedi [MISURE.md](MISURE.md). Quello che esce è un'ipotesi da far controllare a chi parla.
 
 ## Installazione, una volta sola
 
@@ -14,7 +14,7 @@ python3 -m venv ~/orecchio
 ~/orecchio/bin/python strumenti/fonetica/trascrivi.py --scarica
 ```
 
-L'ultima riga scarica il modello (1,2 GB). Da lì in poi il programma non usa la rete, e **l'audio non lascia il computer**.
+L'ultima riga scarica i modelli (circa 2,5 GB). Da lì in poi il programma non usa la rete, e **l'audio non lascia il computer**.
 
 ## Uso
 
@@ -30,30 +30,22 @@ $O --elenco CARTELLA/voci.jsonl --json > CARTELLA/sentito.jsonl
 
 ## Che cosa dice
 
-```
-bianch.wav
-  sentito      [bjank]
-  da guardare  n (44%)
-  si legge     /biank/   (biànch)
-  letture      /biank/ 100%
-```
-
-- **sentito**: l'IPA come l'ha scritta il modello, senza correzioni.
-- **da guardare**: i suoni meno sicuri.
+- **sentito**: l'IPA su cui i due modelli si mettono meglio d'accordo, senza correzioni. Accanto c'è scritto se ci erano arrivati tutti e due da soli: succede in tre casi su dieci, e allora la parola è tutta giusta sette volte su dieci, contro meno di una su due in generale.
 - **diverso**: dove si sente un suono che la grafia non dice.
-- **letture**: fra le pronunce che la grafia permette, quale va meglio con l'audio. Riguarda `s` e `z`, il dubbio della regola 6 di `dati/fonetica.jsonl` del traduttore.
+- **lettura**: per ogni `s` e `z` della parola, quale suono va meglio con l'audio. È il dubbio della regola 6 di `dati/fonetica.jsonl` del traduttore.
 - **parola**: se non si è detto quale fosse, la parola del glossario, oppure «non l'ho capita».
+- **dubbio**: che cosa ricontrollare. «Forse è stato detto altro» vuol dire che l'audio è lontano dalla parola scritta: capita anche con una parola su dodici fra quelle dette bene, quindi va riascoltata e non scartata.
 
 ## Di che cosa non fidarsi
 
-- **Vocali aperte e chiuse** (/e/ o /ɛ/, /o/ o /ɔ/): ne indovina circa due su tre. Il segno che scrive non prova niente.
+- **Vocali aperte** (/ɛ/, /ɔ/): le scrive quasi sempre chiuse. Il segno che scrive non prova niente.
 - **/dz/**: la scambia quasi sempre per /z/.
-- **La `r` e la `n` in fondo alla parola**: sulle voci di Parma spesso le perde. Se mancano, non vuol dire che non siano state dette.
-- **L'accento**: il modello non lo segna.
+- **La `r` e la `n` in fondo alla parola**: sulle voci di Parma ne perde due su tre, e il secondo modello non le ha recuperate. Se mancano, non vuol dire che non siano state dette.
+- **L'accento**: i modelli non lo segnano.
 
 ## Come è fatto
 
 - `sorgenti/ascolto/udito.py`: la parte senza modelli, con i test in `prove/test_udito.py`. Nessuna dipendenza.
-- `modello.py`: il modello acustico. È l'unico file che ha bisogno di librerie esterne.
+- `modello.py`: i modelli acustici. È l'unico file che ha bisogno di librerie esterne.
 - `trascrivi.py`: il programma.
 - `misura_modello.py`: le misure.

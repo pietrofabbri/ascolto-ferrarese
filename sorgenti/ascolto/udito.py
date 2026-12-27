@@ -42,10 +42,10 @@ NOTI = frozenset("a e ɛ i o ɔ u b d f k g l m n p r t v j w ɲ s z".split()
 
 # Dove la grafia non dice il suono: le letture da mettere a confronto. E' il
 # dubbio della regola 6 di `dati/fonetica.jsonl` del fratello. Le vocali aperte
-# e chiuse (/e/ e /ɛ/, /o/ e /ɔ/) **non ci sono**: su parole trascritte da
-# fonetisti il modello ne indovina due su tre, troppo poco per proporre
-# qualcosa (`strumenti/fonetica/MISURE.md`). Manca anche /dz/: il modello la
-# scambia quasi sempre per /z/, quindi una /z/ sentita puo' essere una /dz/.
+# e chiuse (/e/ e /ɛ/, /o/ e /ɔ/) **non ci sono**: i modelli scrivono quasi
+# sempre la chiusa, qualunque sia stata detta (`strumenti/fonetica/MISURE.md`).
+# Manca anche /dz/, scambiata quasi sempre per /z/: una /z/ sentita puo' essere
+# una /dz/.
 DUBBIE = {"s": ("s", "z"), "z": ("z", "s", "ts", "θ", "ð")}
 
 
