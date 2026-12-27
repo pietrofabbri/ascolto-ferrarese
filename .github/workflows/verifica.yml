@@ -64,6 +64,7 @@ jobs:
           python3 prove/test_accoppiamento.py
           python3 prove/test_vincolo.py
           python3 prove/test_contesto.py
+          python3 prove/test_sito.py
 
       - name: L'orecchio fonetico, senza modello
         # Il modello acustico pesa piu' di un gigabyte e qui non si scarica: si

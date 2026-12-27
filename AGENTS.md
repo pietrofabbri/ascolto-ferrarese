@@ -19,6 +19,9 @@ documento e' la regola e questo non la sostituisce.
 6. **Nessuna rete a runtime.** Qui vale più che altrove: un sistema che
    ascolta e manda audio fuori da casa è un sistema che registra persone senza
    che nessuno lo sappia.
+   **Un'eccezione, chiesta da Pietro il 2026-12-26:** il sito in `sito/`, che
+   manda parole e voci a un server privato. La persona lo sa prima di cominciare
+   e può cancellare tutto. Vale solo per quella cartella (`sito/README.md`).
 
 ## La regola che questo repository aggiunge
 
