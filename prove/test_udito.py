@@ -6,9 +6,12 @@ Il modello vero si misura con `strumenti/fonetica/misura_modello.py`.
 """
 from __future__ import annotations
 
+import collections
+import itertools
 import json
 import math
 import os
+import random
 import sys
 import unittest
 
@@ -98,6 +101,26 @@ class TestUdito(unittest.TestCase):
             (.01, .97, .01, .01), (.01, .01, .97, .01), (.01, .01, .01, .97))]
         g = udito.classi(simboli)
         self.assertGreater(udito.compatibilita(t, g, ["a", "dz"]), -0.2)
+
+    def test_compatibilita_contro_la_forza_bruta(self):
+        # Tutti i modi di riempire gli istanti, sommati uno per uno.
+        simboli = ["<pad>", "a", "i", "t", "ʃ", "tʃ", "aɪ"]
+        g, caso = udito.classi(simboli), random.Random(3)
+        for istanti in (1, 2, 3, 4):
+            t = []
+            for _ in range(istanti):
+                pesi = [caso.random() for _ in simboli]
+                t.append([math.log(p / sum(pesi)) for p in pesi])
+            somme = collections.Counter()
+            for strada in itertools.product(range(7), repeat=istanti):
+                detta = "".join(simboli[c] for k, c in enumerate(strada)
+                                if c and (not k or strada[k - 1] != c))
+                somme[detta.replace("ɪ", "i")] += math.exp(
+                    sum(t[k][c] for k, c in enumerate(strada)))
+            for suoni in (["a"], ["a", "i"], ["tʃ"], ["tʃ", "a", "i"]):
+                x = udito.compatibilita(t, g, suoni)
+                self.assertAlmostEqual(math.exp(x) if x > udito.NIENTE else 0,
+                                       somme["".join(suoni)], places=9)
 
     def test_piu_suoni_che_istanti(self):
         t = tabella({"a": 9})
