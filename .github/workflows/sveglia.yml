@@ -1,0 +1,26 @@
+name: Sveglia del server
+
+# Il piano gratuito di Supabase mette in pausa un progetto che per una settimana
+# non riceve quasi richieste, e il sito smetterebbe di raccogliere. Ogni giorno
+# si fa qualche domanda con una chiave che non esiste: il server guarda
+# nell'archivio, risponde «link» e non succede altro.
+on:
+  schedule:
+    - cron: '17 5,11,17 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  sveglia:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Tre domande al server
+        run: |
+          for i in 1 2 3; do
+            curl -sS --fail --max-time 30 --retry 3 \
+              -H 'content-type: application/json' \
+              -H 'apikey: sb_publishable_yR6D3CztXgJe6vfLA_4HCA_UxaMePhZ' \
+              -d '{"chiave":"sveglia-non-apre-niente","richiesta":{"azione":"leggi"}}' \
+              https://bqkpaijsrbmxxrybdbpl.supabase.co/rest/v1/rpc/raccogli | grep -q '"link"'
+          done
