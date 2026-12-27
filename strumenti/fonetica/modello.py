@@ -1,12 +1,18 @@
 # -*- coding: utf-8 -*-
-"""Il modello acustico: da un file audio alla tabella dei suoni.
+"""I modelli acustici: da un file audio alle tabelle dei suoni.
 
-E' `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (Xu e altri, 2021; licenza Apache
-2.0), addestrato a scrivere IPA in molte lingue. **Non ha mai sentito il
-ferrarese.** Perche' questo e non un altro: vedi `MISURE.md`.
+Sono due, tutti e due addestrati a scrivere IPA in molte lingue:
 
-Gira sul computer di chi ha la registrazione. L'audio non esce mai di li'. La
-rete si usa una volta sola, per scaricare il modello, e solo se lo si chiede.
+- `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (Meta, licenza Apache 2.0), il piu'
+  bravo da solo;
+- MultIPA (Taguchi e altri, 2023), dal progetto `ctaguchi/multipa` con licenza
+  MIT. Da solo sbaglia di piu', ma in punti diversi.
+
+**Nessuno dei due ha mai sentito il ferrarese.** Perche' questi, e perche'
+insieme: vedi `MISURE.md`.
+
+Girano sul computer di chi ha la registrazione. L'audio non esce mai di li'. La
+rete si usa una volta sola, per scaricarli, e solo se lo si chiede.
 """
 from __future__ import annotations
 
@@ -14,9 +20,15 @@ import json
 import os
 import subprocess
 
-NOME = "facebook/wav2vec2-xlsr-53-espeak-cv-ft"
-# La versione esatta: un modello che cambia sotto i piedi cambia le misure.
-VERSIONE = "2c733782da5604684829819a5eb744c193fe9398"
+# (nome, versione, peso). La versione e' esatta: un modello che cambia sotto i
+# piedi cambia le misure. Il peso del secondo e' scelto sulla meta' delle lingue
+# del banco e controllato sull'altra meta'.
+MODELLI = (
+    ("facebook/wav2vec2-xlsr-53-espeak-cv-ft",
+     "2c733782da5604684829819a5eb744c193fe9398", 1.0),
+    ("ctaguchi/wav2vec2-large-xlsr-japlmthufielta-ipa1000-ns",
+     "f03b7a7370ee2ee8f025190608651be8af082a61", 0.3),
+)
 CAMPIONI = 16000
 
 
@@ -33,28 +45,34 @@ def leggi_audio(percorso: str):
 
 
 class Orecchio:
-    """Il modello caricato. `simboli` sono i segni, nell'ordine delle colonne."""
+    """I modelli caricati. `ascolta` da' quello che serve a `udito.Ascolto`."""
 
-    vuoto = 0
-
-    def __init__(self, scarica: bool = False):
+    def __init__(self, scarica: bool = False, modelli=MODELLI):
         if not scarica:
             os.environ.setdefault("HF_HUB_OFFLINE", "1")
         import torch
         from huggingface_hub import snapshot_download
         from transformers import Wav2Vec2ForCTC
-        cartella = snapshot_download(NOME, revision=VERSIONE,
-                                     local_files_only=not scarica)
-        with open(os.path.join(cartella, "vocab.json"), encoding="utf-8") as f:
-            vocabolario = json.load(f)
-        self.simboli = sorted(vocabolario, key=vocabolario.get)
         self._torch = torch
         self.dove = "mps" if torch.backends.mps.is_available() else "cpu"
-        self.modello = Wav2Vec2ForCTC.from_pretrained(cartella)
-        self.modello.to(self.dove).eval()
+        self.modelli = []
+        for nome, versione, peso in modelli:
+            cartella = snapshot_download(nome, revision=versione,
+                                         local_files_only=not scarica)
+            with open(os.path.join(cartella, "vocab.json"),
+                      encoding="utf-8") as f:
+                vocabolario = json.load(f)
+            modello = Wav2Vec2ForCTC.from_pretrained(cartella)
+            modello.to(self.dove).eval()
+            self.modelli.append((
+                modello, sorted(vocabolario, key=vocabolario.get),
+                modello.config.pad_token_id, peso))
 
     def ascolta(self, audio) -> list:
-        """La tabella: una riga ogni 20 millesimi di secondo."""
+        """(tabella, simboli, vuoto, peso) per ogni modello.
+
+        La tabella ha una riga ogni 20 millesimi di secondo.
+        """
         torch = self._torch
         # Il modello ha una finestra di 25 ms e ne vuole piu' d'una: sotto il
         # decimo di secondo non c'e' una parola, e sarebbe un errore oscuro.
@@ -65,6 +83,10 @@ class Orecchio:
             raise ValueError("audio muto")
         x = torch.tensor(audio)
         x = (x - x.mean()) / torch.sqrt(x.var(unbiased=False) + 1e-7)
-        with torch.no_grad():
-            y = self.modello(x[None].to(self.dove)).logits[0].float().cpu()
-        return torch.log_softmax(y, -1).tolist()
+        fuori = []
+        for modello, simboli, vuoto, peso in self.modelli:
+            with torch.no_grad():
+                y = modello(x[None].to(self.dove)).logits[0].float().cpu()
+            fuori.append((torch.log_softmax(y, -1).tolist(), simboli, vuoto,
+                          peso))
+        return fuori

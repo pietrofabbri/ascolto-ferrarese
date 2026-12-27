@@ -7,7 +7,7 @@ probabile ciascun suono. Qui si fanno due cose con quella tabella:
 
 - **la trascrizione libera** (`libera`): il suono piu' probabile, istante per
   istante. Nessun lessico e nessuna grafia: e' quello che si e' sentito;
-- **il confronto fra letture** (`confronta`): date due o piu' pronunce
+- **il confronto fra letture** (`Ascolto.confronta`): date due o piu' pronunce
   possibili della **stessa** parola (`casa` con /s/ o con /z/), quanto e'
   compatibile l'audio con ciascuna. E' una domanda piu' facile della prima, ed
   e' quella che serve dove la grafia non dice il suono.
@@ -63,6 +63,10 @@ def spezza(ipa: str) -> list:
     return fuori
 
 
+def _e_un_suono(simbolo: str) -> bool:
+    return not simbolo.startswith(("<", "[")) and bool(spezza(simbolo))
+
+
 def classi(simboli: list) -> dict:
     """Da ogni segno elementare alle colonne del modello che lo dicono.
 
@@ -75,13 +79,27 @@ def classi(simboli: list) -> dict:
     """
     fuori = {}
     for colonna, simbolo in enumerate(simboli):
-        if simbolo.startswith("<") or simbolo.startswith("["):
+        if not _e_un_suono(simbolo):
             continue
-        suoni = spezza(simbolo)
-        if suoni:
-            fuori.setdefault("".join(suoni), []).append(colonna)
-            if nasale(simbolo):
-                fuori.setdefault("".join(suoni) + "n", []).append(colonna)
+        suoni = "".join(spezza(simbolo))
+        fuori.setdefault(suoni, []).append(colonna)
+        if nasale(simbolo):
+            fuori.setdefault(suoni + "n", []).append(colonna)
+    return fuori
+
+
+def stesse_vocali(suoni) -> list:
+    """/ɛ/ come /e/ e /ɔ/ come /o/: la grafia non le distingue."""
+    return [s.replace("ɛ", "e").replace("ɔ", "o") for s in suoni]
+
+
+def larghe(gruppi: dict) -> dict:
+    """Le classi di `classi`, con le vocali aperte e chiuse insieme."""
+    fuori = {}
+    for nome, colonne in gruppi.items():
+        nome = "".join(stesse_vocali(nome))
+        fuori[nome] = fuori.get(nome, []) + [
+            c for c in colonne if c not in fuori.get(nome, [])]
     return fuori
 
 
@@ -136,7 +154,7 @@ def libera(tabella: list, simboli: list, vuoto: int = 0) -> list:
         p = math.exp(riga[colonna])
         if colonna == prima and colonna != vuoto:
             fuori[-1][1] = max(fuori[-1][1], p)
-        elif colonna != vuoto and not simboli[colonna].startswith(("<", "[")):
+        elif colonna != vuoto and _e_un_suono(simboli[colonna]):
             fuori.append([simboli[colonna].replace("▁", ""), p])
         prima = colonna
     return [(s, round(p, 3)) for s, p in fuori if s]
@@ -195,31 +213,166 @@ def compatibilita(tabella: list, gruppi: dict, suoni: list,
                   + [ora.get(s, NIENTE) for s in segni if s[0] + s[1] == n])
 
 
-def letture(suoni: list, massimo: int = 64) -> list:
-    """Le pronunce che la stessa grafia permette, la scritta per prima."""
-    fuori = [[]]
-    for suono in suoni:
-        scelte = DUBBIE.get(suono, (suono,))
-        if len(fuori) * len(scelte) > massimo:
-            scelte = (suono,)
-        fuori = [f + [s] for f in fuori for s in scelte]
+def scegli_letture(voto, letti: list) -> list:
+    """Per ogni suono dubbio della parola letta, quale va meglio con l'audio.
+
+    `voto` e' la funzione che dice la compatibilita' di una sequenza. I dubbi si
+    guardano **uno per uno**, tenendo fermi gli altri suoni: cosi' una frase con
+    dieci `s` costa dieci confronti e non mille, e ogni `s` ha la sua risposta.
+    Si passa due volte, perche' la scelta di un suono puo' spostare il vicino.
+
+    Restituisce (posizione, suono scritto, [(probabilita', suono), ...]).
+    """
+    ora, fuori = list(letti), []
+    for _ in range(2):
+        fuori = []
+        for k, scritto in enumerate(letti):
+            if scritto not in DUBBIE:
+                continue
+            voti = [voto(ora[:k] + [s] + ora[k + 1:])
+                    for s in DUBBIE[scritto]]
+            totale = _somma(voti)
+            if totale == NIENTE:
+                continue
+            scala = sorted(((round(math.exp(v - totale), 4), s)
+                            for v, s in zip(voti, DUBBIE[scritto])),
+                           key=lambda x: -x[0])
+            ora[k] = scala[0][1]
+            fuori.append((k, scritto, scala))
     return fuori
 
 
-def confronta(tabella: list, gruppi: dict, pronunce: list,
-              vuoto: int = 0) -> list:
-    """(probabilita', suoni) delle pronunce date, dalla piu' compatibile.
+def senza_doppie(suoni: list) -> list:
+    return [s for k, s in enumerate(suoni) if not k or suoni[k - 1] != s]
 
-    Le probabilita' sommano a uno **fra le pronunce date**: se nessuna e'
-    quella giusta, la meno sbagliata sembra sicura lo stesso. Per questo chi
-    chiama guarda sempre anche la trascrizione libera.
+
+def differenze(a: list, b: list) -> list:
+    """Le mosse che portano da `a` a `b`: (posizione in a, suono, suono).
+
+    Un suono vuoto vuol dire tolto o aggiunto.
     """
-    voti = [(compatibilita(tabella, gruppi, p, vuoto), p) for p in pronunce]
-    totale = _somma(v for v, _ in voti)
-    if totale == NIENTE:
-        return []
-    return sorted(((round(math.exp(v - totale), 4), p) for v, p in voti),
-                  key=lambda x: -x[0])
+    n, m = len(a), len(b)
+    c = [[i + j if not i or not j else 0 for j in range(m + 1)]
+         for i in range(n + 1)]
+    for i in range(1, n + 1):
+        for j in range(1, m + 1):
+            c[i][j] = min(c[i - 1][j] + 1, c[i][j - 1] + 1,
+                          c[i - 1][j - 1] + (a[i - 1] != b[j - 1]))
+    i, j, fuori = n, m, []
+    while i or j:
+        if i and j and c[i][j] == c[i - 1][j - 1] + (a[i - 1] != b[j - 1]):
+            if a[i - 1] != b[j - 1]:
+                fuori.append((i - 1, a[i - 1], b[j - 1]))
+            i, j = i - 1, j - 1
+        elif i and c[i][j] == c[i - 1][j] + 1:
+            fuori.append((i - 1, a[i - 1], ""))
+            i -= 1
+        else:
+            fuori.append((i, "", b[j - 1]))
+            j -= 1
+    return fuori[::-1]
+
+
+class Ascolto:
+    """Un audio sentito da uno o piu' modelli, che decidono insieme.
+
+    `orecchie` e' un elenco di (tabella, simboli, vuoto, peso). Ogni modello
+    dice quanto l'audio e' compatibile con una sequenza di suoni; il voto e' la
+    somma pesata. Modelli diversi sbagliano in punti diversi, e dove da soli
+    arrivano alla stessa trascrizione ci si puo' fidare di piu'.
+    """
+
+    # Per una sequenza che un modello ritiene impossibile: tanto, ma non
+    # infinito, altrimenti un modello solo potrebbe mettere il veto.
+    PAVIMENTO = -200.0
+
+    def __init__(self, orecchie: list):
+        self.orecchie = [(t, classi(s), larghe(classi(s)), v, p)
+                         for t, s, v, p in orecchie]
+        self.segni = [libera(t, s, v) for t, s, v, _ in orecchie]
+        self.da_soli = [senza_doppie(ridotta([x for x, _ in segni]))
+                        for segni in self.segni]
+        self._voti = {}
+        self.uditi = self._insieme()
+
+    @property
+    def accordo(self) -> bool:
+        """Piu' modelli, e ognuno da solo ha scritto gli stessi suoni."""
+        return len(self.da_soli) > 1 and all(
+            d == self.da_soli[0] for d in self.da_soli) and bool(self.uditi)
+
+    def voto(self, suoni, larghi: bool = False) -> float:
+        """Con `larghi`, le vocali aperte e chiuse valgono uguale."""
+        if larghi:
+            suoni = stesse_vocali(suoni)
+        chiave = (tuple(suoni), larghi)
+        if chiave not in self._voti:
+            voti = [(compatibilita(t, gl if larghi else g, list(suoni), v), p)
+                    for t, g, gl, v, p in self.orecchie]
+            self._voti[chiave] = NIENTE if all(
+                x == NIENTE for x, _ in voti) else sum(
+                    p * max(x, self.PAVIMENTO) for x, p in voti)
+        return self._voti[chiave]
+
+    def _insieme(self) -> list:
+        """La sequenza che mette meglio d'accordo i modelli.
+
+        Si parte dalla migliore fra quelle che ognuno ha scritto da solo, e si
+        provano una per una le differenze con le altre, finche' si migliora.
+        """
+        proposte = [d for d in self.da_soli if d]
+        if not proposte:
+            return []
+        ora = max(proposte, key=self.voto)
+        while True:
+            prove = [senza_doppie(ora[:k] + ([dopo] if dopo else [])
+                                  + ora[k + bool(prima):])
+                     for altra in proposte
+                     for k, prima, dopo in differenze(ora, altra)]
+            meglio = max([p for p in prove if p] or [ora], key=self.voto)
+            if self.voto(meglio) <= self.voto(ora):
+                return ora
+            ora = meglio
+
+    def scarto(self, suoni) -> float:
+        """Quanto `suoni` spiega l'audio peggio di quello che si e' sentito.
+
+        E' diviso per i suoni: vicino a zero va bene quanto l'ascolto libero,
+        piu' e' alto piu' e' tirato. Le vocali aperte e chiuse non contano.
+        """
+        if not self.uditi or not suoni or self.voto(suoni, True) == NIENTE:
+            return float("inf")
+        return round((self.voto(self.uditi, True) - self.voto(suoni, True))
+                     / max(len(self.uditi), len(suoni)), 3)
+
+    def confronta(self, pronunce: list) -> list:
+        """(probabilita', suoni) delle pronunce date, dalla piu' compatibile.
+
+        Le probabilita' sommano a uno **fra le pronunce date**: se nessuna e'
+        quella giusta, la meno sbagliata sembra sicura lo stesso. Per questo
+        chi chiama guarda sempre anche lo `scarto`.
+        """
+        totale = _somma([self.voto(p) for p in pronunce])
+        if totale == NIENTE:
+            return []
+        return sorted(((round(math.exp(self.voto(p) - totale), 4), p)
+                       for p in pronunce), key=lambda x: -x[0])
+
+    def riconosci(self, lessico: dict, quante: int = 40) -> list:
+        """(scarto, suoni) delle parole del lessico, dalla piu' compatibile.
+
+        `lessico` va da una sequenza di suoni (una tupla) alle sue scritture.
+        Prima si tengono le `quante` parole piu' vicine a quello che si e'
+        sentito, poi per ognuna si torna all'audio.
+        """
+        from .vincolo import distanza, suoni as stringi
+        uditi = tuple(semivocali(stringi("".join(self.uditi))))
+        if not uditi:
+            return []
+        vicine = sorted(lessico, key=lambda s: (
+            distanza(uditi, s) / max(len(uditi), len(s)), s))[:quante]
+        return sorted((self.scarto(s), s) for s in vicine
+                      if self.scarto(s) < float("inf"))
 
 
 def dubbi(suoni: list) -> list:

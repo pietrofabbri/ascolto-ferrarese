@@ -21,12 +21,11 @@ rete. Installazione: `strumenti/fonetica/README.md`.
 
 Per ogni audio dice:
 
-- **sentito**: l'IPA cosi' come l'ha scritta il modello, senza correzioni;
-- **da guardare**: i suoni meno sicuri, e quelli che le regole di lettura del
-  progetto non prevedono;
-- con una parola: **letture**, cioe' fra le pronunce che la grafia permette
-  quale va meglio con l'audio, e **diverso**, dove quello che si sente non e'
-  quello che la grafia dice;
+- **sentito**: l'IPA su cui i due modelli arrivano insieme, e se da soli
+  avevano scritto la stessa cosa;
+- **dubbio**: i suoni che le regole di lettura del progetto non prevedono;
+- con una parola: **lettura**, cioe' per ogni `s` e `z` quale suono si sente, e
+  **diverso**, dove quello che si sente non e' quello che la grafia dice;
 - senza: **parole**, le parole del glossario che ci somigliano, o niente.
 
 `--json` scrive una riga JSON per audio. `attendibilita` e' sempre "I": il
@@ -48,50 +47,34 @@ sys.path[:0] = [QUI, os.path.join(RADICE, "sorgenti"),
 from ascolto import udito                                        # noqa: E402
 from ascolto.vincolo import suoni as stringi                     # noqa: E402
 
-# Sotto questa probabilita' un suono e' da riascoltare; sopra quest'altra una
-# lettura si propone. I numeri che le motivano sono in `MISURE.md`.
-INCERTO = 0.6
+# Da quando una lettura si propone, quanto puo' essere tirata una parola per
+# essere riconosciuta e quanto deve staccare la seconda, fin dove si dice che
+# «somiglia», e da dove si dice che e' un'altra parola. I numeri che motivano le
+# soglie sono in `MISURE.md`.
 SICURO = 0.9
 SCARTO = 0.3
 MARGINE = 0.5
-
-
-def senza_doppie(suoni: list) -> list:
-    return [s for k, s in enumerate(suoni) if not k or suoni[k - 1] != s]
+SIMILE = 0.6
+ALTRA = 2.0
 
 
 def confronto(letti: list, uditi: list) -> list:
     """I punti in cui la lettura e l'ascolto non coincidono."""
-    n, m = len(letti), len(uditi)
-    c = [[i + j if not i or not j else 0 for j in range(m + 1)]
-         for i in range(n + 1)]
-    for i in range(1, n + 1):
-        for j in range(1, m + 1):
-            c[i][j] = min(c[i - 1][j] + 1, c[i][j - 1] + 1,
-                          c[i - 1][j - 1] + (letti[i - 1] != uditi[j - 1]))
-    i, j, fuori = n, m, []
-    while i or j:
-        if i and j and c[i][j] == c[i - 1][j - 1] + (
-                letti[i - 1] != uditi[j - 1]):
-            if letti[i - 1] != uditi[j - 1]:
-                fuori.append("/%s/ letta, /%s/ sentita (suono %d)" % (
-                    letti[i - 1], uditi[j - 1], i))
-            i, j = i - 1, j - 1
-        elif i and c[i][j] == c[i - 1][j] + 1:
-            fuori.append("/%s/ letta, non sentita (suono %d)" % (
-                letti[i - 1], i))
-            i -= 1
+    fuori = []
+    for k, a, b in udito.differenze(letti, uditi):
+        if a and b:
+            fuori.append("/%s/ letta, /%s/ sentita (suono %d)" % (a, b, k + 1))
+        elif a:
+            fuori.append("/%s/ letta, non sentita (suono %d)" % (a, k + 1))
         else:
             fuori.append("/%s/ sentita, non scritta (dopo il suono %d)" % (
-                uditi[j - 1], i))
-            j -= 1
-    return fuori[::-1]
+                b, k))
+    return fuori
 
 
 class Trascrittore:
     def __init__(self, orecchio, fratello: str = ""):
         self.orecchio = orecchio
-        self.gruppi = udito.classi(orecchio.simboli)
         self.fratello = fratello
         self._lessico = None
         self._suona = None
@@ -123,7 +106,7 @@ class Trascrittore:
             if not ipa:
                 return []
             fuori += udito.spezza(ipa)
-        return senza_doppie(fuori)
+        return udito.senza_doppie(fuori)
 
     def lessico(self) -> dict:
         if self._lessico is None:
@@ -137,65 +120,74 @@ class Trascrittore:
         return self._lessico
 
     def trascrivi(self, audio, parola: str = "") -> dict:
-        tabella = self.orecchio.ascolta(audio)
-        segni = udito.libera(tabella, self.orecchio.simboli,
-                             self.orecchio.vuoto)
-        uditi = senza_doppie(udito.ridotta([s for s, _ in segni]))
-        esito = {"sentito": "[%s]" % "".join(s for s, _ in segni),
-                 "suoni": uditi,
-                 "incerti": [[s, p] for s, p in segni if p < INCERTO],
+        ascolto = udito.Ascolto(self.orecchio.ascolta(audio))
+        uditi = ascolto.uditi
+        esito = {"sentito": "[%s]" % "".join(uditi), "suoni": uditi,
+                 "accordo": ascolto.accordo,
+                 "ogni_modello": ["[%s]" % "".join(s for s, _ in segni)
+                                  for segni in ascolto.segni],
                  "dubbi": udito.dubbi(uditi),
                  "attendibilita": "I", "da_verificare": True}
-        if not segni:
+        if not uditi:
             esito["dubbi"].append("nessun suono riconosciuto")
             return esito
         if parola:
-            letti = self.leggi(parola)
-            esito["parola"], esito["letto"] = parola, "/%s/" % "".join(letti)
-            esito["diverso"], esito["letture"], esito["lettura"] = [], [], ""
-            if not letti:
-                esito["dubbi"].append("la parola ha una lettera che le regole "
-                                      "di lettura non conoscono")
-                return esito
-            esito["diverso"] = confronto(udito.semivocali(letti),
-                                         udito.semivocali(uditi))
-            voti = udito.confronta(tabella, self.gruppi, udito.letture(letti),
-                                   self.orecchio.vuoto)
-            esito["letture"] = [["/%s/" % "".join(s), p]
-                                for p, s in voti[:3] if p >= 0.05]
-            esito["lettura"] = esito["letture"][0][0] if (
-                voti and voti[0][0] >= SICURO) else ""
+            self._con_la_parola(esito, ascolto, parola)
         elif self.fratello:
             lessico = self.lessico()
-            chiave = udito.semivocali(stringi("".join(uditi)))
-            voti = udito.riconosci(tabella, self.gruppi, chiave, lessico,
-                                   self.orecchio.vuoto)
+            voti = ascolto.riconosci(lessico)
             esito["parole"] = [[sorted(lessico[s]), d] for d, s in voti[:3]
-                               if d <= 2 * SCARTO]
+                               if d <= SIMILE]
             sicura = voti and voti[0][0] <= SCARTO and (
                 len(voti) == 1 or voti[1][0] - voti[0][0] >= MARGINE)
             esito["riconosciuta"] = sorted(lessico[voti[0][1]]) if sicura else []
         return esito
 
+    def _con_la_parola(self, esito: dict, ascolto, parola: str) -> None:
+        letti = self.leggi(parola)
+        esito.update(parola=parola, letto="/%s/" % "".join(letti), diverso=[],
+                     letture=[], lettura="")
+        if not letti:
+            esito["dubbi"].append("la parola ha una lettera che le regole di "
+                                  "lettura non conoscono")
+            return
+        esito["diverso"] = confronto(
+            udito.semivocali(udito.stesse_vocali(letti)),
+            udito.semivocali(udito.stesse_vocali(ascolto.uditi)))
+        scelte = udito.scegli_letture(ascolto.voto, letti)
+        migliore = list(letti)
+        for k, _, scala in scelte:
+            migliore[k] = scala[0][1]
+        esito["scarto"] = ascolto.scarto(migliore)
+        if esito["scarto"] > ALTRA:
+            if esito["scarto"] == float("inf"):
+                esito["scarto"] = None      # JSON non ha l'infinito
+            esito["dubbi"].append("quello che si sente e' lontano dalla parola "
+                                  "scritta: forse e' stato detto altro")
+            return
+        esito["letture"] = [{"suono": k + 1, "scritto": s, "sentito": [
+            [x, p] for p, x in scala if p >= 0.05]} for k, s, scala in scelte]
+        if all(scala[0][0] >= SICURO for _, _, scala in scelte):
+            esito["lettura"] = "/%s/" % "".join(migliore)
+
 
 def racconta(nome: str, e: dict) -> str:
-    righe = ["%s" % nome, "  sentito      %s" % e["sentito"]]
-    if e.get("incerti"):
-        righe.append("  da guardare  " + ", ".join(
-            "%s (%d%%)" % (s, round(100 * p)) for s, p in e["incerti"]))
-    for d in e["dubbi"]:
-        righe.append("  dubbio       " + d)
+    righe = [nome, "  sentito      %s   %s" % (
+        e["sentito"], "i due modelli sono d'accordo" if e["accordo"] else
+        "da soli: " + " ".join(e["ogni_modello"]))]
+    righe += ["  dubbio       " + d for d in e["dubbi"]]
     if "letto" in e:
         righe.append("  si legge     %s   (%s)" % (e["letto"], e["parola"]))
         righe += ["  diverso      " + d for d in e["diverso"]]
-        righe.append("  letture      " + (", ".join(
-            "%s %d%%" % (s, round(100 * p)) for s, p in e["letture"]) or "-"))
+        for v in e["letture"]:
+            righe.append("  lettura      %s scritta (suono %d): %s" % (
+                v["scritto"], v["suono"], ", ".join(
+                    "/%s/ %d%%" % (x, round(100 * p)) for x, p in v["sentito"])))
     if "parole" in e:
+        somiglia = ", ".join(" / ".join(f) for f, _ in e["parole"])
         righe.append("  parola       " + (
             " / ".join(e["riconosciuta"]) or "non l'ho capita" + (
-                "; somiglia a " + ", ".join(
-                    " / ".join(f) for f, _ in e["parole"])
-                if e["parole"] else "")))
+                "; somiglia a " + somiglia if somiglia else "")))
     return "\n".join(righe)
 
 

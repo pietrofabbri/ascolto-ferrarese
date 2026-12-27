@@ -6,6 +6,7 @@ Il modello vero si misura con `strumenti/fonetica/misura_modello.py`.
 """
 from __future__ import annotations
 
+import json
 import math
 import os
 import sys
@@ -34,7 +35,11 @@ class FintoOrecchio:
     simboli, vuoto = SIMBOLI, 0
 
     def ascolta(self, audio):
-        return audio
+        return [(audio, SIMBOLI, 0, 1.0)]
+
+
+def ascolto(*tabelle, pesi=(1.0, 0.3)):
+    return udito.Ascolto([(t, SIMBOLI, 0, p) for t, p in zip(tabelle, pesi)])
 
 
 CASA = tabella({"k": 9}, {"aː": 5, "a": 4}, {"<pad>": 9}, {"z": 6, "s": 3},
@@ -71,7 +76,7 @@ class TestUdito(unittest.TestCase):
                                                     list("pas")))
 
     def test_confronta_sceglie_quello_che_si_sente(self):
-        voti = udito.confronta(CASA, self.gruppi, [list("kasa"), list("kaza")])
+        voti = ascolto(CASA).confronta([list("kasa"), list("kaza")])
         self.assertEqual(voti[0][1], list("kaza"))
         self.assertAlmostEqual(sum(p for p, _ in voti), 1, places=3)
 
@@ -98,21 +103,55 @@ class TestUdito(unittest.TestCase):
         t = tabella({"a": 9})
         self.assertEqual(udito.compatibilita(t, self.gruppi, list("kasa")),
                          udito.NIENTE)
-        self.assertEqual(udito.confronta(t, self.gruppi, [list("kasa")]), [])
+        self.assertEqual(ascolto(t).confronta([list("kasa")]), [])
+        self.assertEqual(ascolto(t).scarto(list("kasa")), float("inf"))
 
-    def test_letture(self):
-        self.assertEqual(udito.letture(list("kasa"))[0], list("kasa"))
-        self.assertIn(list("kaza"), udito.letture(list("kasa")))
-        self.assertLessEqual(len(udito.letture(["z"] * 9)), 64)
+    def test_ogni_dubbio_per_conto_suo(self):
+        a = ascolto(CASA)
+        (k, scritto, scala), = udito.scegli_letture(a.voto, list("kasa"))
+        self.assertEqual((k, scritto, scala[0][1]), (2, "s", "z"))
         # Fra vocale aperta e chiusa il modello indovina due volte su tre:
         # non si propone una lettura che non si sa sentire.
-        self.assertEqual(udito.letture(list("beto")), [list("beto")])
+        self.assertEqual(udito.scegli_letture(a.voto, list("keke")), [])
+
+    def test_frase_lunga(self):
+        # Dodici `s`, una su due sonora: prima, oltre le 64 combinazioni, le
+        # ultime non si guardavano piu'.
+        istanti = []
+        for k in range(12):
+            istanti += [{"a": 9}, {"z" if k % 2 else "s": 9}]
+        a = ascolto(tabella(*istanti))
+        scelte = udito.scegli_letture(a.voto, ["a", "s"] * 12)
+        self.assertEqual([scala[0][1] for _, _, scala in scelte],
+                         ["s", "z"] * 6)
+
+    def test_due_modelli(self):
+        # Il primo perde la `n`, il secondo la sente bene: insieme resta.
+        senza = tabella({"p": 9}, {"a": 9}, {"<pad>": 5, "n": 4})
+        con = tabella({"p": 9}, {"a": 9}, {"n": 9})
+        a = ascolto(senza, con)
+        self.assertEqual(a.da_soli, [["p", "a"], ["p", "a", "n"]])
+        self.assertEqual(a.uditi, ["p", "a", "n"])
+        self.assertFalse(a.accordo)
+        self.assertTrue(ascolto(con, con).accordo)
+        self.assertFalse(ascolto(con).accordo)
+
+    def test_un_modello_muto_non_mette_il_veto(self):
+        muto = tabella({"<pad>": 9}, {"<pad>": 9}, {"<pad>": 9})
+        a = ascolto(tabella({"p": 9}, {"a": 9}, {"n": 9}), muto)
+        self.assertEqual(a.uditi, ["p", "a", "n"])
+        self.assertFalse(a.accordo)
 
     def test_riconosci(self):
         lessico = {tuple("kaza"): {"casa"}, tuple("pan"): {"pan"}}
-        voti = udito.riconosci(CASA, self.gruppi, list("kaza"), lessico)
+        voti = ascolto(CASA).riconosci(lessico)
         self.assertEqual(voti[0][1], tuple("kaza"))
         self.assertLess(voti[0][0], 0.01)
+
+    def test_vocale_aperta_non_allontana_la_parola(self):
+        a = ascolto(tabella({"p": 9}, {"ɛ": 9}, {"n": 9}))
+        self.assertLess(a.scarto(list("pen")), 0.05)
+        self.assertGreater(a.scarto(list("pan")), 1)
 
     def test_semivocali(self):
         self.assertEqual(udito.semivocali(list("biank")), list("bjank"))
@@ -136,9 +175,12 @@ class TestTrascrivi(unittest.TestCase):
 
     def test_con_la_parola(self):
         e = self.finto().trascrivi(CASA, "casa")
-        self.assertEqual(e["sentito"], "[kaːza]")
+        self.assertEqual(e["sentito"], "[kaza]")
+        self.assertEqual(e["ogni_modello"], ["[kaːza]"])
         self.assertEqual(e["diverso"], ["/s/ letta, /z/ sentita (suono 3)"])
-        self.assertEqual(e["letture"][0][0], "/kaza/")
+        self.assertEqual(e["letture"][0]["sentito"][0][0], "z")
+        json.dumps(e, allow_nan=False)
+        self.assertIn("kaza", trascrivi.racconta("x", e))
         self.assertEqual(e["attendibilita"], "I")
 
     def test_parola_che_non_si_sa_leggere(self):
@@ -148,9 +190,20 @@ class TestTrascrivi(unittest.TestCase):
         self.assertEqual((e["diverso"], e["lettura"]), ([], ""))
         self.assertTrue(any("lettera" in d for d in e["dubbi"]))
 
+    def test_e_stato_detto_altro(self):
+        e = self.finto().trascrivi(CASA, "ca")
+        self.assertEqual(e["lettura"], "")
+        e = self.finto()
+        e.leggi = lambda parola: list("pɛnapɛna")
+        e = e.trascrivi(CASA, "x")
+        self.assertTrue(any("detto altro" in d for d in e["dubbi"]))
+        self.assertEqual(e["letture"], [])
+        json.dumps(e, allow_nan=False)
+
     def test_silenzio_non_inventa(self):
         e = self.finto().trascrivi(tabella({"<pad>": 9}), "casa")
         self.assertEqual(e["suoni"], [])
+        trascrivi.racconta("x", e)
         self.assertIn("nessun suono riconosciuto", e["dubbi"])
 
     def test_confronto(self):
