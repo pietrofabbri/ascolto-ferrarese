@@ -44,8 +44,18 @@ NOTI = frozenset("a e ɛ i o ɔ u b d f k g l m n p r t v j w ɲ s z".split()
 # dubbio della regola 6 di `dati/fonetica.jsonl` del fratello. Le vocali aperte
 # e chiuse (/e/ e /ɛ/, /o/ e /ɔ/) **non ci sono**: i modelli scrivono quasi
 # sempre la chiusa, qualunque sia stata detta (`strumenti/fonetica/MISURE.md`).
+# Per quelle c'e' `Ascolto.apre`, che sposta la soglia ma da' solo un indizio.
 # Manca anche /dz/, scambiata quasi sempre per /z/: una /z/ sentita puo' essere
 # una /dz/.
+# Un modello che non ha mai visto un suono non puo' votargli contro: al suo posto
+# giudica il piu' vicino fra quelli che conosce. L'italiano non ha /θ/ e /ð/.
+VICINO = {"θ": "s", "ð": "z"}
+
+# Di quanto la vocale chiusa deve battere l'aperta per crederci, guardando il
+# solo primo modello. Senza, /ɛ/ e /ɔ/ non uscirebbero quasi mai. Scelte su otto
+# voci della provincia di Ferrara, controllate su altre otto.
+APERTE = {"e": ("ɛ", 1.5), "o": ("ɔ", 2.0)}
+
 DUBBIE = {"s": ("s", "z"), "z": ("z", "s", "ts", "θ", "ð")}
 
 
@@ -294,7 +304,7 @@ class Ascolto:
         self.da_soli = [senza_doppie(ridotta([x for x, _ in segni]))
                         for segni in self.segni]
         self._voti = {}
-        self.uditi = self._insieme()
+        self.uditi = self.apre(self._insieme())
 
     @property
     def accordo(self) -> bool:
@@ -302,14 +312,36 @@ class Ascolto:
         return len(self.da_soli) > 1 and all(
             d == self.da_soli[0] for d in self.da_soli) and bool(self.uditi)
 
+    def _uno(self, quale: int, suoni, larghi: bool = False) -> float:
+        tabella, gruppi, larghi_, vuoto, _ = self.orecchie[quale]
+        gruppi = larghi_ if larghi else gruppi
+        return compatibilita(tabella, gruppi, [
+            VICINO[s] if s in VICINO and s not in gruppi else s
+            for s in suoni], vuoto)
+
+    def apre(self, suoni) -> list:
+        """La stessa pronuncia, con ogni `e` e `o` decisa aperta o chiusa.
+
+        Guarda solo il primo modello: gli altri, su questo, lo peggiorano.
+        """
+        ora = list(suoni)
+        for k, suono in enumerate(stesse_vocali(suoni)):
+            if suono in APERTE:
+                aperta, soglia = APERTE[suono]
+                chiusa, larga = (self._uno(0, ora[:k] + [v] + ora[k + 1:])
+                                 for v in (suono, aperta))
+                if chiusa > NIENTE or larga > NIENTE:
+                    ora[k] = suono if chiusa - larga >= soglia else aperta
+        return ora
+
     def voto(self, suoni, larghi: bool = False) -> float:
         """Con `larghi`, le vocali aperte e chiuse valgono uguale."""
         if larghi:
             suoni = stesse_vocali(suoni)
         chiave = (tuple(suoni), larghi)
         if chiave not in self._voti:
-            voti = [(compatibilita(t, gl if larghi else g, list(suoni), v), p)
-                    for t, g, gl, v, p in self.orecchie]
+            voti = [(self._uno(k, suoni, larghi), o[4])
+                    for k, o in enumerate(self.orecchie)]
             self._voti[chiave] = NIENTE if all(
                 x == NIENTE for x, _ in voti) else sum(
                     p * max(x, self.PAVIMENTO) for x, p in voti)

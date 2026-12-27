@@ -159,6 +159,33 @@ class TestUdito(unittest.TestCase):
         self.assertTrue(ascolto(con, con).accordo)
         self.assertFalse(ascolto(con).accordo)
 
+    def test_segno_che_non_e_un_suono(self):
+        simboli = ["<pad>", "|", "a", "ː"]
+        t = [[math.log(p) for p in riga] for riga in (
+            (.1, .7, .1, .1), (.1, .7, .1, .1), (.1, .1, .7, .1),
+            (.1, .1, .1, .7), (.1, .1, .1, .7))]
+        self.assertEqual([x for x, _ in udito.libera(t, simboli)], ["a"])
+
+    def test_chi_non_conosce_un_suono_non_vota_contro(self):
+        # Il secondo modello non ha /θ/: deve pesare uguale su /s/ e su /θ/.
+        senza = ["<pad>", "a", "s"]
+        t = [[math.log(p) for p in riga] for riga in (
+            (.02, .96, .02), (.02, .02, .96), (.02, .96, .02))]
+        a = udito.Ascolto([(tabella({"a": 9}, {"θ": 9}, {"a": 9}), SIMBOLI, 0,
+                            1.0), (t, senza, 0, 0.6)])
+        self.assertEqual(a.uditi, ["a", "θ", "a"])
+
+    def test_vocali_aperte(self):
+        # La chiusa vince di poco: il modello la preferisce sempre, e quel
+        # poco non basta a crederle.
+        simboli = ["<pad>", "p", "e", "ɛ"]
+        def voce(e, aperta):
+            return udito.Ascolto([([[math.log(p) for p in riga] for riga in (
+                (.01, .97, .01, .01), (.01, .01, e, aperta),
+                (.01, .97, .01, .01))], simboli, 0, 1.0)])
+        self.assertEqual(voce(.6, .38).uditi, ["p", "ɛ", "p"])
+        self.assertEqual(voce(.96, .02).uditi, ["p", "e", "p"])
+
     def test_un_modello_muto_non_mette_il_veto(self):
         muto = tabella({"<pad>": 9}, {"<pad>": 9}, {"<pad>": 9})
         a = ascolto(tabella({"p": 9}, {"a": 9}, {"n": 9}), muto)

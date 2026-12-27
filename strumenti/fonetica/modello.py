@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
 """I modelli acustici: da un file audio alle tabelle dei suoni.
 
-Sono due, tutti e due addestrati a scrivere IPA in molte lingue:
+Sono tre, e decidono insieme:
 
-- `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (Meta, licenza Apache 2.0), il piu'
-  bravo da solo;
+- `facebook/wav2vec2-xlsr-53-espeak-cv-ft` (Meta, licenza Apache 2.0), addestrato
+  a scrivere IPA in molte lingue, il piu' bravo da solo;
 - MultIPA (Taguchi e altri, 2023), dal progetto `ctaguchi/multipa` con licenza
-  MIT. Da solo sbaglia di piu', ma in punti diversi.
+  MIT. Da solo sbaglia di piu', ma in punti diversi;
+- `Cnam-LMSSC/wav2vec2-italian-phonemizer` (licenza MIT), che conosce solo
+  l'italiano e per questo sente meglio la `r` e la `n` in fondo alla parola.
 
-**Nessuno dei due ha mai sentito il ferrarese.** Perche' questi, e perche'
+**Nessuno ha mai studiato il ferrarese.** Perche' questi, e perche'
 insieme: vedi `MISURE.md`.
 
 Girano sul computer di chi ha la registrazione. L'audio non esce mai di li'. La
@@ -21,14 +23,18 @@ import os
 import subprocess
 
 # (nome, versione, peso). La versione e' esatta: un modello che cambia sotto i
-# piedi cambia le misure. Il peso del secondo e' scelto sulla meta' delle lingue
-# del banco e controllato sull'altra meta'.
+# piedi cambia le misure. I pesi sono scelti su meta' delle voci e
+# controllati sull'altra meta'.
 MODELLI = (
     ("facebook/wav2vec2-xlsr-53-espeak-cv-ft",
      "2c733782da5604684829819a5eb744c193fe9398", 1.0),
     ("ctaguchi/wav2vec2-large-xlsr-japlmthufielta-ipa1000-ns",
      "f03b7a7370ee2ee8f025190608651be8af082a61", 0.3),
+    ("Cnam-LMSSC/wav2vec2-italian-phonemizer",
+     "9373b68cac253d695196049f8df3f2985f3db4ae", 0.6),
 )
+# Quello che non serve: dove i pesi ci sono in due formati si prende il primo.
+SALTA = {"Cnam-LMSSC/wav2vec2-italian-phonemizer": ["pytorch_model.bin"]}
 CAMPIONI = 16000
 
 
@@ -58,6 +64,9 @@ class Orecchio:
         self.modelli = []
         for nome, versione, peso in modelli:
             cartella = snapshot_download(nome, revision=versione,
+                                         ignore_patterns=[
+                                             ".gitattributes", "*.md",
+                                             *SALTA.get(nome, [])],
                                          local_files_only=not scarica)
             with open(os.path.join(cartella, "vocab.json"),
                       encoding="utf-8") as f:
