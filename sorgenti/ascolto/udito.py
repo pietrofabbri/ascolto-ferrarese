@@ -103,11 +103,20 @@ def stesse_vocali(suoni) -> list:
     return [s.replace("ɛ", "e").replace("ɔ", "o") for s in suoni]
 
 
+def come_si_scrive(suoni) -> list:
+    """I suoni che la grafia confonde, resi uguali: le vocali aperte e la `s`.
+
+    La `s` ferrarese e' arretrata e i modelli la sentono spesso /ʃ/, un suono
+    che il ferrarese non ha: per cercare la parola valgono uguale.
+    """
+    return [{"ʃ": "s", "ʒ": "z"}.get(s, s) for s in stesse_vocali(suoni)]
+
+
 def larghe(gruppi: dict) -> dict:
-    """Le classi di `classi`, con le vocali aperte e chiuse insieme."""
+    """Le classi di `classi`, con insieme i suoni che la grafia confonde."""
     fuori = {}
     for nome, colonne in gruppi.items():
-        nome = "".join(stesse_vocali(nome))
+        nome = "".join(come_si_scrive(spezza(nome)))
         fuori[nome] = fuori.get(nome, []) + [
             c for c in colonne if c not in fuori.get(nome, [])]
     return fuori
@@ -360,9 +369,9 @@ class Ascolto:
         return ora
 
     def voto(self, suoni, larghi: bool = False) -> float:
-        """Con `larghi`, le vocali aperte e chiuse valgono uguale."""
+        """Con `larghi`, i suoni di `come_si_scrive` valgono uguale."""
         if larghi:
-            suoni = stesse_vocali(suoni)
+            suoni = come_si_scrive(suoni)
         chiave = (tuple(suoni), larghi)
         if chiave not in self._voti:
             voti = [(self._uno(k, suoni, larghi), o[4])
@@ -427,7 +436,8 @@ class Ascolto:
         sentito, poi per ognuna si torna all'audio.
         """
         from .vincolo import distanza, suoni as stringi
-        uditi = tuple(semivocali(stringi("".join(self.uditi))))
+        uditi = tuple(semivocali(stringi("".join(
+            come_si_scrive(self.uditi)))))
         if not uditi:
             return []
         # Una parola lunga meno di meta' non puo' essere tutta la registrazione:
@@ -439,35 +449,19 @@ class Ascolto:
                       if self.scarto(s) < float("inf"))
 
 
+SPIEGATI = {
+    "ʃ": "la `s` ferrarese e' arretrata, di solito e' quella",
+    "ʒ": "la `s` sonora ferrarese e' arretrata, di solito e' quella",
+    "θ": "la `z` sorda di chi la dice fra i denti",
+    "ð": "la `z` sonora di chi la dice fra i denti",
+}
+
+
 def dubbi(suoni: list) -> list:
     """I suoni sentiti che le regole del progetto non sanno scrivere."""
-    fuori = ["/%s/: suono che le regole di lettura non prevedono" % s
-             for s in dict.fromkeys(suoni) if s not in NOTI]
+    fuori = ["/%s/: %s" % (s, SPIEGATI.get(
+        s, "suono che le regole di lettura non prevedono"))
+        for s in dict.fromkeys(suoni) if s not in NOTI]
     if "z" in suoni:
         fuori.append("/z/: puo' essere una /dz/, il modello non le distingue")
     return fuori
-
-
-def riconosci(tabella: list, gruppi: dict, uditi: list, lessico: dict,
-              vuoto: int = 0, quante: int = 40) -> list:
-    """(scarto, suoni) delle parole del lessico, dalla piu' compatibile.
-
-    `lessico` va da una sequenza di suoni (una tupla) alle sue scritture.
-    Prima si tengono le `quante` parole piu' vicine ai suoni `uditi`, poi per
-    ognuna si torna all'audio. Lo **scarto** e' quanto la parola spiega l'audio
-    peggio dei suoni uditi liberamente, diviso per i suoni: vicino a zero la
-    parola va bene quanto l'ascolto libero, piu' e' alto piu' e' tirata.
-    """
-    from .vincolo import distanza
-    base = compatibilita(tabella, gruppi, uditi, vuoto)
-    if not uditi or base == NIENTE:
-        return []
-    vicine = sorted(lessico, key=lambda s: (
-        distanza(tuple(uditi), s) / max(len(uditi), len(s)), s))[:quante]
-    fuori = []
-    for suoni in vicine:
-        voto = compatibilita(tabella, gruppi, list(suoni), vuoto)
-        if voto > NIENTE:
-            fuori.append((round((base - voto) / max(len(uditi), len(suoni)), 3),
-                          suoni))
-    return sorted(fuori)

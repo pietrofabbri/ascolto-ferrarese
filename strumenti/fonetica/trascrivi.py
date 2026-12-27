@@ -152,8 +152,8 @@ class Trascrittore:
                                   "lettura non conoscono")
             return
         esito["diverso"] = confronto(
-            udito.semivocali(udito.stesse_vocali(letti)),
-            udito.semivocali(udito.stesse_vocali(ascolto.uditi)))
+            udito.semivocali(udito.come_si_scrive(letti)),
+            udito.semivocali(udito.come_si_scrive(ascolto.uditi)))
         scelte = udito.scegli_letture(ascolto.voto, letti)
         migliore = list(letti)
         for k, _, scala in scelte:

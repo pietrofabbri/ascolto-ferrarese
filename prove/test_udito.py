@@ -148,6 +148,15 @@ class TestUdito(unittest.TestCase):
         self.assertEqual([scala[0][1] for _, _, scala in scelte],
                          ["s", "z"] * 6)
 
+    def test_s_arretrata(self):
+        # La `s` ferrarese suona quasi /ʃ/: la parola si trova lo stesso.
+        simboli = ["<pad>", "a", "s", "ʃ"]
+        t = [[math.log(p) for p in riga] for riga in (
+            (.01, .97, .01, .01), (.01, .01, .03, .95), (.01, .97, .01, .01))]
+        a = udito.Ascolto([(t, simboli, 0, 1.0)])
+        self.assertEqual(a.uditi, ["a", "ʃ", "a"])
+        self.assertEqual(a.riconosci({("a", "s", "a"): {"asa"}})[0][0], 0.0)
+
     def test_registrazione_lunga_a_pezzi(self):
         # Sette secondi con le pause: stesso risultato, una pausa per volta.
         v = {"<pad>": 9}
