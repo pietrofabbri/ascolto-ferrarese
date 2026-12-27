@@ -46,6 +46,7 @@ $O --elenco CARTELLA/voci.jsonl --json > CARTELLA/sentito.jsonl
 
 - **Vocali aperte e chiuse**: `o` aperta o chiusa è giusta quasi nove volte su dieci, `e` meno di otto, e la `è` aperta spesso le sfugge. È un indizio, non una prova.
 - **/ʃ/**: di solito è la `s` ferrarese, che è arretrata. Per cercare la parola valgono uguale.
+- **La `z` fra i denti**: due volte su tre la scambia per una /s/. Su una `z` scritta il programma chiede di ascoltare.
 - **/dz/**: la scambia quasi sempre per /z/.
 - **La `r` e la `n` in fondo alla parola**: dentro una frase le sente quasi nove volte su dieci. In una parola detta da sola può andare peggio: sulle 12 voci di Parma ne perde otto.
 - **Parole brevi**: sotto i quattro suoni il glossario ha troppe parole simili.

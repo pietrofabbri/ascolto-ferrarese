@@ -167,7 +167,12 @@ class Trascrittore:
             return
         esito["letture"] = [{"suono": k + 1, "scritto": s, "sentito": [
             [x, p] for p, x in scala if p >= 0.05]} for k, s, scala in scelte]
-        if all(scala[0][0] >= SICURO for _, _, scala in scelte):
+        if any(s == "z" and scala[0][1] == "s" for _, s, scala in scelte):
+            # Sulle voci ferraresi la `z` fra i denti esce /s/ due volte su
+            # tre: qui una /s/ sicura non vuol dire niente.
+            esito["dubbi"].append("la `z` detta fra i denti si confonde con "
+                                  "la /s/: ascoltala")
+        elif all(scala[0][0] >= SICURO for _, _, scala in scelte):
             esito["lettura"] = "/%s/" % "".join(migliore)
 
 

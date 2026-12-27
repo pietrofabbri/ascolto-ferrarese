@@ -67,9 +67,11 @@ capito» che una frase intera, per metà giusta e per metà inventata, che
 nessuno ha detto e che suona come se l'avesse detto.
 
 **Dal 2026-12-27 il passo (1) c'è**: [`strumenti/fonetica/`](strumenti/fonetica/README.md)
-trascrive una voce in alfabeto fonetico, sul computer di chi registra. Sulle
-parole di 94 lingue sbaglia 22 suoni su cento; sul ferrarese non si sa ancora,
-perché manca una voce ferrarese. Di quali suoni fidarsi: [`MISURE.md`](strumenti/fonetica/MISURE.md).
+trascrive una voce in alfabeto fonetico, sul computer di chi registra. Su sedici
+voci vere della provincia di Ferrara sbaglia circa 10 suoni su cento, e fra le
+parole che stanno nel glossario ne riconosce circa sette su dieci:
+[`MISURE.md`](strumenti/fonetica/MISURE.md). A quali parlate somiglia il ferrarese:
+[`VARIETA.md`](strumenti/fonetica/VARIETA.md).
 
 ## Il primo passo, fatto: il cammino inverso è misurabile
 

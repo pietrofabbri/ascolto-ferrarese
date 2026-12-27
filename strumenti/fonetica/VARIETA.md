@@ -12,7 +12,7 @@ I testi sono quelli della stessa favola (Il Vento e il Sole) tradotta in centina
 | **Oltre il Po e ai bordi**: Sermide, Stienta, Ficarolo, Finale Emilia, Castelmassa, Mirandola | 25-31 |
 | Mantova, Ostiglia, Melara, Bergantino | 33-34 |
 | Goro, Lagosanto, Poggio Renatico, Argenta, Cento | 35-39 |
-| Rovigo, Ravenna, Reggio Emilia, Verona, Padova, Modena, Bologna | 40-43 |
+| Adria, Rovigo, Ravenna, Reggio Emilia, Verona, Padova, Modena, Bologna | 40-47 |
 | Forlì, Faenza, Cesena | 43-48 |
 | Comacchio | 51 |
 
@@ -24,7 +24,7 @@ Da D. Vitali, [*Per un'analisi diacronica del bolognese*](https://www.bulgnais.c
 
 - **Vocali**: sette sotto accento (/i e ɛ a ɔ o u/), come in italiano. Sono tutte allungate, e la durata non distingue le parole. In questo il ferrarese va con il veneto e si stacca dal bolognese.
 - **`s`**: arretrata, verso [ʂ] e [ʐ]. I modelli la scrivono spesso /ʃ/, che in ferrarese non c'è.
-- **`z`**: fra i denti, [θ] in *ziél*, [ð] in *mèż*, come in bolognese, modenese e romagnolo.
+- **`z`**: fra i denti, [θ] in *ziél*, [ð] in *mèż* (mezzo), come in bolognese, modenese e romagnolo.
 - **`n` in fondo**: velare, con la vocale prima nasalizzata.
 
 ## Che cosa c'è per capire

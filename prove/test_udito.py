@@ -257,6 +257,14 @@ class TestTrascrivi(unittest.TestCase):
         self.assertEqual((e["diverso"], e["lettura"]), ([], ""))
         self.assertTrue(any("lettera" in d for d in e["dubbi"]))
 
+    def test_z_scritta_e_s_sentita(self):
+        t = tabella({"k": 9}, {"a": 9}, {"s": 9}, {"a": 9})
+        e = self.finto()
+        e.leggi = lambda parola: list("kaza")
+        e = e.trascrivi(t, "x")
+        self.assertEqual(e["lettura"], "")
+        self.assertTrue(any("fra i denti" in d for d in e["dubbi"]))
+
     def test_e_stato_detto_altro(self):
         e = self.finto().trascrivi(CASA, "ca")
         self.assertEqual(e["lettura"], "")
