@@ -135,8 +135,8 @@ def semivocali(suoni: list) -> list:
 
 def _somma(valori) -> float:
     valori = [v for v in valori if v > NIENTE]
-    if not valori:
-        return NIENTE
+    if len(valori) < 2:
+        return valori[0] if valori else NIENTE
     alto = max(valori)
     return alto + math.log(sum(math.exp(v - alto) for v in valori))
 
@@ -317,22 +317,25 @@ class Ascolto:
     def _insieme(self) -> list:
         """La sequenza che mette meglio d'accordo i modelli.
 
-        Si parte dalla migliore fra quelle che ognuno ha scritto da solo, e si
-        provano una per una le differenze con le altre, finche' si migliora.
+        Si parte dalla migliore fra quelle che ognuno ha scritto da solo e si
+        provano le differenze con le altre, tenendo subito quelle che
+        migliorano. Una frase lunga ha molte differenze: rifare tutte le prove
+        a ogni passo costava quasi un minuto per dodici parole.
         """
         proposte = [d for d in self.da_soli if d]
         if not proposte:
             return []
-        ora = max(proposte, key=self.voto)
-        while True:
-            prove = [senza_doppie(ora[:k] + ([dopo] if dopo else [])
-                                  + ora[k + bool(prima):])
-                     for altra in proposte
-                     for k, prima, dopo in differenze(ora, altra)]
-            meglio = max([p for p in prove if p] or [ora], key=self.voto)
-            if self.voto(meglio) <= self.voto(ora):
-                return ora
-            ora = meglio
+        ora, prima_di = max(proposte, key=self.voto), None
+        while ora != prima_di:
+            prima_di = ora
+            for altra in proposte:
+                # Dal fondo, cosi' le posizioni che restano sono ancora giuste.
+                for k, prima, dopo in reversed(differenze(ora, altra)):
+                    prova = senza_doppie(ora[:k] + ([dopo] if dopo else [])
+                                         + ora[k + bool(prima):])
+                    if prova and self.voto(prova) > self.voto(ora):
+                        ora = prova
+        return ora
 
     def scarto(self, suoni) -> float:
         """Quanto `suoni` spiega l'audio peggio di quello che si e' sentito.
@@ -369,7 +372,10 @@ class Ascolto:
         uditi = tuple(semivocali(stringi("".join(self.uditi))))
         if not uditi:
             return []
-        vicine = sorted(lessico, key=lambda s: (
+        # Una parola lunga meno di meta' non puo' essere tutta la registrazione:
+        # davanti a una frase si risparmiano quaranta confronti inutili.
+        lunghe = [s for s in lessico if 2 * len(s) + 2 >= len(uditi)]
+        vicine = sorted(lunghe, key=lambda s: (
             distanza(uditi, s) / max(len(uditi), len(s)), s))[:quante]
         return sorted((self.scarto(s), s) for s in vicine
                       if self.scarto(s) < float("inf"))
