@@ -152,10 +152,11 @@ def libera(tabella: list, simboli: list, vuoto: int = 0) -> list:
     for riga in tabella:
         colonna = max(range(len(riga)), key=riga.__getitem__)
         p = math.exp(riga[colonna])
-        if colonna == prima and colonna != vuoto:
-            fuori[-1][1] = max(fuori[-1][1], p)
-        elif colonna != vuoto and _e_un_suono(simboli[colonna]):
-            fuori.append([simboli[colonna].replace("▁", ""), p])
+        if colonna != vuoto and _e_un_suono(simboli[colonna]):
+            if colonna == prima:
+                fuori[-1][1] = max(fuori[-1][1], p)
+            else:
+                fuori.append([simboli[colonna].replace("▁", ""), p])
         prima = colonna
     return [(s, round(p, 3)) for s, p in fuori if s]
 
