@@ -29,9 +29,9 @@ MODELLI = (
     ("facebook/wav2vec2-xlsr-53-espeak-cv-ft",
      "2c733782da5604684829819a5eb744c193fe9398", 1.0),
     ("ctaguchi/wav2vec2-large-xlsr-japlmthufielta-ipa1000-ns",
-     "f03b7a7370ee2ee8f025190608651be8af082a61", 0.3),
+     "f03b7a7370ee2ee8f025190608651be8af082a61", 0.15),
     ("Cnam-LMSSC/wav2vec2-italian-phonemizer",
-     "9373b68cac253d695196049f8df3f2985f3db4ae", 0.6),
+     "9373b68cac253d695196049f8df3f2985f3db4ae", 0.45),
 )
 # Quello che non serve: dove i pesi ci sono in due formati si prende il primo.
 SALTA = {"Cnam-LMSSC/wav2vec2-italian-phonemizer": ["pytorch_model.bin"]}

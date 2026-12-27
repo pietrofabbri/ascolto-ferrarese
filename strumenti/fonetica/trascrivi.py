@@ -173,7 +173,7 @@ class Trascrittore:
 
 def racconta(nome: str, e: dict) -> str:
     righe = [nome, "  sentito      %s   %s" % (
-        e["sentito"], "i due modelli sono d'accordo" if e["accordo"] else
+        e["sentito"], "i due modelli principali sono d'accordo" if e["accordo"] else
         "da soli: " + " ".join(e["ogni_modello"]))]
     righe += ["  dubbio       " + d for d in e["dubbi"]]
     if "letto" in e:

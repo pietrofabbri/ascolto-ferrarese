@@ -308,9 +308,11 @@ class Ascolto:
 
     @property
     def accordo(self) -> bool:
-        """Piu' modelli, e ognuno da solo ha scritto gli stessi suoni."""
-        return len(self.da_soli) > 1 and all(
-            d == self.da_soli[0] for d in self.da_soli) and bool(self.uditi)
+        """I due modelli piu' pesanti, ognuno da solo, scrivono gli stessi suoni."""
+        primi = sorted(range(len(self.orecchie)),
+                       key=lambda k: -self.orecchie[k][4])[:2]
+        return len(primi) > 1 and bool(self.uditi) and \
+            self.da_soli[primi[0]] == self.da_soli[primi[1]]
 
     def _uno(self, quale: int, suoni, larghi: bool = False) -> float:
         tabella, gruppi, larghi_, vuoto, _ = self.orecchie[quale]
