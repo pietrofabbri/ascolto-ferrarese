@@ -21,6 +21,11 @@ from __future__ import annotations
 import json
 import os
 import subprocess
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
+                                "..", "..", "sorgenti"))
+from ascolto import udito                                        # noqa: E402
 
 # (nome, versione, peso). La versione e' esatta: un modello che cambia sotto i
 # piedi cambia le misure. I pesi sono scelti su meta' delle voci e
@@ -36,6 +41,23 @@ MODELLI = (
 # Quello che non serve: dove i pesi ci sono in due formati si prende il primo.
 SALTA = {"Cnam-LMSSC/wav2vec2-italian-phonemizer": ["pytorch_model.bin"]}
 CAMPIONI = 16000
+
+# Il primo modello rifinito su voci ferraresi e vicine, con il permesso di chi le
+# ha raccolte. I pesi stanno solo sul computer dove e' stato addestrato: non sono
+# in nessun repository e il programma non li cerca in rete. Se la cartella c'e',
+# prende il posto del primo modello; se non c'e', tutto resta com'era.
+LOCALE = os.path.expanduser(os.environ.get(
+    "ORECCHIO_FERRARESE", "~/orecchio/ferrarese"))
+# DA MISURARE: pesi provvisori, da scegliere su `scelta` prima di unire.
+PESI_CON_LOCALE = (1.0, 0.0, 0.0)
+
+
+def quali(locale: str = LOCALE) -> tuple:
+    """I modelli da usare: con quello ferrarese al primo posto, se c'e'."""
+    if not os.path.isfile(os.path.join(locale, "config.json")):
+        return MODELLI
+    nomi = [(locale, "", 0)] + list(MODELLI[1:])
+    return tuple((n, v, p) for (n, v, _), p in zip(nomi, PESI_CON_LOCALE) if p)
 
 
 def leggi_audio(percorso: str):
@@ -53,7 +75,10 @@ def leggi_audio(percorso: str):
 class Orecchio:
     """I modelli caricati. `ascolta` da' quello che serve a `udito.Ascolto`."""
 
-    def __init__(self, scarica: bool = False, modelli=MODELLI):
+    def __init__(self, scarica: bool = False, modelli=None):
+        modelli = quali() if modelli is None else modelli
+        # Il modello ferrarese le vocali aperte le ha studiate: niente spinta.
+        self.aperte = {} if os.path.isdir(modelli[0][0]) else udito.APERTE
         if not scarica:
             os.environ.setdefault("HF_HUB_OFFLINE", "1")
         import torch
@@ -63,7 +88,8 @@ class Orecchio:
         self.dove = "mps" if torch.backends.mps.is_available() else "cpu"
         self.modelli = []
         for nome, versione, peso in modelli:
-            cartella = snapshot_download(nome, revision=versione,
+            cartella = nome if os.path.isdir(nome) else snapshot_download(
+                                         nome, revision=versione,
                                          ignore_patterns=[
                                              ".gitattributes", "*.md",
                                              *SALTA.get(nome, [])],

@@ -322,7 +322,10 @@ class Ascolto:
     # conto cresce con il quadrato, e un minuto di voce costerebbe minuti.
     LUNGO = 250
 
-    def __init__(self, orecchie: list):
+    def __init__(self, orecchie: list, aperte: dict = APERTE):
+        # `aperte` vuoto: il primo modello conosce il ferrarese e sulle vocali
+        # aperte non ha bisogno di spinte.
+        self.aperte = aperte
         self.orecchie = [(t, classi(s), larghe(classi(s)), v, p)
                          for t, s, v, p in orecchie]
         self.segni = [libera(t, s, v) for t, s, v, _ in orecchie]
@@ -334,7 +337,8 @@ class Ascolto:
         if tagli:
             self.uditi = [s for a, b in zip([0] + tagli, tagli + [None])
                           for s in Ascolto([(t[a:b], *resto)
-                                            for t, *resto in orecchie]).uditi]
+                                            for t, *resto in orecchie],
+                                           aperte).uditi]
         else:
             self.uditi = self.apre(self._insieme())
 
@@ -361,8 +365,8 @@ class Ascolto:
         """
         ora = list(suoni)
         for k, suono in enumerate(stesse_vocali(suoni)):
-            if suono in APERTE:
-                aperta, soglia = APERTE[suono]
+            if suono in self.aperte:
+                aperta, soglia = self.aperte[suono]
                 chiusa, larga = (self._uno(0, ora[:k] + [v] + ora[k + 1:])
                                  for v in (suono, aperta))
                 if chiusa > NIENTE or larga > NIENTE:

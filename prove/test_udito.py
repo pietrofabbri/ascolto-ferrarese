@@ -13,6 +13,7 @@ import math
 import os
 import random
 import sys
+import tempfile
 import unittest
 
 RADICE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -20,6 +21,7 @@ for cartella in ("sorgenti", "strumenti/fonetica", "prove"):
     sys.path.insert(0, os.path.join(RADICE, cartella))
 
 from ascolto import udito                                        # noqa: E402
+import modello                                                   # noqa: E402
 import trascrivi                                                 # noqa: E402
 
 SIMBOLI = ["<pad>", "k", "a", "aː", "s", "z", "p", "ɑ̃", "aɪ", "tʃ", "ɛ", "n",
@@ -202,6 +204,19 @@ class TestUdito(unittest.TestCase):
                 (.01, .97, .01, .01))], simboli, 0, 1.0)])
         self.assertEqual(voce(.6, .38).uditi, ["p", "ɛ", "p"])
         self.assertEqual(voce(.96, .02).uditi, ["p", "e", "p"])
+
+    def test_vocali_aperte_senza_spinta(self):
+        simboli = ["<pad>", "p", "e", "ɛ"]
+        righe = [[math.log(p) for p in r] for r in (
+            (.01, .97, .01, .01), (.01, .01, .6, .38), (.01, .97, .01, .01))]
+        a = udito.Ascolto([(righe, simboli, 0, 1.0)], {})
+        self.assertEqual(a.uditi, ["p", "e", "p"])
+
+    def test_modello_ferrarese_solo_se_c_e(self):
+        with tempfile.TemporaryDirectory() as c:
+            self.assertEqual(modello.quali(c), modello.MODELLI)
+            open(os.path.join(c, "config.json"), "w").close()
+            self.assertEqual(modello.quali(c)[0][0], c)
 
     def test_un_modello_muto_non_mette_il_veto(self):
         muto = tabella({"<pad>": 9}, {"<pad>": 9}, {"<pad>": 9})

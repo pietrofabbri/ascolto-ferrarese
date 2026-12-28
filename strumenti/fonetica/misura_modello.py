@@ -51,8 +51,8 @@ def meta(voce: dict) -> str:
 
 
 def esamina(lavoro: tuple) -> dict:
-    voce, orecchie, lessico = lavoro
-    a = udito.Ascolto(orecchie)
+    voce, orecchie, aperte, lessico = lavoro
+    a = udito.Ascolto(orecchie, aperte)
     uditi = stringi(a.uditi)
     veri = [udito.senza_doppie(udito.spezza(i)) for i in voce["ipa"].split("|")]
     vero = min(veri, key=lambda v: distanza(stringi(v), uditi))
@@ -141,7 +141,7 @@ def main(argomenti: list) -> int:
     percorsi = [a for a in argomenti if not a.startswith("--")]
     with open(percorsi[0], encoding="utf-8") as f:
         banco = [v for v in json.load(f) if v.get("ipa")]
-    orecchio = modello.Orecchio(modelli=modello.MODELLI[
+    orecchio = modello.Orecchio(modelli=modello.quali()[
         :1 if "--solo-primo" in argomenti else None])
     lessico = sorted({stringi(udito.spezza(i)) for v in banco
                       for i in v["ipa"].split("|")})
@@ -151,7 +151,7 @@ def main(argomenti: list) -> int:
     def lavori():
         for voce in banco:
             yield (voce, orecchio.ascolta(modello.leggi_audio(voce["file"])),
-                   lessico)
+                   orecchio.aperte, lessico)
 
     risultati = collections.defaultdict(list)
     with multiprocessing.get_context("spawn").Pool(

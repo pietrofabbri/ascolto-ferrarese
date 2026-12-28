@@ -120,7 +120,9 @@ class Trascrittore:
         return self._lessico
 
     def trascrivi(self, audio, parola: str = "") -> dict:
-        ascolto = udito.Ascolto(self.orecchio.ascolta(audio))
+        ascolto = udito.Ascolto(
+            self.orecchio.ascolta(audio),
+            getattr(self.orecchio, "aperte", udito.APERTE))
         uditi = ascolto.uditi
         esito = {"sentito": "[%s]" % "".join(uditi), "suoni": uditi,
                  "accordo": ascolto.accordo,
