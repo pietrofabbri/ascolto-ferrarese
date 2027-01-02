@@ -128,6 +128,29 @@ class TestLeRegole(unittest.TestCase):
         legge, _ = fratello_dati.moduli(patto._fratello())
         self.assertEqual(suoni(fratello_dati.suona(legge, "quel")),
                          ("k", "w", "e", "l"))
+        # La `c` prima di `qu` non e' in fondo alla parola: resta dura.
+        self.assertEqual(suoni(fratello_dati.suona(legge, "acquavita")),
+                         suoni("/akwavita/"))
+
+    def test_le_parole_dentro_le_locuzioni(self):
+        fratello = patto._fratello()
+        senza = {f for f, *_ in fratello_dati.voci(fratello, locuzioni=False)}
+        con = {f: o for f, _, o in fratello_dati.voci(fratello)}
+        for forma in ("tutt", "sempar", "drè"):
+            self.assertNotIn(forma, senza)
+            self.assertEqual(con.get(forma), "attestata", forma)
+        # Italiano rimasto attaccato dalla scansione, e abbreviazioni.
+        for forma in ("uomo", "specie", "sf", "sm"):
+            self.assertNotIn(forma, con)
+
+    def test_le_frasi_da_misurare_non_insegnano(self):
+        fratello = patto._fratello()
+        tutte = fratello_dati._dalle_locuzioni(fratello, "cittadino")
+        tutti = [" ".join(p) for p in
+                 fratello_dati.pezzi_di_locuzioni(fratello) if "tutt" in p]
+        self.assertIn("tutt", tutte)
+        self.assertNotIn("tutt", fratello_dati._dalle_locuzioni(
+            fratello, "cittadino", tutti))
 
 
 class TestLeMisure(unittest.TestCase):

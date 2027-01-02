@@ -1,6 +1,6 @@
 ---
 titolo: Ascolto ferrarese
-versione: 0.7.0
+versione: 0.7.1
 data: 2026-12-27
 autore: progetto «I cinque duchi»
 ---
@@ -207,26 +207,27 @@ lontano o perché è ambiguo.
 `prove/misura_vincolo.py` chiede quanto può reggere, prima di avere un audio:
 
 ```
-il lessico                    16684 forme scritte, 14736 suoni diversi
-copertura delle frasi vere    317 parole su 385 (82%)
+il lessico                    16881 forme scritte, 14810 suoni diversi
+copertura delle frasi vere    320 parole su 385 (83%)
 
 SIMULAZIONE su 2000 parole del lessico, soglia 1
                                       giuste  astenute  sbagliate
-un suono sbagliato                       67%       29%         4%
-  parole di 2-4 suoni                    20%       65%        15%
-  parole di 7 o piu' suoni               84%       14%         2%
-due suoni sbagliati                       7%       84%         9%
+un suono sbagliato                       67%       30%         3%
+  parole di 2-4 suoni                    22%       64%        15%
+  parole di 7 o piu' suoni               86%       13%         1%
+due suoni sbagliati                       8%       84%         8%
 parola che il lessico non ha               -       78%        22%
 
 SIMULAZIONE sulle 340 parole delle frasi vere, un suono sbagliato, soglia 1
 lessico                          suoni  copertura  giuste  astenute  sbagliate
-solo forme attestate             14507        79%     17%       63%        20%
-+ femminili comuni (di norma)    14736        81%     18%       63%        19%
-+ femminili e plurali            18387        81%     16%       63%        21%
-+ femminili, plurali e verbi     52662        82%     15%       63%        22%
-di norma, la piu' comune 100x    14736        81%     26%       51%        23%
-di norma, la piu' comune 10x     14736        81%     30%       44%        26%
-di norma, la piu' comune 2x      14736        81%     36%       29%        35%
+solo le voci                     14507        79%     17%       63%        20%
++ parole dalle locuzioni         14583        80%     17%       63%        20%
++ femminili comuni (di norma)    14810        81%     18%       63%        19%
++ femminili e plurali            18452        82%     16%       63%        22%
++ femminili, plurali e verbi     52725        82%     15%       63%        23%
+di norma, la piu' comune 100x    14810        81%     26%       51%        23%
+di norma, la piu' comune 10x     14810        81%     30%       44%        26%
+di norma, la piu' comune 2x      14810        81%     36%       29%        36%
 ```
 
 (La prima copertura conta le parole intere, `n'agh` compresa; la seconda
@@ -247,7 +248,7 @@ Che cosa se ne ricava:
 2. **Allargare il lessico a tappeto non aiuta.** Ricavare plurali e verbi con
    le regole lo porta a più del triplo, guadagna un punto di copertura e fa
    sbagliare di più, perché ogni forma in più è una vicina in più. Restano
-   fuori. Conviene aggiungere solo parole comuni, una per una.
+   fuori. Conviene aggiungere solo parole comuni: è il punto 6.
 3. **I femminili comuni sì** (`bruta`, `tuta`): 229 suoni in più, due punti di
    copertura e nessun costo misurabile. La regola (maschile più `a`) non è
    dichiarata da nessuna fonte letta qui: torna in 125 confronti su 187 con il
@@ -265,6 +266,25 @@ Che cosa se ne ricava:
 5. **Quando la parola manca, una volta su quattro il vincolo fa finta.** È
    l'errore che questo repository esiste per evitare, e la soglia da sola non
    lo toglie.
+6. **Le parole dentro le locuzioni sì** (0.7.1). `tutt`, `sempar`, `drè`, `zò`,
+   `om`, `prèda` stavano nelle locuzioni del glossario ma non avevano una voce, e
+   il vincolo non le conosceva. Ora entrano quelle che almeno due locuzioni
+   diverse scrivono e che non sono anche parole italiane (la scansione del
+   Ferri lascia pezzi di definizione; qualcuno, come `fanciullo`, passa lo
+   stesso). Sono 197 forme. Con venti semi, sulle frasi vere:
+
+   ```
+                                         giuste  astenute  sbagliate
+   ogni parola detta bene      prima      80.6%     17.9%       1.5%
+                               ora        81.5%     17.4%       1.2%
+   un errore in una su tre     prima      59.4%     33.3%       7.4%
+                               ora        60.0%     32.8%       7.2%
+   un errore in ogni parola    prima      17.7%     63.3%      19.0%
+                               ora        17.8%     63.1%      19.2%
+   ```
+
+   Il guadagno è piccolo, e sta dove il modello sente bene quasi tutto. Le
+   locuzioni che ripetono un pezzo delle frasi vere non contano, in questa misura.
 
 Quindi il passo da provare fra il vincolo e la traduzione è il **contesto**: le
 parole vicine nella frase. L'esito è nella sezione «Il contesto della frase».
@@ -279,7 +299,9 @@ Il lessico segue il parlante. Va corretto anche nel fratello.
 
 **La `qu`.** `legge`, nel fratello, non dà un suono alle forme con la `q`
 (`quel`, `quàdar`), perché la sua fonte non ne parla. La conversione da Bigoni
-del fratello invece la legge /kw/, e il lessico usa quella regola.
+del fratello invece la legge /kw/, e il lessico usa quella regola. Dalla 0.7.1
+la `c` che la precede resta dura (`acquavita`): prima si leggeva come una `c` in
+fondo alla parola.
 
 ## Il contesto della frase: provato, e non ripaga
 
@@ -307,13 +329,13 @@ frequenza, senza guardare accanto), e il contesto vero.
                                   giuste  astenute  sbagliate   risposte aggiunte
 SIMULAZIONE, un suono sbagliato in ogni parola
 senza contesto                       18%       63%        19%
-sola frequenza, sicurezza 0.9        22%       59%        20%   133 giuste,  11 sbagliate
-contesto, sicurezza 0.95             24%       54%        22%   217 giuste,  97 sbagliate
+sola frequenza, sicurezza 0.9        22%       58%        20%   135 giuste,  11 sbagliate
+contesto, sicurezza 0.95             24%       54%        22%   223 giuste,  87 sbagliate
 
 SIMULAZIONE, un suono sbagliato in una parola su tre
-senza contesto                       59%       34%         7%
-sola frequenza, sicurezza 0.9        60%       32%         7%    40 giuste,   4 sbagliate
-contesto, sicurezza 0.95             61%       29%         9%    74 giuste,  75 sbagliate
+senza contesto                       60%       33%         7%
+sola frequenza, sicurezza 0.9        61%       32%         7%    42 giuste,   4 sbagliate
+contesto, sicurezza 0.95             62%       29%         9%    79 giuste,  69 sbagliate
 ```
 
 (Ogni frase è sbagliata dieci volte, quindi le parole provate sono 3400.)
@@ -327,41 +349,48 @@ dieci:
 
 ```
 errore in    impara da                                      giuste  sbagliate  su cento  passa
-ogni parola  locuzioni                  solo frequenza         140         19       88%   5/20
-ogni parola  locuzioni                  contesto               240         83       74%   0/20
-ogni parola  + altre frasi vere         solo frequenza         152         18       89%   8/20
-ogni parola  + altre frasi vere         contesto               260         82       76%   0/20
-ogni parola  + altre, mai stessa fonte  solo frequenza          86         11       88%   7/20
-ogni parola  + altre, mai stessa fonte  contesto               202         82       71%   0/20
+ogni parola  locuzioni                  solo frequenza         141         19       88%   5/20
+ogni parola  locuzioni                  contesto               243         79       76%   0/20
+ogni parola  + altre frasi vere         solo frequenza         154         18       89%   8/20
+ogni parola  + altre frasi vere         contesto               263         77       77%   0/20
+ogni parola  + altre, mai stessa fonte  solo frequenza          87         11       89%   7/20
+ogni parola  + altre, mai stessa fonte  contesto               205         79       72%   0/20
 una su tre   locuzioni                  solo frequenza          45          6       88%   8/20
-una su tre   locuzioni                  contesto                85         70       55%   0/20
+una su tre   locuzioni                  contesto                86         68       56%   0/20
 una su tre   + altre frasi vere         solo frequenza          49         12       81%   0/20
-una su tre   + altre frasi vere         contesto                95         68       58%   0/20
-una su tre   + altre, mai stessa fonte  solo frequenza          28          4       86%   6/20
-una su tre   + altre, mai stessa fonte  contesto                68         78       47%   0/20
+una su tre   + altre frasi vere         contesto                97         66       59%   0/20
+una su tre   + altre, mai stessa fonte  solo frequenza          28          4       86%   7/20
+una su tre   + altre, mai stessa fonte  contesto                70         76       48%   0/20
 ```
 
 Che cosa se ne ricava:
 
 1. **Il contesto non passa la regola, mai.** Già sulle locuzioni nessuna scelta
-   delle soglie arriva a nove su dieci: la migliore si ferma all'85%. Sulle
-   frasi vere scende al 74%, e quando gli errori sono pochi sbaglia quasi una
+   delle soglie arriva a nove su dieci: la migliore si ferma all'87%. Sulle
+   frasi vere scende al 76%, e quando gli errori sono pochi sbaglia quasi una
    volta su due. Nessun seme e nessun materiale lo fa passare.
 2. **Il materiale è poco, e aggiungerne un po' non basta.** Delle 260 coppie di
-   parole di fila nelle frasi vere, solo 16 compaiono nelle locuzioni. Delle
+   parole di fila nelle frasi vere, solo 17 compaiono nelle locuzioni. Delle
    altre il modello non sa niente, e si fida della parola più comune. Con le
    altre frasi vere guadagna due o tre punti su cento.
 3. **Non passa nemmeno la sola frequenza.** La versione 0.5 diceva «di misura»,
-   ma era un seme fortunato (133 giuste e 11 sbagliate): in media è 88 su
+   ma era un seme fortunato (oggi 135 giuste e 11 sbagliate): in media è 88 su
    cento, e passa in 5 semi su 20. Il guadagno resta piccolo e costa poco,
    quindi accenderla è una scelta di chi tiene il progetto. Oggi è spenta.
-4. **Le parole che mancano ingannano il contesto.** Nella seconda prova 49
-   delle 75 sbagliate aggiunte sono parole che il lessico non ha: chi parla le
+4. **Le parole che mancano ingannano il contesto.** Nella seconda prova 47
+   delle 69 sbagliate aggiunte sono parole che il lessico non ha: chi parla le
    dice bene, il vincolo da solo si astiene, il contesto ne sceglie un'altra.
-   Prima di riprovarlo conviene aggiungere le parole comuni che mancano, una
-   per una.
+   Il 2 gennaio 2027 si sono provati due rimedi. Le parole prese dalle
+   locuzioni aiutano il vincolo ma non cambiano questo esito. Dare al modello
+   anche la risposta «è una parola che non conosco», con il peso scelto sulle
+   locuzioni, nemmeno: con le coppie di parole si resta a 51 giuste su cento,
+   con la sola frequenza si sale a 92-94, ma le risposte aggiunte diventano
+   una trentina su 3400. Il secondo rimedio non è rimasto nel codice.
 5. **Che cosa lo riaprirebbe**: ferrarese in frasi, non in locuzioni, con una
-   licenza che permetta di usarlo; oppure il primo audio.
+   licenza che permetta di usarlo; oppure il primo audio. Un candidato c'è: la
+   *Lum dal manegh* (1787, fonte S031 del fratello), circa trentamila parole,
+   libera per età. È ferrarese di quasi due secoli e mezzo fa, in versi, e va
+   scaricata da archive.org, che dal cloud non si raggiunge.
    `prove/misura_ascolto.py` conta già le due scelte accanto al vincolo.
 
 Le frasi vere sono 80, e molte sono modi di dire: sul parlato di tutti i giorni

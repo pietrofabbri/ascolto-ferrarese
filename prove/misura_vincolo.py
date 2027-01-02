@@ -204,7 +204,8 @@ def main() -> int:
         print("ERRORE: senza il repository fratello non c'e' lessico, e questa "
               "misura non e' stata fatta.")
         return 1
-    voci = fratello_dati.voci(fratello)
+    tranne = fratello_dati.testi_veri(fratello)
+    voci = fratello_dati.voci(fratello, tranne=tranne)
     diverse = len({suoni(ipa) for _, ipa, *_ in voci})
     print("il lessico                 %d forme scritte, %d suoni diversi"
           % (len(voci), diverse))
@@ -248,12 +249,15 @@ def main() -> int:
               % (nome, len(lessico.forme), 100.0 * dentro / len(vere),
                  e["giuste"], e["astenute"], e["sbagliate"]))
     normale = None
-    for nome, derivate in (("solo forme attestate", ()),
+    for nome, derivate in (("solo le voci", ()),
+                           ("+ parole dalle locuzioni", ()),
                            ("+ femminili comuni (di norma)", ("femminili",)),
                            ("+ femminili e plurali", ("femminili", "plurali")),
                            ("+ femminili, plurali e verbi",
                             fratello_dati.DERIVATE)):
-        lessico = Lessico(fratello_dati.voci(fratello, derivate=derivate))
+        lessico = Lessico(fratello_dati.voci(
+            fratello, derivate=derivate, locuzioni=nome != "solo le voci",
+            tranne=tranne))
         if derivate == fratello_dati.DI_NORMA:
             normale = lessico
         riga(nome, lessico)

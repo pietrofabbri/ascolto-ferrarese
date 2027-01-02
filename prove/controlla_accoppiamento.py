@@ -75,7 +75,7 @@ PATTO = {
 # ha righe da contare) dà al vincolo articoli, pronomi e preposizioni.
 CODICE = ["sorgenti/traduttore/legge.py", "sorgenti/traduttore/grafia.py",
           "sorgenti/traduttore/grammatica.py", "dati/grammatica.json",
-          "dati/frequenze.tsv"]
+          "dati/frequenze.tsv", "dati/italiano.jsonl"]
 
 
 def _righe(percorso: str) -> list:
