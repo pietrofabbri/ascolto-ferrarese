@@ -157,7 +157,9 @@ def main(argomenti: list) -> int:
         return 1
 
     legge, _ = fratello_dati.moduli(fratello)
-    lessico = Lessico(fratello_dati.voci(fratello))
+    # Fra le frasi da registrare ci sono le coppie: non insegnano al lessico.
+    lessico = Lessico(fratello_dati.voci(
+        fratello, tranne=fratello_dati.testi_veri(fratello)))
     # Le locuzioni che ripetono una frase da dire non insegnano niente: chi
     # legge la scheda dice proprio quelle frasi.
     dette = [misura_contesto.in_suoni(legge, b["testo"]) for b in brani]

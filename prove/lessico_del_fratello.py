@@ -11,6 +11,11 @@ Tre scelte, tutte dichiarate:
   preposizioni) di `dati/grammatica.json`, che nel glossario non ci sono. Le
   locuzioni no: il vincolo sceglie una parola.
 
+- entrano anche le parole che stanno **dentro** le locuzioni (`locuzioni`, in
+  `_dalle_locuzioni`), se almeno due locuzioni diverse le scrivono: una fonte
+  le scrive, ma non come voce. Chi misura su frasi vere passa quelle frasi in
+  `tranne`, e le locuzioni che ne ripetono un pezzo non contano.
+
 A queste, che una fonte **scrive**, se ne possono aggiungere tre famiglie che
 una regola **ricava**, e che restano segnate come derivate (`DERIVATE`):
 
@@ -76,6 +81,7 @@ def _della_grammatica(fratello: str) -> list:
 
 DERIVATE = ("femminili", "plurali", "verbi")
 DI_NORMA = ("femminili",)
+MINIME_LOCUZIONI = 2    # con una sola entrano soprattutto errori di scansione
 VOCALI_FINALI = "aàeéèiìíoòóuùú"
 
 
@@ -95,9 +101,11 @@ def suona(legge, forma: str) -> str:
         return inizio[:-1] + "tʃ/" if len(inizio) > 2 else "//"
     if "qu" not in forma:
         return legge.leggi(forma)["ipa"]
-    pezzi = [legge.leggi(p)["ipa"].strip("/") if p else ""
-             for p in forma.split("qu")]
-    if any(p and not ipa for p, ipa in zip(forma.split("qu"), pezzi)):
+    # Davanti a `qu` la `c` e' dura, e si fonde con la /k/ che segue.
+    *prima, ultima = forma.split("qu")
+    scritti = [p.rstrip("c") for p in prima] + [ultima]
+    pezzi = [legge.leggi(p)["ipa"].strip("/") if p else "" for p in scritti]
+    if any(p and not ipa for p, ipa in zip(scritti, pezzi)):
         return "//"
     return "/%s/" % "kw".join(pezzi)
 
@@ -133,6 +141,13 @@ def coniugate(infinito: str, fini: list) -> set:
             if vocali and (not sulla_radice or vocali[-1] == "a")}
 
 
+def testi_veri(fratello: str) -> list:
+    """Le frasi vere, scritte: servono a misurare, quindi non insegnano."""
+    return [v.get("ferrarese", "")
+            for nome in ("dati/coppie.jsonl", "dati/proverbi.jsonl")
+            for v in patto._righe(os.path.join(fratello, nome))]
+
+
 def frequenze(fratello: str) -> dict:
     """Quante volte compare ogni forma italiana nel corpus del fratello."""
     fuori = {}
@@ -166,6 +181,60 @@ def femminile(forma: str) -> str:
     return forma + "a"
 
 
+def pezzi_di_locuzioni(fratello: str, varieta: str = "cittadino") -> list:
+    """Le locuzioni del glossario, una lista di parole per pezzo.
+
+    Virgole e parentesi separano varianti, non parole di fila.
+    """
+    _, grafia = moduli(fratello)
+    fuori = set()
+    for voce in patto._righe(os.path.join(fratello, "dati/glossario.jsonl")):
+        if voce.get("varieta") != varieta:
+            continue
+        testo = voce.get("ferrarese", "")
+        if grafia.e_di_bigoni(voce.get("fonte", "")):
+            testo = grafia.da_bigoni(testo)
+        for pezzo in re.split(r"[,;:.()/=]|\s-|-\s", testo):
+            dentro = tuple(parole(pezzo))
+            if len(dentro) > 1:
+                fuori.add(dentro)
+    return sorted(fuori)
+
+
+def _italiane(fratello: str) -> set:
+    """Parole italiane, dalle frequenze e dalle traduzioni del glossario.
+
+    L'OCR del Ferri lascia pezzi di definizione attaccati alla voce: senza
+    questo filtro entrerebbero `uomo` e `specie`, e qualcuna passa lo
+    stesso (`fanciullo`). Si perdono anche parole ferraresi scritte come in
+    italiano: e' il lato prudente.
+    """
+    fuori = set(frequenze(fratello))
+    for voce in patto._righe(os.path.join(fratello, "dati/italiano.jsonl")):
+        fuori.add(voce.get("forma", "").lower())
+    for voce in patto._righe(os.path.join(fratello, "dati/glossario.jsonl")):
+        fuori.update(parole(voce.get("italiano", "")))
+    return fuori
+
+
+def _dalle_locuzioni(fratello: str, varieta: str, tranne=()) -> set:
+    """Le parole che almeno `MINIME_LOCUZIONI` locuzioni diverse scrivono."""
+    vietate = {tuple(parole(f)[i:i + 3]) for f in tranne
+               for i in range(max(1, len(parole(f)) - 2))}
+    frasi = [" %s " % " ".join(parole(f)) for f in tranne]
+    quante = collections.Counter()
+    for pezzo in pezzi_di_locuzioni(fratello, varieta):
+        terne = {pezzo[i:i + 3] for i in range(max(1, len(pezzo) - 2))}
+        if terne & vietate or any(" %s " % " ".join(pezzo) in f
+                                  for f in frasi):
+            continue
+        quante.update(set(pezzo))
+    italiane = _italiane(fratello)
+    return {p for p, n in quante.items()
+            if n >= MINIME_LOCUZIONI and len(p) > 1 and p not in italiane
+            and re.search("[%s]" % VOCALI_FINALI, p)}
+
+
 def _ricavate(fratello: str, attestate: set, infiniti: set, nomi: dict,
               quali) -> set:
     fuori = set()
@@ -184,11 +253,12 @@ def _ricavate(fratello: str, attestate: set, infiniti: set, nomi: dict,
     return fuori - attestate
 
 
-def voci(fratello: str, varieta: str = "cittadino", derivate=DI_NORMA) -> list:
+def voci(fratello: str, varieta: str = "cittadino", derivate=DI_NORMA,
+         locuzioni: bool = True, tranne=()) -> list:
     """Le terne (forma, IPA, origine) del lessico, senza doppioni.
 
     `origine` e' `attestata` o `derivata`. `derivate` dice quali famiglie
-    aggiungere, fra `DERIVATE`.
+    aggiungere, fra `DERIVATE`; `locuzioni` e `tranne` sono spiegati in testa.
     """
     legge, grafia = moduli(fratello)
     grezze = []
@@ -224,6 +294,8 @@ def voci(fratello: str, varieta: str = "cittadino", derivate=DI_NORMA) -> list:
             grezze += giudizio["dice"]
             if giudizio["esito"] == "si":
                 grezze.append(giudizio["femminile"])
+    if locuzioni:
+        grezze += sorted(_dalle_locuzioni(fratello, varieta, tranne))
     forme = set()
     for forma in grezze:
         forma = (forma or "").strip().lower().replace("’", "'")

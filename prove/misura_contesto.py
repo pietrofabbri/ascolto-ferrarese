@@ -360,7 +360,8 @@ def main(argomenti: list) -> int:
         print("ERRORE: senza il repository fratello non c'e' lessico, e questa "
               "misura non e' stata fatta.")
         return 1
-    voci = fratello_dati.voci(fratello)
+    voci = fratello_dati.voci(fratello,
+                              tranne=fratello_dati.testi_veri(fratello))
     lessico = Lessico(voci)
     inventario = sorted({x for _, ipa, *_ in voci for x in suoni(ipa)})
     vere = frasi_vere(fratello)
