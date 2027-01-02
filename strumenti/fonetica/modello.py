@@ -48,16 +48,16 @@ CAMPIONI = 16000
 # prende il posto del primo modello; se non c'e', tutto resta com'era.
 LOCALE = os.path.expanduser(os.environ.get(
     "ORECCHIO_FERRARESE", "~/orecchio/ferrarese"))
-# DA MISURARE: pesi provvisori, da scegliere su `scelta` prima di unire.
-PESI_CON_LOCALE = (1.0, 0.0, 0.0)
+# Accanto al modello ferrarese resta solo quello da cui viene, che pesa poco:
+# l'italiano e MultIPA sulle stesse voci facevano perdere le `e` e le `o`.
+PESO_DEL_PRIMO = 0.2
 
 
 def quali(locale: str = LOCALE) -> tuple:
     """I modelli da usare: con quello ferrarese al primo posto, se c'e'."""
     if not os.path.isfile(os.path.join(locale, "config.json")):
         return MODELLI
-    nomi = [(locale, "", 0)] + list(MODELLI[1:])
-    return tuple((n, v, p) for (n, v, _), p in zip(nomi, PESI_CON_LOCALE) if p)
+    return ((locale, "", 1.0), MODELLI[0][:2] + (PESO_DEL_PRIMO,))
 
 
 def leggi_audio(percorso: str):
