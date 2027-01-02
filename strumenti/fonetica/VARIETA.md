@@ -31,7 +31,7 @@ Da D. Vitali, [*Per un'analisi diacronica del bolognese*](https://www.bulgnais.c
 
 | Che cosa | Serve? |
 |---|---|
-| [Il Vento e il Sole](https://www.bulgnais.com/ventoesole.html): voci e testi di circa 35 punti in provincia di Ferrara e di tutte le parlate vicine | **Sì, per misurare.** La pagina consente la consultazione a fini scientifici e **vieta la riproduzione**: qui non c'è nessuna copia, solo i numeri |
+| [Il Vento e il Sole](https://www.bulgnais.com/ventoesole.html): voci e testi di circa 35 punti in provincia di Ferrara e di tutte le parlate vicine | **Sì, per misurare e, con l'ok di Vitali, per insegnare.** La pagina consente la consultazione a fini scientifici e **vieta la riproduzione**: qui non c'è nessuna copia, solo i numeri |
 | [wav2vec2-italian-phonemizer](https://huggingface.co/Cnam-LMSSC/wav2vec2-italian-phonemizer) (Cnam, MIT): scrive i suoni dell'italiano | **Sì**, è il terzo modello |
 | [Atlante sonoro LISN](https://atlas.lisn.upsaclay.fr/) (CC BY-NC-SA 4.0): 236 punti in Italia | Poco: nessun punto ferrarese; vicini solo Bologna, Verona, Padova |
 | [Omnilingual ASR](https://github.com/facebookresearch/omnilingual-asr) (Meta, 1600 lingue) | No: né emiliano, né romagnolo, né veneto; e scrive lettere, non suoni |
@@ -41,6 +41,6 @@ Da D. Vitali, [*Per un'analisi diacronica del bolognese*](https://www.bulgnais.c
 
 Nessuna voce sintetica trovata per emiliano, romagnolo o veneto. La base più vicina resta una voce italiana guidata con l'alfabeto fonetico, con in più [θ], [ð] e la `n` velare.
 
-## Il passo che cambierebbe di più
+## Il passo che ha cambiato di più
 
-Il permesso degli autori della pagina (Daniele Vitali e gli altri) per usare quelle voci. Con il permesso si potrebbe insegnare il ferrarese a un modello, e non solo misurarlo.
+L'ok di Daniele Vitali a insegnare il ferrarese a un modello con quelle voci. Il modello c'è, non si pubblica, e i numeri sono in [MISURE.md](MISURE.md). Il prossimo passo sono parole diverse da quelle della favola: le voci del sito.

@@ -1,7 +1,7 @@
 ---
 titolo: Ascolto ferrarese
-versione: 0.7.1
-data: 2026-12-27
+versione: 0.8.1
+data: 2027-01-02
 autore: progetto «I cinque duchi»
 ---
 
@@ -266,7 +266,7 @@ Che cosa se ne ricava:
 5. **Quando la parola manca, una volta su quattro il vincolo fa finta.** È
    l'errore che questo repository esiste per evitare, e la soglia da sola non
    lo toglie.
-6. **Le parole dentro le locuzioni sì** (0.7.1). `tutt`, `sempar`, `drè`, `zò`,
+6. **Le parole dentro le locuzioni sì** (0.8.1). `tutt`, `sempar`, `drè`, `zò`,
    `om`, `prèda` stavano nelle locuzioni del glossario ma non avevano una voce, e
    il vincolo non le conosceva. Ora entrano quelle che almeno due locuzioni
    diverse scrivono e che non sono anche parole italiane (la scansione del
@@ -299,7 +299,7 @@ Il lessico segue il parlante. Va corretto anche nel fratello.
 
 **La `qu`.** `legge`, nel fratello, non dà un suono alle forme con la `q`
 (`quel`, `quàdar`), perché la sua fonte non ne parla. La conversione da Bigoni
-del fratello invece la legge /kw/, e il lessico usa quella regola. Dalla 0.7.1
+del fratello invece la legge /kw/, e il lessico usa quella regola. Dalla 0.8.1
 la `c` che la precede resta dura (`acquavita`): prima si leggeva come una `c` in
 fondo alla parola.
 
