@@ -10,8 +10,9 @@ Sono tre, e decidono insieme:
 - `Cnam-LMSSC/wav2vec2-italian-phonemizer` (licenza MIT), che conosce solo
   l'italiano e per questo sente meglio la `r` e la `n` in fondo alla parola.
 
-**Nessuno ha mai studiato il ferrarese.** Perche' questi, e perche'
-insieme: vedi `MISURE.md`.
+**Nessuno dei tre ha mai studiato il ferrarese.** Il quarto si': e' il primo,
+rifinito su voci vere, e sta solo sul computer dove e' stato addestrato (vedi
+`quali`). Perche' questi, e perche' insieme: vedi `MISURE.md`.
 
 Girano sul computer di chi ha la registrazione. L'audio non esce mai di li'. La
 rete si usa una volta sola, per scaricarli, e solo se lo si chiede.

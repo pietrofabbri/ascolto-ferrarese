@@ -1,10 +1,39 @@
 # Quanto ci si può fidare dell'orecchio
 
-Misure del 2026-12-27, su un MacBook Pro M1 Pro. Il numero che conta è il primo capitolo, su voci della provincia di Ferrara. Si rifanno quando arrivano le voci del sito.
+Misure del 2026-12-27 e, per il modello ferrarese, del 2027-01-02, su un MacBook Pro M1 Pro. Il numero che conta è il primo capitolo, su voci della provincia di Ferrara. Si rifanno quando arrivano le voci del sito.
 
-## Sul ferrarese
+## Il modello che ha studiato il ferrarese
 
-Sedici persone di sedici punti (Ferrara, Bondeno, Copparo, Codigoro, Vigarano, Portomaggiore, Tresigallo, Jolanda, Porporana, Ostellato, Migliaro, Mezzogoro, Ro, Serravalle, e oltre il Po Stienta e Ficarolo) leggono la stessa favola: 1370 parole di almeno tre suoni. Voci e testi sono di [*Il Vento e il Sole*](https://www.bulgnais.com/ventoesole.html) (Vitali, Pizzirani, Cavicchi), trascritti da chi studia questi dialetti in una grafia che dice i suoni. **La pagina vieta la riproduzione**: qui ci sono solo i numeri, e niente è stato addestrato su quelle voci.
+Con l'ok di Daniele Vitali, il primo modello è stato rifinito sulle letture di *Il Vento e il Sole* in 100 punti fra Ferrara e le parlate vicine. **Voci, testi e modello stanno solo sul computer dove è stato addestrato**: qui ci sono i numeri e il codice che lo usa, se c'è. Lavora insieme al modello da cui viene, che pesa 0,2.
+
+Dodici persone non sono mai entrate nell'addestramento: quattro per scegliere i pesi (Bondeno, Portomaggiore, Jolanda, Ficarolo) e otto per il controllo (Ferrara, Copparo, Vigarano, Tresigallo, Porporana, Migliaro, Ro, Stienta), che dicono 688 parole.
+
+| Otto voci di controllo | I tre modelli di prima | **Con il modello ferrarese** |
+|---|---|---|
+| Suoni sbagliati, dentro la frase | 9,2% | **5,6%** |
+| Parole senza errori | 67% | **77%** |
+| Suoni sbagliati, contando anche aperte, chiuse, /θ/ e /ð/ | 12,1% | **6,8%** |
+| `r` in fondo sentita | 102 su 113 | **111 su 113** |
+| `n` in fondo sentita | 21 su 25 | **23 su 25** |
+| Suoni sbagliati, ogni parola ritagliata e ascoltata da sola | 24,0% | **13,0%** |
+| Parmigiano, 32 parole dette da sole | 17,1% | **11,5%** |
+| `r` in fondo, nel parmigiano | 4 su 8 | **8 su 8** |
+
+**Attenzione: le persone sono nuove, la favola no.** Tutti leggono quasi lo stesso testo, e il modello l'ha studiato. Per sapere quanto conta, un primo modello è stato addestrato solo sulla prima metà della favola: da solo, sulla seconda metà sbagliava il 7,6% dei suoni (il modello di partenza il 13,3%), e il 10,6% sulle parole che nella prima metà non c'erano (da 16,8%). Su parole qualunque il guadagno quindi c'è, ma è più piccolo di quello della tabella. Le parole parmigiane sono altre e di un'altra persona, e migliorano anche quelle.
+
+- **Modelli d'accordo**: 43 parole su cento (prima 23), e allora la parola è giusta 86 volte su cento (prima 90).
+- **`s` e `z`**, scelte partendo dalla parola scritta: /s/ 150 su 152, /z/ 11 su 12, /θ/ 15 su 16, /ð/ 28 su 29. Con la parola ritagliata, /θ/ scende a 12 su 16.
+- **Aperta o chiusa**: /ɔ/ 46 su 50 e /o/ 83 su 94; /e/ 100 su 112, ma /ɛ/ solo 29 su 45. Resta un indizio.
+- **La parola nel glossario**, con le soglie di prima (0,3 e 0,5): giusta **78 su cento**, sbagliata 4, inventata 7 se manca (prima 73, 7 e 13). Ritagliata: 55, 7 e 10.
+- **Forse è stato detto altro** (oltre 2,5): 1 giusta su cento, 100 a caso su cento.
+
+Come è stato fatto: ultimi 12 strati e uscita del modello, 1600 passi da 8 pezzi di una-dieci parole, con velocità, volume e rumore variati. Provati e scartati accanto al modello ferrarese: l'italiano (qualche parola in più, ma confonde `e` e `o` aperte e chiuse) e MultIPA.
+
+Il resto di questa pagina riguarda i tre modelli di prima, che si usano dove quello ferrarese non c'è.
+
+## Sul ferrarese, senza il modello ferrarese
+
+Sedici persone di sedici punti (Ferrara, Bondeno, Copparo, Codigoro, Vigarano, Portomaggiore, Tresigallo, Jolanda, Porporana, Ostellato, Migliaro, Mezzogoro, Ro, Serravalle, e oltre il Po Stienta e Ficarolo) leggono la stessa favola: 1370 parole di almeno tre suoni. Voci e testi sono di [*Il Vento e il Sole*](https://www.bulgnais.com/ventoesole.html) (Vitali, Pizzirani, Cavicchi), trascritti da chi studia questi dialetti in una grafia che dice i suoni. **La pagina vieta la riproduzione**: qui ci sono solo i numeri, e i tre modelli di questo capitolo non hanno studiato quelle voci.
 
 Le parole sono state ritagliate dalla lettura con un allineamento automatico. Pesi e soglie sono stati scelti su otto persone e controllati sulle altre otto, **che però dicono quasi le stesse parole**: su parole diverse può andare peggio. Le vocali aperte e chiuse contano uguali, e così /s/, /ʃ/ e /θ/, e /z/ e /ð/.
 
@@ -100,6 +129,7 @@ L'errore che si ripete è alla **fine della parola**: si sentono 4 `r` finali su
 ```bash
 ~/orecchio/bin/python strumenti/fonetica/misura_modello.py BANCO.json              # tutti e tre
 ~/orecchio/bin/python strumenti/fonetica/misura_modello.py BANCO.json --solo-primo
+ORECCHIO_FERRARESE=/nessuno ~/orecchio/bin/python strumenti/fonetica/misura_modello.py BANCO.json  # senza il ferrarese
 ```
 
 `BANCO.json` è un elenco di `{"id", "lingua", "ipa", "file"}`. Con le voci ferraresi, `ipa` è la trascrizione su cui due persone sono d'accordo.

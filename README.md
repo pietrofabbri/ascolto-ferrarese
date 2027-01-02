@@ -1,6 +1,6 @@
 ---
 titolo: Ascolto ferrarese
-versione: 0.7.0
+versione: 0.8.0
 data: 2026-12-27
 autore: progetto «I cinque duchi»
 ---
