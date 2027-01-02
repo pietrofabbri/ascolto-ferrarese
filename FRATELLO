@@ -5,4 +5,4 @@
 # Per aggiornare il patto: si cambia questa riga, si rilancia
 # `python3 prove/controlla_accoppiamento.py` con il fratello a quel commit, e
 # si aggiornano nello stesso commit i numeri di `PATTO` e del README.
-4464c0d1a1c9420ae5f0de902b500a9005939fef
+8fff68b7fe2c035f55e05711b3e8148d22444f0a

@@ -7,7 +7,7 @@ autore: progetto «I cinque duchi»
 
 > **Per riprendere il lavoro da una chat nuova o da un'altra IA**: `RIPARTIRE.md`
 > nel repository fratello `pietrofabbri/traduttore-ferrarese` (stato dei due
-> progetti, cose in attesa, come si lavora). Qui il patto e' alla 0.65 del
+> progetti, cose in attesa, come si lavora). Qui il patto e' alla 0.68 del
 > fratello (file `FRATELLO`).
 
 # Ascolto ferrarese
@@ -186,9 +186,9 @@ diverse (`cittadino`, `centrale`, ...; campo `varieta`), e il traduttore
 dall'italiano usa solo il cittadino (`glossario.VARIETA_DEL_TRADUTTORE`). Il
 vincolo di lessico fa la stessa scelta: un suono di Villanova di Denore non si
 confronta con le parole di Ferrara dentro le mura come se fossero la stessa lingua. Le due voci arrivate
-fra la 0.56 e la 0.60 (`zena`, `dman`) sono del centrale. Dal 2026-12-22 il patto e'
-allineato al fratello alla 0.65: fra la 0.60 e la 0.65 i dati letti qui non
-sono cambiati, e infatti nessun numero di questa pagina si e' mosso.
+fra la 0.56 e la 0.60 (`zena`, `dman`) sono del centrale. Dal 2027-01-02 il patto e'
+allineato al fratello alla 0.68. Rispetto alla 0.65 cambia una cosa sola: `legge`
+ora legge dolce la `c` in fondo alla parola, come faceva gia' questo lessico.
 
 **Il caso ambiguo, dichiarato per intero.** `P0002` e `P0003` hanno lo stesso
 italiano e due ferraresi diversi: sono due rese della stessa voce del Ferri, e
@@ -293,9 +293,9 @@ La soglia è 1 per prudenza. Con 2 si recuperano molte più parole quando gli
 errori sono due (43% invece di 7%), ma si fa finta più spesso quando la parola
 manca (28% invece di 22%). Si decide con il primo audio.
 
-**La `c` in fondo.** `legge` la legge dura; il parlante dice che in `vèc` è
+**La `c` in fondo.** `legge` la leggeva dura; il parlante dice che in `vèc` è
 dolce, e la conversione da Bigoni la scrive così (la dura è `ch`, `biànch`).
-Il lessico segue il parlante. Va corretto anche nel fratello.
+Il lessico segue il parlante, e dalla 0.66 anche `legge`.
 
 **La `qu`.** `legge`, nel fratello, non dà un suono alle forme con la `q`
 (`quel`, `quàdar`), perché la sua fonte non ne parla. La conversione da Bigoni
